@@ -295,7 +295,7 @@ class _NewSpaceBar extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '새 공간 준비',
+                                '상담 전 준비',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

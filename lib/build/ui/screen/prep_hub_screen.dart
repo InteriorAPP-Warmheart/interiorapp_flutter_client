@@ -77,7 +77,7 @@ class PrepHubScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('새 공간 준비')),
+      appBar: AppBar(title: const Text('상담 전 준비')),
       body: SafeArea(
         top: false,
         child: Padding(
