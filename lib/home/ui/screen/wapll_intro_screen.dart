@@ -93,22 +93,30 @@ class _WapllIntroScreenState extends State<WapllIntroScreen> {
       _picked = index;
     });
     final BuildContext? target = _keys[index].currentContext;
-    if (target == null || !_scroll.hasClients) return;
-    final RenderObject? object = target.findRenderObject();
-    if (object is! RenderBox || !object.hasSize) return;
+    final RenderObject? object = target?.findRenderObject();
+    if (!_scroll.hasClients || object is! RenderBox || !object.hasSize) {
+      // 위치를 못 찾으면 고른 탭을 붙잡아 두지 않는다. 스크롤이 다시 탭을 맞춘다.
+      _picked = null;
+      return;
+    }
     final int ticket = ++_drive;
     _driving = true;
-    _scroll.position
-        .ensureVisible(
-          object,
-          alignment: 0,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
-        )
-        .whenComplete(() {
-          if (!mounted || ticket != _drive) return;
-          _driving = false;
-        });
+    const Duration duration = Duration(milliseconds: 320);
+    const Curve curve = Curves.easeOutCubic;
+    // 첫 구간은 목록 위 여백까지 보이도록 맨 위로 올린다.
+    final Future<void> move =
+        index == 0
+            ? _scroll.animateTo(0, duration: duration, curve: curve)
+            : _scroll.position.ensureVisible(
+              object,
+              alignment: 0,
+              duration: duration,
+              curve: curve,
+            );
+    move.whenComplete(() {
+      if (!mounted || ticket != _drive) return;
+      _driving = false;
+    });
   }
 
   void _consult() => context.push(SpaceRoutes.prepCreate);
@@ -169,22 +177,27 @@ class _WapllIntroScreenState extends State<WapllIntroScreen> {
           if (notice.dragDetails != null) _releaseDrive();
           return false;
         },
-        child: ListView(
+        // 섹션이 몇 개 안 되니 한 번에 다 그린다. ListView는 화면 밖 섹션을
+        // 아직 만들지 않아 탭을 눌러도 위치를 몰라 이동하지 못했다.
+        child: SingleChildScrollView(
           controller: _scroll,
           padding: EdgeInsets.fromLTRB(inset.left, 8, inset.right, 28),
-          children: [
-            _Hero(key: _keys[0], fontScale: fontScale, scroll: _scroll),
-            SizedBox(height: gap),
-            _Cost(key: _keys[1], fontScale: fontScale, scroll: _scroll),
-            SizedBox(height: gap),
-            _Direct(key: _keys[2], fontScale: fontScale, scroll: _scroll),
-            SizedBox(height: gap),
-            _AppFlow(key: _keys[3], fontScale: fontScale, scroll: _scroll),
-            SizedBox(height: gap),
-            _Community(key: _keys[4], fontScale: fontScale, scroll: _scroll),
-            SizedBox(height: gap),
-            _Close(key: _keys[5], fontScale: fontScale, scroll: _scroll),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Hero(key: _keys[0], fontScale: fontScale, scroll: _scroll),
+              SizedBox(height: gap),
+              _Cost(key: _keys[1], fontScale: fontScale, scroll: _scroll),
+              SizedBox(height: gap),
+              _Direct(key: _keys[2], fontScale: fontScale, scroll: _scroll),
+              SizedBox(height: gap),
+              _AppFlow(key: _keys[3], fontScale: fontScale, scroll: _scroll),
+              SizedBox(height: gap),
+              _Community(key: _keys[4], fontScale: fontScale, scroll: _scroll),
+              SizedBox(height: gap),
+              _Close(key: _keys[5], fontScale: fontScale, scroll: _scroll),
+            ],
+          ),
         ),
       ),
     );

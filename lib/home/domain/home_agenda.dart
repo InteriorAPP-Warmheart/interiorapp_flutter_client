@@ -2,6 +2,7 @@ import 'package:interiorapp_flutter_client/build/domain/entity/construction_prog
 import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
+import 'package:interiorapp_flutter_client/home/domain/home_todo.dart';
 
 /// 컬렉션 종류. 화면의 칸 순서와 같다.
 ///
@@ -9,8 +10,8 @@ import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dat
 /// 견적을 확인하고 넘기는 일도 할 일에 둔다.
 enum HomeCollectionKind { trade, task }
 
-/// 칸 하나를 눌렀을 때 여는 자리.
-enum HomePieceOpen { project, estimate }
+/// 칸 하나를 눌렀을 때 여는 자리. [todo]는 고객이 쓴 할 일을 고치는 시트다.
+enum HomePieceOpen { project, estimate, todo }
 
 /// 컬렉션 안에 들어가는 한 건.
 class HomePiece {
@@ -24,6 +25,8 @@ class HomePiece {
     required this.kind,
     required this.open,
     this.settled = false,
+    this.todoId,
+    this.todoDone = false,
   });
 
   final String id;
@@ -38,6 +41,14 @@ class HomePiece {
   /// 서버가 이 할 일을 마쳤다고 알려 준 상태.
   /// 고객이 직접 체크한 것은 여기가 아니라 세션 기록에 둔다.
   final bool settled;
+
+  /// 고객이 직접 쓴 할 일이면 그 [HomeTodo.id]. 현장에서 생긴 건은 비어 있다.
+  final String? todoId;
+
+  /// 고객이 쓴 할 일을 마쳤는지. 체크는 [HomeTodo.done]에 남는다.
+  final bool todoDone;
+
+  bool get mine => todoId != null;
 
   String get subtitle {
     if (note.isEmpty) return placeName;
@@ -110,6 +121,7 @@ HomeAgenda homeAgenda({
   required ConstructionProgress? Function(String id) progressOf,
   required List<ProcessScheduleTask> schedule,
   required DateTime now,
+  List<HomeTodo> todos = const <HomeTodo>[],
 }) {
   final DateTime today = appCalendarDate(now);
   final List<DateTime> days = <DateTime>[
@@ -197,7 +209,63 @@ HomeAgenda homeAgenda({
     }
   }
 
-  return HomeAgenda(today: today, days: days, pieces: pieces);
+  final Map<String, String> places = <String, String>{
+    for (final SpaceProject project in projects) project.id: project.placeName,
+  };
+  final List<HomePiece> mine = <HomePiece>[];
+  for (final HomeTodo todo in todos) {
+    final HomePiece? piece = _todoPiece(
+      todo,
+      today: today,
+      last: last,
+      places: places,
+    );
+    if (piece != null) mine.add(piece);
+  }
+  // 지난날에서 넘어온 할 일이 더 급하니 먼저 둔다. 나머지는 적은 순서 그대로다.
+  final List<HomePiece> carried = <HomePiece>[
+    for (final HomePiece piece in mine)
+      if (piece.note.isNotEmpty) piece,
+  ];
+  mine
+    ..removeWhere((HomePiece piece) => piece.note.isNotEmpty)
+    ..insertAll(0, carried);
+
+  // 내 할 일은 고객이 직접 쓴 것이니 현장 할 일보다 앞에 둔다.
+  return HomeAgenda(
+    today: today,
+    days: days,
+    pieces: <HomePiece>[...mine, ...pieces],
+  );
+}
+
+/// 고객이 쓴 할 일 한 건. 지난날에 마치지 못한 것은 오늘로 넘어온다.
+HomePiece? _todoPiece(
+  HomeTodo todo, {
+  required DateTime today,
+  required DateTime last,
+  required Map<String, String> places,
+}) {
+  DateTime day = todo.day;
+  String note = '';
+  if (day.isBefore(today)) {
+    if (todo.done) return null;
+    note = '${day.month}월 ${day.day}일부터 남음';
+    day = today;
+  }
+  if (day.isAfter(last)) return null;
+  return HomePiece(
+    id: 'todo-${todo.id}',
+    day: day,
+    projectId: todo.projectId,
+    placeName: places[todo.projectId] ?? '',
+    title: todo.title,
+    note: note,
+    kind: HomeCollectionKind.task,
+    open: HomePieceOpen.todo,
+    todoId: todo.id,
+    todoDone: todo.done,
+  );
 }
 
 /// 오늘·내일은 요일 대신 그 말을 쓴다.
