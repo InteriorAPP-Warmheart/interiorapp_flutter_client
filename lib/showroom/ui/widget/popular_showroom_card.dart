@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/hot_showroom_provider.dart';
+import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_story_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_board_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_feed_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
@@ -15,13 +16,14 @@ class PopularShowroomCardList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<HotShowroomModel> items = ref.watch(hotShowroomSliderVm);
+    final Set<String> deletedIds = ref.watch(deletedShowroomIdsProvider);
+    final List<HotShowroomModel> items = ref
+        .watch(hotShowroomSliderVm)
+        .where((HotShowroomModel item) => !deletedIds.contains(item.id))
+        .toList(growable: false);
     if (items.isEmpty) {
       return const ShowroomFontScale(
-        child: SizedBox(
-          height: 160,
-          child: Center(child: Text('표시할 항목이 없어요')),
-        ),
+        child: SizedBox(height: 160, child: Center(child: Text('표시할 항목이 없어요'))),
       );
     }
 
@@ -31,27 +33,27 @@ class PopularShowroomCardList extends ConsumerWidget {
     final double imageHeight = cardWidth * 5 / 4;
     return ShowroomFontScale(
       child: SizedBox(
-      height: imageHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: inset),
-        itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 18),
-        itemBuilder: (context, index) {
-          final HotShowroomModel item = items[index];
-          return SizedBox(
-            width: cardWidth,
-            child: _LookbookCard(
-              item: item,
-              onFavorite: () {
-                ref
-                    .read(hotShowroomSliderVm.notifier)
-                    .toggleFavoriteByIndex(item.id);
-              },
-            ),
-          );
-        },
-      ),
+        height: imageHeight,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: inset),
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const SizedBox(width: 18),
+          itemBuilder: (context, index) {
+            final HotShowroomModel item = items[index];
+            return SizedBox(
+              width: cardWidth,
+              child: _LookbookCard(
+                item: item,
+                onFavorite: () {
+                  ref
+                      .read(hotShowroomSliderVm.notifier)
+                      .toggleFavoriteByIndex(item.id);
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

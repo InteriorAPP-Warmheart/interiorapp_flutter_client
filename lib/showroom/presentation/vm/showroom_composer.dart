@@ -106,6 +106,7 @@ class ShowroomDraft {
       process: story.process,
       guide: story.guide,
       blocks: blocks,
+      createdAt: story.createdAt,
     );
   }
 

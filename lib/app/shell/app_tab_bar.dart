@@ -24,6 +24,7 @@ class AppTabBar extends ConsumerStatefulWidget {
 class _AppTabBarState extends ConsumerState<AppTabBar>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _showShowroomChrome = true;
 
   // 탭 변경 완료를 추적하기 위한 Completer
   Completer? _tabChangeCompleter;
@@ -48,6 +49,10 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
       if (!_tabController.indexIsChanging &&
           _tabChangeCompleter?.isCompleted == false) {
         _tabChangeCompleter?.complete();
+      }
+      if (_tabController.index != ShellTabs.active.indexOf(ShellTab.showroom) &&
+          !_showShowroomChrome) {
+        _showShowroomChrome = true;
       }
     });
   }
@@ -83,68 +88,94 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
             NeverScrollableScrollPhysics(), // 탭바 좌우 스크롤 방지 (커스텀 아이콘 넣기위해선 필수)
         children: [for (final tab in ShellTabs.active) _pageFor(tab)],
       ),
-      bottomNavigationBar: _buildTab(),
+      bottomNavigationBar: _buildTab(
+        visible:
+            currentIndex != ShellTabs.active.indexOf(ShellTab.showroom) ||
+            _showShowroomChrome,
+      ),
     );
   }
 
-  Widget _buildTab() {
+  Widget _buildTab({required bool visible}) {
     final EdgeInsets inset = ResponsiveSize.textInset(context);
     final double barHeight = AppTabBarTheme.height(context);
     final double slot =
         (MediaQuery.sizeOf(context).width - inset.horizontal) /
         ShellTabs.active.length;
     final double tabGap = slot < 84 ? 2 : ResponsiveSize.subGap(context) * 0.5;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        inset.left,
-        AppTabBarTheme.floatGap,
-        inset.right,
-        AppTabBarTheme.bottomInset(context),
-      ),
-      child: DecoratedBox(
-        decoration: AppTabBarTheme.dock(barHeight),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(barHeight / 2),
-          child: SizedBox(
-            height: barHeight,
-            child: TabBar(
-              controller: _tabController,
-              padding: EdgeInsets.zero,
-              labelPadding: EdgeInsets.symmetric(horizontal: tabGap),
-              labelColor: AppTabBarTheme.selectedColor,
-              unselectedLabelColor: AppTabBarTheme.unselectedColor,
-              labelStyle: AppTabBarTheme.labelStyle(context).copyWith(
-                fontSize:
-                    (slot < 84 ? 11 : 12) * ResponsiveSize.fontScale(context),
-              ),
-              unselectedLabelStyle: AppTabBarTheme.unselectedLabelStyle(
-                context,
-              ).copyWith(
-                fontSize:
-                    (slot < 84 ? 11 : 12) * ResponsiveSize.fontScale(context),
-              ),
-              indicator: AppTabBarTheme.indicator,
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              dividerHeight: 0,
-              splashFactory: NoSplash.splashFactory,
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              onTap: (index) {
-                HapticFeedback.lightImpact(); // 탭 클릭 시 가벼운 진동
-                ref.read(tabProvider.notifier).changeTab(index);
-              },
-              tabs: [
-                for (final tab in ShellTabs.active)
-                  Tab(
-                    height: barHeight,
-                    icon: Icon(
-                      tab.icon,
-                      size: AppTabBarTheme.iconSize(context),
+    return ClipRect(
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, 1.2),
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeInOutCubic,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: IgnorePointer(
+            ignoring: !visible,
+            child: ExcludeSemantics(
+              excluding: !visible,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  inset.left,
+                  AppTabBarTheme.floatGap,
+                  inset.right,
+                  AppTabBarTheme.bottomInset(context),
+                ),
+                child: DecoratedBox(
+                  decoration: AppTabBarTheme.dock(barHeight),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(barHeight / 2),
+                    child: SizedBox(
+                      height: barHeight,
+                      child: TabBar(
+                        controller: _tabController,
+                        padding: EdgeInsets.zero,
+                        labelPadding: EdgeInsets.symmetric(horizontal: tabGap),
+                        labelColor: AppTabBarTheme.selectedColor,
+                        unselectedLabelColor: AppTabBarTheme.unselectedColor,
+                        labelStyle: AppTabBarTheme.labelStyle(context).copyWith(
+                          fontSize:
+                              (slot < 84 ? 11 : 12) *
+                              ResponsiveSize.fontScale(context),
+                        ),
+                        unselectedLabelStyle:
+                            AppTabBarTheme.unselectedLabelStyle(
+                              context,
+                            ).copyWith(
+                              fontSize:
+                                  (slot < 84 ? 11 : 12) *
+                                  ResponsiveSize.fontScale(context),
+                            ),
+                        indicator: AppTabBarTheme.indicator,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        dividerColor: Colors.transparent,
+                        dividerHeight: 0,
+                        splashFactory: NoSplash.splashFactory,
+                        overlayColor: const WidgetStatePropertyAll(
+                          Colors.transparent,
+                        ),
+                        onTap: (index) {
+                          HapticFeedback.lightImpact();
+                          ref.read(tabProvider.notifier).changeTab(index);
+                        },
+                        tabs: [
+                          for (final tab in ShellTabs.active)
+                            Tab(
+                              height: barHeight,
+                              icon: Icon(
+                                tab.icon,
+                                size: AppTabBarTheme.iconSize(context),
+                              ),
+                              iconMargin: const EdgeInsets.only(bottom: 2),
+                              text: tab.label,
+                            ),
+                        ],
+                      ),
                     ),
-                    iconMargin: const EdgeInsets.only(bottom: 2),
-                    text: tab.label,
                   ),
-              ],
+                ),
+              ),
             ),
           ),
         ),
@@ -155,11 +186,18 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
   Widget _pageFor(ShellTab tab) {
     return switch (tab) {
       ShellTab.home => const HomeScreen(),
-      ShellTab.showroom => const ShowroomScreen(),
+      ShellTab.showroom => ShowroomScreen(
+        onChromeVisibilityChanged: _setShowroomChromeVisible,
+      ),
       ShellTab.store => const StoreScreen(),
       ShellTab.mySpace => const BuildScreen(),
       ShellTab.mypage => const MyPageScreen(),
     };
+  }
+
+  void _setShowroomChromeVisible(bool visible) {
+    if (_showShowroomChrome == visible) return;
+    setState(() => _showShowroomChrome = visible);
   }
 }
 

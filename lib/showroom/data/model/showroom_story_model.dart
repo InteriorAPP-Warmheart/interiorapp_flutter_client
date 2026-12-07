@@ -17,6 +17,7 @@ class ShowroomStoryModel {
     this.process = const <ShowroomProcessFrame>[],
     this.guide = const <String>[],
     this.blocks = const <ShowroomBlock>[],
+    this.createdAt,
   });
 
   final String id;
@@ -43,6 +44,9 @@ class ShowroomStoryModel {
 
   /// 글쓰기 본문. 비어 있으면 아래 시공 전후·현장 기록·알고 가면으로 보여 준다.
   final List<ShowroomBlock> blocks;
+
+  /// 처음 작성한 시각. 수정해도 바뀌지 않는다. 마이쇼룸 정렬에 쓴다.
+  final DateTime? createdAt;
 }
 
 class ShowroomSituation {
