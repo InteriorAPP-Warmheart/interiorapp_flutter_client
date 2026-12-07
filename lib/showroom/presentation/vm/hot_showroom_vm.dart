@@ -51,8 +51,25 @@ class HotShowroomVmClass extends Notifier<List<HotShowroomModel>> {
                 thumbnailUrl.trim().isEmpty
                     ? item.thumbnailUrl
                     : thumbnailUrl.trim(),
-            themeName: themeName.trim().isEmpty ? item.themeName : themeName.trim(),
+            themeName:
+                themeName.trim().isEmpty ? item.themeName : themeName.trim(),
           ),
+    ];
+  }
+
+  void removeShowroom(String id) {
+    if (id.isEmpty) return;
+    state = <HotShowroomModel>[
+      for (final HotShowroomModel item in state)
+        if (item.id != id) item,
+    ];
+  }
+
+  void addShowroom(HotShowroomModel showroom) {
+    state = <HotShowroomModel>[
+      showroom,
+      for (final HotShowroomModel item in state)
+        if (item.id != showroom.id) item,
     ];
   }
 

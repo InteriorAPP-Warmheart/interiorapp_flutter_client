@@ -23,6 +23,8 @@ import 'package:interiorapp_flutter_client/mypage/ui/screen/content_history_scre
 import 'package:interiorapp_flutter_client/mypage/ui/screen/mypage_screen.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/screen/profile_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_board_screen.dart';
+import 'package:interiorapp_flutter_client/showroom/ui/screen/my_showroom_screen.dart';
+import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_member_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_write_detail_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_write_screen.dart';
 
@@ -209,6 +211,20 @@ class AppRouter {
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: showroomMemberPath,
+        builder:
+            (context, state) => AdaptiveFrame(
+              child: ShowroomMemberScreen(
+                member: showroomMemberFromQuery(state.uri.queryParameters),
+              ),
+            ),
+      ),
+      GoRoute(
+        path: '/my-showroom',
+        builder:
+            (context, state) => const AdaptiveFrame(child: MyShowroomScreen()),
       ),
       GoRoute(
         path: '/showroom-write',

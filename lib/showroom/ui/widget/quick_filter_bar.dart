@@ -99,35 +99,47 @@ class _FilterCell extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+          child: Row(
             children: [
-              Text(
-                eyebrow,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 10,
-                  height: 1,
-                  fontWeight: FontWeight.w500,
-                  color:
-                      selected
-                          ? const Color(0xB3FFFFFF)
-                          : AppColors.textSecondary,
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: eyebrow,
+                        style: TextStyle(
+                          fontSize: 10,
+                          height: 1.1,
+                          fontWeight: FontWeight.w500,
+                          color:
+                              selected
+                                  ? const Color(0xB3FFFFFF)
+                                  : AppColors.textSecondary,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' $value',
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.1,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              selected
+                                  ? AppColors.white
+                                  : AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.15,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.white : AppColors.textPrimary,
-                ),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 14,
+                color: selected ? AppColors.white : AppColors.textSecondary,
               ),
             ],
           ),

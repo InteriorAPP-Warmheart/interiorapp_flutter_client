@@ -13,6 +13,7 @@ class ShowroomStoryApi {
       thumbnailUrl: '$_warmheart/wh_01.webp',
       userName: '웜하트',
       authorUserId: 'user-001',
+      createdAt: DateTime(2026, 11, 20),
       userProfileUrl: 'https://i.pravatar.cc/100?img=12',
       likeCount: 32,
       favoriteStatus: false,
@@ -257,10 +258,48 @@ class ShowroomStoryApi {
     return _stories[id];
   }
 
+  Future<List<ShowroomStoryModel>> getMyStories(String authorUserId) async {
+    final String id = authorUserId.trim();
+    if (id.isEmpty) return const <ShowroomStoryModel>[];
+    // 저장 순서를 뒤집어 두면 작성일이 없는 글도 최근 것이 위로 온다.
+    final List<ShowroomStoryModel> mine =
+        _stories.values
+            .where(
+              (ShowroomStoryModel story) => story.authorUserId.trim() == id,
+            )
+            .toList()
+            .reversed
+            .toList();
+    return sortByNewestWritten(mine);
+  }
+
   Future<void> saveStory(ShowroomStoryModel story) async {
     if (story.id.isEmpty) return;
     _stories[story.id] = story;
   }
+
+  Future<void> deleteStory(String id) async {
+    if (id.isEmpty) return;
+    _stories.remove(id);
+  }
+}
+
+/// 최근에 작성한 글이 먼저 오도록 정렬한다. 작성일이 없는 글은 뒤로 보내고 순서를 지킨다.
+List<ShowroomStoryModel> sortByNewestWritten(List<ShowroomStoryModel> stories) {
+  final List<(int, ShowroomStoryModel)> indexed = <(int, ShowroomStoryModel)>[
+    for (int i = 0; i < stories.length; i++) (i, stories[i]),
+  ];
+  indexed.sort(((int, ShowroomStoryModel) a, (int, ShowroomStoryModel) b) {
+    final DateTime? x = a.$2.createdAt;
+    final DateTime? y = b.$2.createdAt;
+    if (x != null && y != null && x != y) return y.compareTo(x);
+    if (x == null && y != null) return 1;
+    if (x != null && y == null) return -1;
+    return a.$1.compareTo(b.$1);
+  });
+  return <ShowroomStoryModel>[
+    for (final (int, ShowroomStoryModel) entry in indexed) entry.$2,
+  ];
 }
 
 const String _ddonga = 'assets/images/showroom_real/ddonga';
@@ -402,10 +441,7 @@ List<ShowroomBlock> _warmheartBody() {
   return <ShowroomBlock>[
     prose('wh-open', <RichTextParagraph>[
       line('wh-open-1', '안녕하세요! 저는 동탄에서 인테리어 웜하트를 운영하고있습니다~'),
-      line(
-        'wh-open-office',
-        '이번에 회사 확장겸 새롭게 인테리어해서 사무실개업하게됐어요!',
-      ),
+      line('wh-open-office', '이번에 회사 확장겸 새롭게 인테리어해서 사무실개업하게됐어요!'),
     ]),
     ShowroomBlock.images(
       id: 'wh-congratulations',
@@ -413,7 +449,10 @@ List<ShowroomBlock> _warmheartBody() {
       urls: const <String>[showroomEmoticonCongratulations],
     ),
     prose('wh-open-rest', <RichTextParagraph>[
-      line('wh-open-2', '금액정보를 보셔도 아시다싶이 제가 인테리어를 할줄 알았기 때문에 인건비가 0원이 들었어요!! 제가 다 했거든요 ㅎㅎ'),
+      line(
+        'wh-open-2',
+        '금액정보를 보셔도 아시다싶이 제가 인테리어를 할줄 알았기 때문에 인건비가 0원이 들었어요!! 제가 다 했거든요 ㅎㅎ',
+      ),
       line(
         'wh-open-3',
         '혹시라도 우리랑 비슷하게 하실려는 분들 중에서 금액적으로 얼마나 들지 궁금하실수 있어서 참고하실겸 글 작성해봅니다!',

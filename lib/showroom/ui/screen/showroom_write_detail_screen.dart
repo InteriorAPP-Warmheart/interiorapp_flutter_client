@@ -13,6 +13,8 @@ import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dialog.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
+import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_body.dart';
@@ -163,10 +165,13 @@ class _ShowroomWriteDetailScreenState
     final ShowroomStoryModel? current = await ref.read(
       showroomStoryProvider(id).future,
     );
+    if (!mounted) return false;
     if (current == null) return false;
     final ShowroomStoryModel next = draft.applyToStory(current);
     await ref.read(showroomStoryUseCaseProvider).saveStory(next);
+    if (!mounted) return false;
     ref.invalidate(showroomStoryProvider(id));
+    ref.invalidate(myShowroomStoriesProvider(current.authorUserId));
     ref
         .read(hotShowroomSliderVm.notifier)
         .applyEditedShowroom(
@@ -175,6 +180,7 @@ class _ShowroomWriteDetailScreenState
           thumbnailUrl: next.thumbnailUrl,
           themeName: next.themeName,
         );
+    _opened = _editorDraft(draft);
     return true;
   }
 
@@ -235,17 +241,22 @@ class _ShowroomWriteDetailScreenState
         );
         return;
       }
-      ref.read(showroomStoryProvider(showroomId).future).then((
-        ShowroomStoryModel? story,
-      ) {
-        if (!mounted) return;
-        _applyDraft(
-          story == null ? _composer.seed() : _composer.seedFromStory(story),
-        );
-      }, onError: (Object _, StackTrace _) {
-        if (!mounted) return;
-        _applyDraft(_composer.seed());
-      });
+      ref
+          .read(showroomStoryProvider(showroomId).future)
+          .then(
+            (ShowroomStoryModel? story) {
+              if (!mounted) return;
+              _applyDraft(
+                story == null
+                    ? _composer.seed()
+                    : _composer.seedFromStory(story),
+              );
+            },
+            onError: (Object _, StackTrace _) {
+              if (!mounted) return;
+              _applyDraft(_composer.seed());
+            },
+          );
       return;
     }
     final SpaceBoard board = ref.read(spaceBoardProvider);
@@ -328,47 +339,49 @@ class _ShowroomWriteDetailScreenState
         final double maxHeight = MediaQuery.sizeOf(context).height * 0.85;
         return ShowroomFontScale(
           child: SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              children: [
-                const Text(
-                  '이 사진들을 어떻게 넣을까요?',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeight),
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                children: [
+                  const Text(
+                    '이 사진들을 어떻게 넣을까요?',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                _EmbedChoice(
-                  title: '갤러리',
-                  detail: '아래 사진을 누르면 크게 보여요',
-                  preview: const _GallerySkeleton(),
-                  onTap:
-                      () => Navigator.pop(context, ShowroomImageLayout.gallery),
-                ),
-                const SizedBox(height: 8),
-                _EmbedChoice(
-                  title: '슬라이드',
-                  detail: '옆으로 넘기며 봐요',
-                  preview: const _SliderSkeleton(),
-                  onTap:
-                      () => Navigator.pop(context, ShowroomImageLayout.slider),
-                ),
-                const SizedBox(height: 8),
-                _EmbedChoice(
-                  title: '나열',
-                  detail: '위에서 아래로 한 장씩 이어져요',
-                  preview: const _StackSkeleton(),
-                  onTap:
-                      () => Navigator.pop(context, ShowroomImageLayout.stack),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  _EmbedChoice(
+                    title: '갤러리',
+                    detail: '아래 사진을 누르면 크게 보여요',
+                    preview: const _GallerySkeleton(),
+                    onTap:
+                        () =>
+                            Navigator.pop(context, ShowroomImageLayout.gallery),
+                  ),
+                  const SizedBox(height: 8),
+                  _EmbedChoice(
+                    title: '슬라이드',
+                    detail: '옆으로 넘기며 봐요',
+                    preview: const _SliderSkeleton(),
+                    onTap:
+                        () =>
+                            Navigator.pop(context, ShowroomImageLayout.slider),
+                  ),
+                  const SizedBox(height: 8),
+                  _EmbedChoice(
+                    title: '나열',
+                    detail: '위에서 아래로 한 장씩 이어져요',
+                    preview: const _StackSkeleton(),
+                    onTap:
+                        () => Navigator.pop(context, ShowroomImageLayout.stack),
+                  ),
+                ],
+              ),
             ),
-          ),
           ),
         );
       },
@@ -506,43 +519,43 @@ class _ShowroomWriteDetailScreenState
       builder: (BuildContext context) {
         return ShowroomFontScale(
           child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(height: 4),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                if (quote != null)
+                  const SizedBox(height: 12),
+                  if (quote != null)
+                    ListTile(
+                      leading: const Icon(Icons.receipt_long_outlined),
+                      title: const Text(
+                        '견적서에서 불러오기',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: const Text('자재비, 인력비, 경비로 나눠 채워요.'),
+                      onTap: () => Navigator.of(context).pop('quote'),
+                    ),
                   ListTile(
-                    leading: const Icon(Icons.receipt_long_outlined),
+                    leading: const Icon(Icons.edit_outlined),
                     title: const Text(
-                      '견적서에서 불러오기',
+                      '직접 추가',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text('자재비, 인력비, 경비로 나눠 채워요.'),
-                    onTap: () => Navigator.of(context).pop('quote'),
+                    subtitle: const Text('자재비, 인력비, 경비를 적어요.'),
+                    onTap: () => Navigator.of(context).pop('manual'),
                   ),
-                ListTile(
-                  leading: const Icon(Icons.edit_outlined),
-                  title: const Text(
-                    '직접 추가',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text('자재비, 인력비, 경비를 적어요.'),
-                  onTap: () => Navigator.of(context).pop('manual'),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ),
         );
       },
@@ -555,19 +568,87 @@ class _ShowroomWriteDetailScreenState
     _composer.startCostDetail();
   }
 
-  Future<void> _openPreview(ShowroomDraft draft) async {
+  Future<void> _openPreview() async {
+    _flushBody();
+    final ShowroomDraft currentDraft = ref.read(showroomComposerProvider);
     final bool saved =
         await Navigator.of(context).push<bool>(
           MaterialPageRoute<bool>(
-            builder:
-                (BuildContext context) => ShowroomDraftPreview(draft: draft),
+            builder: (BuildContext context) {
+              return ShowroomDraftPreview(
+                draft: currentDraft,
+                isEditing: _editing,
+              );
+            },
           ),
         ) ??
         false;
     if (!saved || !mounted) return;
+
+    if (_editing) {
+      final bool updated = await _saveEdit(currentDraft);
+      if (!mounted) return;
+      if (!updated) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('쇼룸을 저장하지 못했어요. 다시 시도해 주세요.')),
+        );
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('쇼룸 수정사항을 저장했어요')));
+      context.pop();
+      return;
+    }
+
+    final user =
+        ref.read(myPageUserVmProvider) ??
+        await ref.read(myPageUserUseCaseProvider).getUser();
+    if (!mounted) return;
+    final String id = 'showroom-${DateTime.now().microsecondsSinceEpoch}';
+    final ShowroomStoryModel story = ShowroomStoryModel(
+      id: id,
+      title: currentDraft.title.trim(),
+      themeName: currentDraft.style.trim(),
+      thumbnailUrl: currentDraft.thumbnailUrl.trim(),
+      userName: user.name.trim().isEmpty ? '나' : user.name.trim(),
+      authorUserId: user.id,
+      userProfileUrl: user.profileImageUrl ?? '',
+      likeCount: 0,
+      favoriteStatus: false,
+      situation: ShowroomSituation(
+        industry: currentDraft.industry.trim(),
+        area: currentDraft.area.trim(),
+        budget: currentDraft.budget.trim(),
+        period: currentDraft.period.trim(),
+      ),
+      cost: currentDraft.showCostDetail ? currentDraft.cost : null,
+      process: currentDraft.process,
+      blocks: currentDraft.blocks,
+      createdAt: DateTime.now(),
+    );
+    await ref.read(showroomStoryUseCaseProvider).saveStory(story);
+    if (!mounted) return;
+    ref.invalidate(myShowroomStoriesProvider(user.id));
+    ref
+        .read(hotShowroomSliderVm.notifier)
+        .addShowroom(
+          HotShowroomModel(
+            id: id,
+            thumbnailUrl: story.thumbnailUrl,
+            title: story.title,
+            themeName: story.themeName,
+            userName: story.userName,
+            userProfileUrl: story.userProfileUrl,
+            favoriteStatus: false,
+            likeCount: 0,
+            publishedAt: DateTime.now(),
+          ),
+        );
+    if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('쇼룸 초안을 정리했어요')));
+    ).showSnackBar(const SnackBar(content: Text('쇼룸 글을 등록했어요')));
     context.pop();
   }
 
@@ -604,192 +685,202 @@ class _ShowroomWriteDetailScreenState
           _confirmLeave(draft);
         },
         child: Scaffold(
-      backgroundColor: AppColors.background,
-      resizeToAvoidBottomInset: !writingBody,
-      appBar: AppBar(title: Text(_editing ? '쇼룸 수정' : '쇼룸 글쓰기')),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              controller: _bodyScroll,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-              padding: EdgeInsets.fromLTRB(20, 4, 20, writingBody ? 220 : 48),
-              children: [
-                Text(
-                  _editing
-                      ? '올려 둔 글을 고치고 있어요'
-                      : fromSpace
-                      ? '${draft.projectName}에서 가져왔어요'
-                      : '조건과 사진을 직접 적어 주세요',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.45,
-                    color: AppColors.textSecondary,
+          backgroundColor: AppColors.background,
+          resizeToAvoidBottomInset: !writingBody,
+          appBar: AppBar(title: Text(_editing ? '쇼룸 수정' : '쇼룸 글쓰기')),
+          body: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  controller: _bodyScroll,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.manual,
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    4,
+                    20,
+                    writingBody ? 220 : 48,
                   ),
-                ),
-                const SizedBox(height: 18),
-                const _BlockTitle('글'),
-                const SizedBox(height: 10),
-                _ThumbnailAttach(
-                  url: draft.thumbnailUrl,
-                  onAttach: _attachThumbnail,
-                  onClear: _composer.clearThumbnail,
-                ),
-                const SizedBox(height: 10),
-                _LineField(
-                  controller: _title,
-                  hint: '제목. 예: 성수동 카페',
-                  onChanged: _composer.setTitle,
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  '스타일',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 96,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: styleMoodCards.length,
-                    separatorBuilder:
-                        (context, index) => const SizedBox(width: 8),
-                    itemBuilder: (BuildContext context, int index) {
-                      final StyleMoodCard card = styleMoodCards[index];
-                      final bool selected = draft.style == card.title;
-                      return _StylePick(
-                        card: card,
-                        selected: selected,
-                        onTap: () => _composer.setStyle(card.title),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const _BlockTitle('이 공간'),
-                const SizedBox(height: 10),
-                _ChoiceRow(
-                  label: '업종',
-                  value: draft.industry.trim().isEmpty ? '선택' : draft.industry,
-                  filled: draft.industry.trim().isNotEmpty,
-                  onTap: () => _pickIndustry(draft.industry),
-                ),
-                const SizedBox(height: 8),
-                _ChoiceRow(
-                  label: '평수',
-                  value: draft.area,
-                  filled: true,
-                  onTap: () => _pickArea(draft.areaPyeong),
-                ),
-                const SizedBox(height: 8),
-                _LineField(
-                  controller: _budget,
-                  hint: '금액',
-                  onChanged: _onBudget,
-                  suffix: '원',
-                  keyboard: TextInputType.number,
-                ),
-                _WonReading(
-                  text: CostFormattingViewModel.wonReading(_budget.text),
-                ),
-                const SizedBox(height: 8),
-                _ChoiceRow(
-                  label: '기간',
-                  value:
-                      draft.period.trim().isEmpty ? '캘린더에서 선택' : draft.period,
-                  filled: draft.period.trim().isNotEmpty,
-                  onTap: () => _pickPeriod(draft),
-                ),
-                if (!draft.showCostDetail) ...[
-                  const SizedBox(height: 8),
-                  _AddCostDetail(onTap: () => _chooseCostDetail(quote)),
-                ] else ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Expanded(child: _BlockTitle('세부 공사비')),
-                      IconButton(
-                        onPressed: _composer.clearCostDetail,
-                        icon: const Icon(Icons.close, size: 18),
+                  children: [
+                    Text(
+                      _editing
+                          ? '올려 둔 글을 고치고 있어요'
+                          : fromSpace
+                          ? '${draft.projectName}에서 가져왔어요'
+                          : '조건과 사진을 직접 적어 주세요',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.45,
                         color: AppColors.textSecondary,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const _BlockTitle('글'),
+                    const SizedBox(height: 10),
+                    _ThumbnailAttach(
+                      url: draft.thumbnailUrl,
+                      onAttach: _attachThumbnail,
+                      onClear: _composer.clearThumbnail,
+                    ),
+                    const SizedBox(height: 10),
+                    _LineField(
+                      controller: _title,
+                      hint: '제목. 예: 성수동 카페',
+                      onChanged: _composer.setTitle,
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      '스타일',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 96,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: styleMoodCards.length,
+                        separatorBuilder:
+                            (context, index) => const SizedBox(width: 8),
+                        itemBuilder: (BuildContext context, int index) {
+                          final StyleMoodCard card = styleMoodCards[index];
+                          final bool selected = draft.style == card.title;
+                          return _StylePick(
+                            card: card,
+                            selected: selected,
+                            onTap: () => _composer.setStyle(card.title),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    const _BlockTitle('이 공간'),
+                    const SizedBox(height: 10),
+                    _ChoiceRow(
+                      label: '업종',
+                      value:
+                          draft.industry.trim().isEmpty ? '선택' : draft.industry,
+                      filled: draft.industry.trim().isNotEmpty,
+                      onTap: () => _pickIndustry(draft.industry),
+                    ),
+                    const SizedBox(height: 8),
+                    _ChoiceRow(
+                      label: '평수',
+                      value: draft.area,
+                      filled: true,
+                      onTap: () => _pickArea(draft.areaPyeong),
+                    ),
+                    const SizedBox(height: 8),
+                    _LineField(
+                      controller: _budget,
+                      hint: '금액',
+                      onChanged: _onBudget,
+                      suffix: '원',
+                      keyboard: TextInputType.number,
+                    ),
+                    _WonReading(
+                      text: CostFormattingViewModel.wonReading(_budget.text),
+                    ),
+                    const SizedBox(height: 8),
+                    _ChoiceRow(
+                      label: '기간',
+                      value:
+                          draft.period.trim().isEmpty
+                              ? '캘린더에서 선택'
+                              : draft.period,
+                      filled: draft.period.trim().isNotEmpty,
+                      onTap: () => _pickPeriod(draft),
+                    ),
+                    if (!draft.showCostDetail) ...[
+                      const SizedBox(height: 8),
+                      _AddCostDetail(onTap: () => _chooseCostDetail(quote)),
+                    ] else ...[
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Expanded(child: _BlockTitle('세부 공사비')),
+                          IconButton(
+                            onPressed: _composer.clearCostDetail,
+                            icon: const Icon(Icons.close, size: 18),
+                            color: AppColors.textSecondary,
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        draft.costFromQuote
+                            ? '견적서 금액을 자재비, 인력비, 경비로 나눴어요.'
+                            : '세 칸의 금액만 적으면 돼요. 빼려면 오른쪽 X를 누르세요.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.textSecondary,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      _CostEditor(
+                        lines: draft.costLines,
+                        onLine: _composer.updateCostLine,
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    draft.costFromQuote
-                        ? '견적서 금액을 자재비, 인력비, 경비로 나눴어요.'
-                        : '세 칸의 금액만 적으면 돼요. 빼려면 오른쪽 X를 누르세요.',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 28),
+                    const _BlockTitle('본문'),
+                    const SizedBox(height: 4),
+                    const Text(
+                      '한 장은 바로 들어가고, 여러 장이면 갤러리, 슬라이드, 나열 중 배치를 골라요. 전후와 현장 기록은 글 사이에 넣어요.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  _CostEditor(
-                    lines: draft.costLines,
-                    onLine: _composer.updateCostLine,
-                  ),
-                ],
-                const SizedBox(height: 28),
-                const _BlockTitle('본문'),
-                const SizedBox(height: 4),
-                const Text(
-                  '한 장은 바로 들어가고, 여러 장이면 갤러리, 슬라이드, 나열 중 배치를 골라요. 전후와 현장 기록은 글 사이에 넣어요.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: AppColors.textSecondary,
-                  ),
+                    const SizedBox(height: 4),
+                    ShowroomQuillBody(
+                      controller: quill,
+                      focusNode: _bodyFocus,
+                      scrollController: _bodyScroll,
+                      pickImages: _pickImages,
+                      chooseLayout: _pickPhotoLayout,
+                      loadRecord:
+                          progress != null && progress.trades.isNotEmpty
+                              ? () => _composer.framesFromRecord(progress)
+                              : null,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                ShowroomQuillBody(
-                  controller: quill,
-                  focusNode: _bodyFocus,
-                  scrollController: _bodyScroll,
-                  pickImages: _pickImages,
-                  chooseLayout: _pickPhotoLayout,
-                  loadRecord:
-                      progress != null && progress.trades.isNotEmpty
-                          ? () => _composer.framesFromRecord(progress)
-                          : null,
-                ),
-              ],
-            ),
-          ),
-          if (writingBody)
-            Padding(
-              padding: EdgeInsets.only(bottom: tuckPreview ? keyboard : 0),
-              child: ShowroomQuillToolbar(
-                controller: quill,
-                focusNode: _bodyFocus,
-                emojiOpen: _emojiOpen,
-                onEmojiToggle: () => setState(() => _emojiOpen = !_emojiOpen),
-                onEmoji: _insertEmoji,
-                onImage: _attachImages,
-                onArea: _addArea,
-                onRecord: _addProcess,
               ),
-            ),
-          if (!tuckPreview)
-            _PreviewBar(
-              key: _previewKey,
-              enabled: draft.canPreview,
-              onPressed: () => _openPreview(draft),
-            ),
-        ],
-      ),
+              if (writingBody)
+                Padding(
+                  padding: EdgeInsets.only(bottom: tuckPreview ? keyboard : 0),
+                  child: ShowroomQuillToolbar(
+                    controller: quill,
+                    focusNode: _bodyFocus,
+                    emojiOpen: _emojiOpen,
+                    onEmojiToggle:
+                        () => setState(() => _emojiOpen = !_emojiOpen),
+                    onEmoji: _insertEmoji,
+                    onImage: _attachImages,
+                    onArea: _addArea,
+                    onRecord: _addProcess,
+                  ),
+                ),
+              if (!tuckPreview)
+                _PreviewBar(
+                  key: _previewKey,
+                  enabled: draft.canPreview,
+                  onPressed: _openPreview,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -1553,9 +1644,14 @@ class _LineField extends StatelessWidget {
 }
 
 class ShowroomDraftPreview extends StatelessWidget {
-  const ShowroomDraftPreview({super.key, required this.draft});
+  const ShowroomDraftPreview({
+    super.key,
+    required this.draft,
+    this.isEditing = false,
+  });
 
   final ShowroomDraft draft;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
@@ -1569,168 +1665,176 @@ class ShowroomDraftPreview extends StatelessWidget {
 
     return ShowroomFontScale(
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('미리보기'),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        forceMaterialTransparency: true,
-        notificationPredicate: (ScrollNotification notification) => false,
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                if (hasThumbnail)
-                  showroomThumbnailBar(
-                    context,
-                    imageUrl: draft.thumbnailUrl,
-                    style: draft.style,
-                    title: draft.title,
-                    onPhotoTap: () {
-                      final List<String> body = showroomReadingImageUrls(
-                        draft.blocks,
-                      );
-                      final List<String> gallery = showroomGalleryWithCover(
-                        body,
-                        draft.thumbnailUrl,
-                      );
-                      final int index =
-                          gallery.length == body.length
-                              ? gallery.indexOf(draft.thumbnailUrl.trim())
-                              : 0;
-                      openShowroomPhotoGallery(
-                        context,
-                        urls: gallery,
-                        initialIndex: index < 0 ? 0 : index,
-                      );
-                    },
-                  ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      Padding(
-                        padding: ResponsiveSize.textInset(context),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (!hasThumbnail) ...[
-                              if (draft.style.trim().isNotEmpty) ...[
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: const Color(0xFFE4E4E4),
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('미리보기'),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          forceMaterialTransparency: true,
+          notificationPredicate: (ScrollNotification notification) => false,
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  if (hasThumbnail)
+                    showroomThumbnailBar(
+                      context,
+                      imageUrl: draft.thumbnailUrl,
+                      style: draft.style,
+                      title: draft.title,
+                      onPhotoTap: () {
+                        final List<String> body = showroomReadingImageUrls(
+                          draft.blocks,
+                        );
+                        final List<String> gallery = showroomGalleryWithCover(
+                          body,
+                          draft.thumbnailUrl,
+                        );
+                        final int index =
+                            gallery.length == body.length
+                                ? gallery.indexOf(draft.thumbnailUrl.trim())
+                                : 0;
+                        openShowroomPhotoGallery(
+                          context,
+                          urls: gallery,
+                          initialIndex: index < 0 ? 0 : index,
+                        );
+                      },
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        Padding(
+                          padding: ResponsiveSize.textInset(context),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!hasThumbnail) ...[
+                                if (draft.style.trim().isNotEmpty) ...[
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(
+                                          color: const Color(0xFFE4E4E4),
+                                        ),
                                       ),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      child: Text(
-                                        draft.style.trim(),
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.2,
-                                          color: storyInk,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 5,
+                                        ),
+                                        child: Text(
+                                          draft.style.trim(),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.2,
+                                            color: storyInk,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
-                              Text(
-                                draft.title.trim(),
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.6,
-                                  height: 1.2,
-                                  color: storyInk,
-                                ),
-                              ),
-                            ],
-                            if (spaceFacts.isNotEmpty ||
-                                (draft.showCostDetail &&
-                                    showroomHasCostDetail(draft.cost))) ...[
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(0, 28, 0, 10),
-                                child: Text(
-                                  '이 공간',
-                                  style: TextStyle(
-                                    fontSize: 18,
+                                  const SizedBox(height: 10),
+                                ],
+                                Text(
+                                  draft.title.trim(),
+                                  style: const TextStyle(
+                                    fontSize: 26,
                                     fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.3,
+                                    letterSpacing: -0.6,
+                                    height: 1.2,
                                     color: storyInk,
                                   ),
                                 ),
-                              ),
-                              ShowroomFactCard(
-                                facts: spaceFacts,
-                                cost: draft.showCostDetail ? draft.cost : null,
-                              ),
+                              ],
+                              if (spaceFacts.isNotEmpty ||
+                                  (draft.showCostDetail &&
+                                      showroomHasCostDetail(draft.cost))) ...[
+                                const Padding(
+                                  padding: EdgeInsets.fromLTRB(0, 28, 0, 10),
+                                  child: Text(
+                                    '이 공간',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.3,
+                                      color: storyInk,
+                                    ),
+                                  ),
+                                ),
+                                ShowroomFactCard(
+                                  facts: spaceFacts,
+                                  cost:
+                                      draft.showCostDetail ? draft.cost : null,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      ShowroomBodyView(
-                        blocks: draft.blocks,
-                        onOpenImage: (int index) {
-                          final List<String> body = showroomReadingImageUrls(
-                            draft.blocks,
-                          );
-                          final List<String> gallery = showroomGalleryWithCover(
-                            body,
-                            draft.thumbnailUrl,
-                          );
-                          openShowroomPhotoGallery(
-                            context,
-                            urls: gallery,
-                            initialIndex: index + gallery.length - body.length,
-                          );
-                        },
-                      ),
-                    ]),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(true),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                        const SizedBox(height: 24),
+                        ShowroomBodyView(
+                          blocks: draft.blocks,
+                          onOpenImage: (int index) {
+                            final List<String> body = showroomReadingImageUrls(
+                              draft.blocks,
+                            );
+                            final List<String> gallery =
+                                showroomGalleryWithCover(
+                                  body,
+                                  draft.thumbnailUrl,
+                                );
+                            openShowroomPhotoGallery(
+                              context,
+                              urls: gallery,
+                              initialIndex:
+                                  index + gallery.length - body.length,
+                            );
+                          },
+                        ),
+                      ]),
                     ),
                   ),
-                  child: const Text(
-                    '작성 마치기',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      isEditing ? '수정사항 저장' : '작성 마치기',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

@@ -23,6 +23,8 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gal
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_process_tour.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_body_editor.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_story_screen.dart';
+import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_member_screen.dart';
+import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_member.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_space_header.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_zone_compare.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
@@ -300,6 +302,14 @@ class _Board extends StatelessWidget {
               onOpenHighlight: (BuildContext photoContext) {
                 openShowroomHighlight(photoContext, showroomId: story.id);
               },
+              onAuthorTap:
+                  () => openShowroomMember(
+                    context,
+                    ShowroomMember(
+                      name: story.userName,
+                      photoUrl: story.userProfileUrl,
+                    ),
+                  ),
             ),
           ];
         },

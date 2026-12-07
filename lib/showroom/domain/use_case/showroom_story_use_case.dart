@@ -10,7 +10,15 @@ class ShowroomStoryUseCase {
     return _repository.getStory(id);
   }
 
+  Future<List<ShowroomStoryModel>> getMyStories(String authorUserId) {
+    return _repository.getMyStories(authorUserId);
+  }
+
   Future<void> saveStory(ShowroomStoryModel story) {
     return _repository.saveStory(story);
+  }
+
+  Future<void> deleteStory(String id) {
+    return _repository.deleteStory(id);
   }
 }

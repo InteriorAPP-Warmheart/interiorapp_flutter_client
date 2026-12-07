@@ -19,6 +19,24 @@ final showroomStoryProvider = FutureProvider.autoDispose
       return ref.read(showroomStoryUseCaseProvider).getStory(id);
     });
 
+final myShowroomStoriesProvider = FutureProvider.autoDispose
+    .family<List<ShowroomStoryModel>, String>((ref, authorUserId) {
+      return ref.read(showroomStoryUseCaseProvider).getMyStories(authorUserId);
+    });
+
+class DeletedShowroomIds extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  void markDeleted(String id) {
+    if (id.isEmpty) return;
+    state = <String>{...state, id};
+  }
+}
+
+final deletedShowroomIdsProvider =
+    NotifierProvider<DeletedShowroomIds, Set<String>>(DeletedShowroomIds.new);
+
 /// 디테일을 연 순서. 쇼룸 탭과 마이에서 같은 목록을 읽는다.
 final recentShowroomProvider = NotifierProvider<RecentShowroom, List<String>>(
   RecentShowroom.new,

@@ -13,7 +13,17 @@ class ShowroomStoryImpl implements ShowroomStoryRepository {
   }
 
   @override
+  Future<List<ShowroomStoryModel>> getMyStories(String authorUserId) {
+    return _api.getMyStories(authorUserId);
+  }
+
+  @override
   Future<void> saveStory(ShowroomStoryModel story) {
     return _api.saveStory(story);
+  }
+
+  @override
+  Future<void> deleteStory(String id) {
+    return _api.deleteStory(id);
   }
 }
