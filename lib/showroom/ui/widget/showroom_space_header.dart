@@ -22,6 +22,7 @@ Widget showroomThumbnailBar(
   Color sheetColor = AppColors.background,
   VoidCallback? onPhotoTap,
   ShowroomHighlightOpen? onOpenHighlight,
+  VoidCallback? onAuthorTap,
 }) {
   final String url = imageUrl.trim();
   return SliverToBoxAdapter(
@@ -38,6 +39,7 @@ Widget showroomThumbnailBar(
         likes: likes.trim(),
         showLike: showLike,
         commentCount: commentCount,
+        onAuthorTap: onAuthorTap,
       ),
     ),
   );
@@ -214,6 +216,7 @@ class _CoverCaption extends StatelessWidget {
     required this.likes,
     this.showLike = true,
     this.commentCount,
+    this.onAuthorTap,
   });
 
   final String style;
@@ -223,6 +226,9 @@ class _CoverCaption extends StatelessWidget {
   final String likes;
   final bool showLike;
   final int? commentCount;
+
+  /// 글쓴이 사진과 이름을 누르면 프로필을 연다.
+  final VoidCallback? onAuthorTap;
 
   static const List<Shadow> _shadow = <Shadow>[
     Shadow(color: Color(0xCC000000), blurRadius: 16, offset: Offset(0, 1)),
@@ -277,47 +283,68 @@ class _CoverCaption extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              if (authorName.isNotEmpty) ...[
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(1.5),
-                    child: CircleAvatar(
-                      radius: 13,
-                      backgroundColor: const Color(0x66000000),
-                      backgroundImage:
-                          authorPhotoUrl.startsWith('http')
-                              ? NetworkImage(authorPhotoUrl)
-                              : null,
-                      child:
-                          authorPhotoUrl.startsWith('http')
-                              ? null
-                              : const Icon(
-                                Icons.person,
-                                size: 16,
-                                color: Colors.white,
-                              ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
+              if (authorName.isNotEmpty)
                 Expanded(
-                  child: Text(
-                    authorName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      shadows: _shadow,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: GestureDetector(
+                      onTap: onAuthorTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(1.5),
+                              child: CircleAvatar(
+                                radius: 13,
+                                backgroundColor: const Color(0x66000000),
+                                backgroundImage:
+                                    authorPhotoUrl.startsWith('http')
+                                        ? NetworkImage(authorPhotoUrl)
+                                        : null,
+                                child:
+                                    authorPhotoUrl.startsWith('http')
+                                        ? null
+                                        : const Icon(
+                                          Icons.person,
+                                          size: 16,
+                                          color: Colors.white,
+                                        ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              authorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                shadows: _shadow,
+                              ),
+                            ),
+                          ),
+                          if (onAuthorTap != null)
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 18,
+                              color: Colors.white,
+                              shadows: _shadow,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ] else
+                )
+              else
                 const Spacer(),
               if (showLike) ...[
                 const Icon(Icons.favorite, size: 15, color: Colors.white),

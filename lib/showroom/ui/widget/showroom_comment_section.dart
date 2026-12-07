@@ -6,7 +6,9 @@ import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_body.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_comment.dart';
+import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_member.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_comment_provider.dart';
+import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_member_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gallery.dart';
 
@@ -67,21 +69,37 @@ class _ShowroomBoardWithCommentsState
     super.dispose();
   }
 
-  Future<void> _jumpToEdge(bool top) {
-    if (!_scroll.hasClients) return Future<void>.value();
-    final ScrollPosition position = _scroll.position;
-    // 하단 여백은 캡슐에 가리지 않으려고 넣은 빈 칸이라, 맨 아래는 내용이
-    // 화면 아래에 닿는 곳에서 멈춘다.
-    final double tail = showroomReadingDockClearance(context) + 20;
-    final double end = (position.maxScrollExtent - tail).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    final double goal = top ? position.minScrollExtent : end;
-    return _scroll.animateTo(
-      goal,
+  Future<void> _jumpToEdge(bool top) async {
+    if (!_scroll.hasClients) return;
+    if (top) {
+      await _scroll.animateTo(
+        _scroll.position.minScrollExtent,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
+    await _scroll.animateTo(
+      _bottomGoal(),
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
+    );
+    // 내려가는 사이 사진 비율이 잡히면 길이가 바뀐다. 멈춘 자리가 새 끝과
+    // 다르면 끝으로 다시 맞춰, 내용 밖 빈 화면에 서 있지 않게 한다.
+    if (!mounted || !_scroll.hasClients) return;
+    final double goal = _bottomGoal();
+    if ((goal - _scroll.position.pixels).abs() < 1) return;
+    _scroll.jumpTo(goal);
+  }
+
+  /// 하단 여백은 캡슐에 가리지 않으려고 넣은 빈 칸이라, 맨 아래는 내용이
+  /// 화면 아래에 닿는 곳에서 멈춘다.
+  double _bottomGoal() {
+    final ScrollPosition position = _scroll.position;
+    final double tail = showroomReadingDockClearance(context) + 20;
+    return (position.maxScrollExtent - tail).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
     );
   }
 
@@ -241,86 +259,92 @@ class _ShowroomBoardWithCommentsState
             physics: const ClampingScrollPhysics(),
             slivers: [
               ...widget.headerSlivers(_total, _openAll),
+              // 지연 목록은 아직 안 그린 칸의 높이를 어림해서 끝 위치가 실제보다
+              // 훨씬 멀게 잡힌다. 본문과 댓글을 한 번에 배치해 맨 아래 버튼이
+              // 정확한 끝을 알게 한다.
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(0, 4, 0, clearance),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    ...widget.leading,
-                    const SizedBox(height: 20),
-                    const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: AppColors.border,
-                    ),
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                '댓글 $_total',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.3,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const Spacer(),
-                              if (_comments.isNotEmpty)
-                                GestureDetector(
-                                  onTap: _openAll,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: const Text(
-                                    '모두 보기',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
-                                    ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...widget.leading,
+                      const SizedBox(height: 20),
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.border,
+                      ),
+                      const SizedBox(height: 18),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  '댓글 $_total',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          if (!_ready)
-                            const SizedBox.shrink()
-                          else if (_comments.isEmpty)
-                            const Text(
-                              '첫 댓글을 남겨 주세요',
-                              style: TextStyle(
-                                fontSize: 15,
-                                height: 1.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
-                              ),
-                            )
-                          else
-                            for (final ShowroomComment comment in best)
-                              _ShowroomCommentCard(
-                                comment: comment,
-                                authorName: widget.authorName,
-                                expanded: _expanded.contains(comment.id),
-                                onToggle: () {
-                                  setState(() {
-                                    if (!_expanded.add(comment.id)) {
-                                      _expanded.remove(comment.id);
-                                    }
-                                  });
-                                },
-                                onReply: (ShowroomComment target) {
-                                  setState(() => _replyTo = target);
-                                  _openAll();
-                                },
-                                onReport: _report,
-                              ),
-                        ],
+                                const Spacer(),
+                                if (_comments.isNotEmpty)
+                                  GestureDetector(
+                                    onTap: _openAll,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: const Text(
+                                      '모두 보기',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            if (!_ready)
+                              const SizedBox.shrink()
+                            else if (_comments.isEmpty)
+                              const Text(
+                                '첫 댓글을 남겨 주세요',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  height: 1.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textPrimary,
+                                ),
+                              )
+                            else
+                              for (final ShowroomComment comment in best)
+                                _ShowroomCommentCard(
+                                  comment: comment,
+                                  authorName: widget.authorName,
+                                  expanded: _expanded.contains(comment.id),
+                                  onToggle: () {
+                                    setState(() {
+                                      if (!_expanded.add(comment.id)) {
+                                        _expanded.remove(comment.id);
+                                      }
+                                    });
+                                  },
+                                  onReply: (ShowroomComment target) {
+                                    setState(() => _replyTo = target);
+                                    _openAll();
+                                  },
+                                  onReport: _report,
+                                ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -733,13 +757,24 @@ class _ShowroomCommentRow extends StatelessWidget {
   final VoidCallback onReport;
   final bool compact;
 
+  void _openProfile(BuildContext context) {
+    openShowroomMember(
+      context,
+      ShowroomMember(name: comment.name, photoUrl: comment.profileUrl),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final double nameSize = compact ? 13 : 14;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Avatar(url: comment.profileUrl, radius: compact ? 12 : 16),
+        GestureDetector(
+          onTap: () => _openProfile(context),
+          behavior: HitTestBehavior.opaque,
+          child: _Avatar(url: comment.profileUrl, radius: compact ? 12 : 16),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -748,15 +783,19 @@ class _ShowroomCommentRow extends StatelessWidget {
               Row(
                 children: [
                   Flexible(
-                    child: Text(
-                      comment.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: nameSize,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                        color: AppColors.textPrimary,
+                    child: GestureDetector(
+                      onTap: () => _openProfile(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Text(
+                        comment.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: nameSize,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ),
