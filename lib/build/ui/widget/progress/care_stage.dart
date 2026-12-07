@@ -1424,7 +1424,7 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                             ),
                             const SizedBox(height: 18),
                             Text(
-                              '주차와 문 여는 법은 선택이에요. 적어 두면 기사가 더 쉽게 찾아요.',
+                              '주차와 문 여는 법은 선택이에요. 적어 두면 기사가 더 쉽게 찾아요.\n문여는 법은 고객님께서 자리를 비우셔도 방문할 수 있도록 안내하는 내용이에요.',
                               style: TextStyle(
                                 fontSize: 13 * fontScale,
                                 height: 1.45,

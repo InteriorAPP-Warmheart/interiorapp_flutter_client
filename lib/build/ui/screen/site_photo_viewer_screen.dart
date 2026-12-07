@@ -10,12 +10,16 @@ void openSitePhotoViewer(
   BuildContext context,
   SitePhotoRecord record, {
   List<SitePhotoRecord> timeline = const <SitePhotoRecord>[],
+  int initialIndex = 0,
 }) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder:
-          (BuildContext context) =>
-              SitePhotoViewerScreen(record: record, timeline: timeline),
+          (BuildContext context) => SitePhotoViewerScreen(
+            record: record,
+            timeline: timeline,
+            initialIndex: initialIndex,
+          ),
     ),
   );
 }
@@ -25,9 +29,13 @@ class SitePhotoViewerScreen extends StatefulWidget {
     super.key,
     required this.record,
     this.timeline = const <SitePhotoRecord>[],
+    this.initialIndex = 0,
   });
 
   final SitePhotoRecord record;
+
+  /// 격자에서 누른 장. 그 장부터 연다.
+  final int initialIndex;
 
   /// 날짜를 고르는 기록. 같은 구역만 아래 줄에 이어 준다.
   final List<SitePhotoRecord> timeline;
@@ -38,8 +46,11 @@ class SitePhotoViewerScreen extends StatefulWidget {
 
 class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
   late SitePhotoRecord _record;
-  late final PageController _pages = PageController();
-  int _index = 0;
+  late final PageController _pages = PageController(initialPage: _index);
+  late int _index = widget.initialIndex.clamp(
+    0,
+    widget.record.count < 1 ? 0 : widget.record.count - 1,
+  );
 
   @override
   void initState() {
@@ -84,12 +95,14 @@ class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
         backgroundColor: AppColors.imagePlaceholder,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: record.detailLabel.isEmpty ? kToolbarHeight : 68,
+        toolbarHeight: 68,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              record.placeLabel,
+              record.detailLabel.isEmpty
+                  ? record.placeLabel
+                  : '${record.placeLabel} · ${record.detailLabel}',
               style: TextStyle(
                 fontSize: 17 * fontScale,
                 fontWeight: FontWeight.w700,
@@ -97,15 +110,16 @@ class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
                 color: AppColors.textPrimary,
               ),
             ),
-            if (record.detailLabel.isNotEmpty)
-              Text(
-                record.detailLabel,
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
+            Text(
+              record.count > 1
+                  ? '${record.takenOn} · ${_index + 1} / ${record.count}'
+                  : record.takenOn,
+              style: TextStyle(
+                fontSize: 13 * fontScale,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
               ),
+            ),
           ],
         ),
       ),

@@ -1,10 +1,19 @@
 part of '../project_progress_view.dart';
 
+/// 상담 접수 직후. 다음에 무엇이 일어나는지를 먼저 보여 주고,
+/// 접수한 내용은 한 장의 표로 모아 둔다.
 class _ConsultStage extends StatelessWidget {
-  const _ConsultStage({required this.record, required this.fontScale});
+  const _ConsultStage({
+    required this.record,
+    required this.fontScale,
+    this.passed = false,
+  });
 
   final PrepRecord? record;
   final double fontScale;
+
+  /// 상담을 지나 다음 단계로 넘어간 공간.
+  final bool passed;
 
   @override
   Widget build(BuildContext context) {
@@ -35,43 +44,93 @@ class _ConsultStage extends StatelessWidget {
               ResponsiveSize.textInset(context).left,
               4,
               ResponsiveSize.textInset(context).right,
-              24 + MediaQuery.paddingOf(context).bottom,
+              24 + 72 + MediaQuery.paddingOf(context).bottom,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Headline(text: '상담이 접수됐어요', fontScale: fontScale),
-                const SizedBox(height: 16),
-                _ConsultMini(
-                  icon: Icons.square_foot_outlined,
-                  label: '면적',
-                  value: area,
+                _StageHeader(
+                  badge: passed ? '상담 완료' : '접수 완료',
+                  title: passed ? '상담을 마쳤어요' : '상담이 접수됐어요',
+                  note: passed ? '처음 접수한 내용이에요.' : '',
                   fontScale: fontScale,
                 ),
-                const SizedBox(height: 8),
-                _ConsultBudget(value: budget, fontScale: fontScale),
-                const SizedBox(height: 8),
-                _IconLine(
-                  icon: Icons.place_outlined,
-                  label: '현장 주소',
-                  value: address,
-                  fontScale: fontScale,
-                ),
-                const SizedBox(height: 14),
-                Text('일정', style: _sectionTitle(fontScale)),
-                const SizedBox(height: 8),
-                _ConsultSchedule(
-                  startTiming: startTiming,
-                  openTiming: openTiming,
-                  period: period,
-                  fontScale: fontScale,
-                ),
-                if (current != null) ...[
-                  const SizedBox(height: 8),
-                  _SubmittedEntry(record: current, fontScale: fontScale),
+                if (!passed) ...[
+                  const SizedBox(height: 16),
+                  _ConsultNext(fontScale: fontScale),
                 ],
                 const SizedBox(height: 28),
-                const _ConsultCallout(),
+                _Section(
+                  title: '접수한 공간',
+                  fontScale: fontScale,
+                  child: _InfoList(
+                    rows: [
+                      _InfoRow(
+                        icon: Icons.square_foot_outlined,
+                        label: '면적',
+                        value: area,
+                        fontScale: fontScale,
+                      ),
+                      _InfoRow(
+                        icon: Icons.payments_outlined,
+                        label: '예산',
+                        value: budget,
+                        fontScale: fontScale,
+                        emphasize: true,
+                      ),
+                      _InfoRow(
+                        icon: Icons.place_outlined,
+                        label: '현장 주소',
+                        value: address,
+                        fontScale: fontScale,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _Section(
+                  title: '희망 일정',
+                  fontScale: fontScale,
+                  child: _InfoList(
+                    rows: [
+                      _InfoRow(
+                        icon: Icons.event_available_outlined,
+                        label: '착공',
+                        value: startTiming,
+                        fontScale: fontScale,
+                      ),
+                      _InfoRow(
+                        icon: Icons.flag_outlined,
+                        label: '목표 개업',
+                        value: openTiming,
+                        fontScale: fontScale,
+                      ),
+                      _InfoRow(
+                        icon: Icons.timelapse_outlined,
+                        label: '공사 기간',
+                        value: period,
+                        fontScale: fontScale,
+                      ),
+                    ],
+                    footer:
+                        current == null
+                            ? null
+                            : _LinkRow(
+                              label: '접수한 내용 전체 보기',
+                              fontScale: fontScale,
+                              onTap:
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder:
+                                          (BuildContext context) =>
+                                              SubmittedConsultScreen(
+                                                record: current,
+                                              ),
+                                    ),
+                                  ),
+                            ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -81,206 +140,21 @@ class _ConsultStage extends StatelessWidget {
   }
 }
 
-class _ConsultMini extends StatelessWidget {
-  const _ConsultMini({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.fontScale,
-  });
+/// 다음 단계 안내. 이 화면에서 가장 먼저 읽혀야 한다.
+class _ConsultNext extends StatelessWidget {
+  const _ConsultNext({required this.fontScale});
 
-  final IconData icon;
-  final String label;
-  final String value;
   final double fontScale;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: AppColors.accent),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: _kicker(fontScale).copyWith(height: 1.15),
-                  ),
-                  const SizedBox(height: 2),
-                  _FitLine(
-                    value,
-                    style: TextStyle(
-                      fontSize: 16 * fontScale,
-                      height: 1.15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ConsultBudget extends StatelessWidget {
-  const _ConsultBudget({required this.value, required this.fontScale});
-
-  final String value;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
-      child: SizedBox(
-        height: 64,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.payments_outlined,
-                size: 22,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: 10),
-              Text('예산', style: _kicker(fontScale)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _FitLine(
-                  value,
-                  align: Alignment.centerRight,
-                  style: TextStyle(
-                    fontSize: 20 * fontScale,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ConsultSchedule extends StatelessWidget {
-  const _ConsultSchedule({
-    required this.startTiming,
-    required this.openTiming,
-    required this.period,
-    required this.fontScale,
-  });
-
-  final String startTiming;
-  final String openTiming;
-  final String period;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Column(
-          children: [
-            _ScheduleRow(
-              icon: Icons.event_available_outlined,
-              label: '착공 일정',
-              value: startTiming,
-              fontScale: fontScale,
-            ),
-            const Divider(height: 1, color: AppColors.border),
-            _ScheduleRow(
-              icon: Icons.flag_outlined,
-              label: '목표 개업',
-              value: openTiming,
-              fontScale: fontScale,
-            ),
-            const Divider(height: 1, color: AppColors.border),
-            _ScheduleRow(
-              icon: Icons.timelapse_outlined,
-              label: '공사 기간',
-              value: period,
-              fontScale: fontScale,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ScheduleRow extends StatelessWidget {
-  const _ScheduleRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.fontScale,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(width: 10),
-          Text(label, style: _kicker(fontScale).copyWith(height: 1.15)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 16 * fontScale,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConsultCallout extends StatelessWidget {
-  const _ConsultCallout();
-
-  @override
-  Widget build(BuildContext context) {
-    final double fontScale = ResponsiveSize.fontScale(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFE7EBE4),
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
         child: Row(
           children: [
             const _RingingPhone(),
@@ -290,32 +164,22 @@ class _ConsultCallout extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '다음 단계',
+                    '다음 단계 · 전화 상담',
                     style: TextStyle(
-                      fontSize: 12 * fontScale,
-                      height: 1.15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accent,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '전화 상담',
-                    style: TextStyle(
-                      fontSize: 20 * fontScale,
+                      fontSize: 13 * fontScale,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: const Color(0xB3FFFFFF),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
-                    '접수한 내용을 바탕으로 전화로 상담을 이어가요.',
+                    '담당자가 접수 내용을 보고\n전화로 연락드려요',
                     style: TextStyle(
-                      fontSize: 14 * fontScale,
+                      fontSize: 17 * fontScale,
                       height: 1.4,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.white,
                     ),
                   ),
                 ],
@@ -393,7 +257,7 @@ class _PhoneMark extends StatelessWidget {
               child: const DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.accent,
+                  color: AppColors.white,
                 ),
                 child: SizedBox.square(dimension: 52),
               ),
@@ -401,7 +265,7 @@ class _PhoneMark extends StatelessWidget {
           ),
           DecoratedBox(
             decoration: const BoxDecoration(
-              color: AppColors.primary,
+              color: AppColors.accent,
               shape: BoxShape.circle,
             ),
             child: SizedBox.square(
@@ -417,83 +281,6 @@ class _PhoneMark extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FitLine extends StatelessWidget {
-  const _FitLine(
-    this.value, {
-    required this.style,
-    this.align = Alignment.centerLeft,
-  });
-
-  final String value;
-  final TextStyle style;
-  final Alignment align;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: align,
-      child: Text(value, softWrap: false, style: style),
-    );
-  }
-}
-
-class _SubmittedEntry extends StatelessWidget {
-  const _SubmittedEntry({required this.record, required this.fontScale});
-
-  final PrepRecord record;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder:
-                  (BuildContext context) =>
-                      SubmittedConsultScreen(record: record),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '접수한 내용',
-                        style: TextStyle(
-                          fontSize: 16 * fontScale,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
