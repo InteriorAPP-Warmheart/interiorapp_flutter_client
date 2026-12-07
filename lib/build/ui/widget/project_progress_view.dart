@@ -2,9 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_plan.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
+import 'package:interiorapp_flutter_client/build/presentation/provider/process_schedule_provider.dart';
+import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/site_photo_record.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
@@ -18,7 +22,6 @@ import 'package:interiorapp_flutter_client/build/ui/screen/proposal_reader_scree
 import 'package:interiorapp_flutter_client/build/ui/screen/site_photo_library_screen.dart';
 import 'package:interiorapp_flutter_client/build/ui/screen/site_photo_viewer_screen.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/industry_cover.dart';
-import 'package:interiorapp_flutter_client/build/ui/widget/schedule/process_week_strip.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
@@ -29,7 +32,7 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_reference
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_pickers.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/site_person_dialog.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/site_photo_record_tile.dart';
-import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
+import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dialog.dart';
 
 part 'progress/progress_shared.dart';
@@ -99,11 +102,6 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeInCubic,
   );
-  final ScrollController _stages = ScrollController();
-  final List<GlobalKey> _stageKeys = List<GlobalKey>.generate(
-    ProjectStage.timeline.length,
-    (_) => GlobalKey(),
-  );
 
   @override
   void initState() {
@@ -112,14 +110,12 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
     _chat.addStatusListener((_) {
       if (mounted) setState(() {});
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(_stage));
   }
 
   @override
   void dispose() {
     _chatScale.dispose();
     _chat.dispose();
-    _stages.dispose();
     super.dispose();
   }
 
@@ -130,18 +126,6 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
     } else {
       _chat.reverse();
     }
-  }
-
-  void _reveal(ProjectStage stage) {
-    final ProjectStage shown = _quoteHome(stage);
-    final BuildContext? target = _stageKeys[shown.index].currentContext;
-    if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      alignment: 0.5,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-    );
   }
 
   Future<bool> _confirmQuoteRead() async {
@@ -187,9 +171,6 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
       _stage = ProjectStage.quote;
       _quoteLook = null;
     });
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _reveal(ProjectStage.quote),
-    );
   }
 
   void _openDocuments() {
@@ -205,6 +186,12 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
   }
 
   ProjectStage get _position => _quoteHome(widget.stage);
+
+  /// 이미 지나온 단계인지. 지난 단계는 완료한 기록으로 보여 준다.
+  bool _passed(ProjectStage stage) {
+    return _progressStages.indexOf(_quoteHome(stage)) <
+        _progressStages.indexOf(_position);
+  }
 
   _QuotePhase get _quotePhase {
     if (widget.stage.index >= ProjectStage.prep.index) return _QuotePhase.done;
@@ -287,69 +274,43 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  padding.left,
-                  subGap,
-                  padding.right,
-                  0,
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(bottom: BorderSide(color: AppColors.border)),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SingleChildScrollView(
-                      controller: _stages,
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final ProjectStage stage in _progressStages) ...[
-                            if (stage != _progressStages.first)
-                              const SizedBox(width: 6),
-                            _StageChip(
-                              key: _stageKeys[stage.index],
-                              label: stage.label,
-                              selected: stage == _stage,
-                              fontScale: fontScale,
-                              onTap: () {
-                                setState(() => _stage = stage);
-                                _reveal(stage);
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _StageTrack(stage: _position),
-                  ],
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    math.max(0, padding.left - 8),
+                    4,
+                    math.max(0, padding.right - 8),
+                    2,
+                  ),
+                  child: _StepRail(
+                    labels: _progressLabels,
+                    current: _progressStages.indexOf(_position),
+                    selected: _progressStages.indexOf(_stage),
+                    fontScale: fontScale,
+                    onSelect:
+                        (int index) =>
+                            setState(() => _stage = _progressStages[index]),
+                  ),
                 ),
               ),
               Expanded(
                 child:
-                    _stage == ProjectStage.visit
-                        ? Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            padding.left,
-                            subGap,
-                            padding.right,
-                            8 + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          child: _VisitStage(
-                            visit: widget.visitAppointment,
-                            fontScale: fontScale,
-                          ),
-                        )
-                        : _stage == ProjectStage.consult
+                    _stage == ProjectStage.consult
                         ? _ConsultStage(
                           record: widget.record,
                           fontScale: fontScale,
+                          passed: _passed(ProjectStage.consult),
                         )
                         : ListView(
-                          physics: const _ScrollOnlyWhenNeeded(),
+                          key: PageStorageKey<ProjectStage>(_stage),
                           padding: EdgeInsets.fromLTRB(
-                            _stage == ProjectStage.build ? 0 : padding.left,
-                            subGap,
-                            _stage == ProjectStage.build ? 0 : padding.right,
+                            padding.left,
+                            subGap + 4,
+                            padding.right,
                             barGap + MediaQuery.paddingOf(context).bottom,
                           ),
                           children: [
@@ -379,6 +340,7 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
                                         setState(() => _handoverStep = step),
                                 projectId: widget.projectId,
                                 handoverDone: widget.handoverDone,
+                                passed: _passed(_stage),
                               ),
                           ],
                         ),
@@ -434,6 +396,15 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
   }
 }
 
+/// 위 단계 표시에 쓰는 짧은 이름. 순서는 [_progressStages]와 같다.
+const List<String> _progressLabels = <String>[
+  '상담',
+  '현장방문',
+  '시공·견적',
+  '공사진행',
+  '준공',
+];
+
 const List<ProjectStage> _progressStages = <ProjectStage>[
   ProjectStage.consult,
   ProjectStage.visit,
@@ -449,79 +420,6 @@ ProjectStage _quoteHome(ProjectStage stage) {
   }
   if (stage == ProjectStage.afterCare) return ProjectStage.handover;
   return stage;
-}
-
-class _StageChip extends StatelessWidget {
-  const _StageChip({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.fontScale,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final double fontScale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(99),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
-        child: Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: 0.7,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13 * fontScale,
-              fontWeight: FontWeight.w600,
-              color: selected ? AppColors.white : AppColors.textSecondary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StageTrack extends StatelessWidget {
-  const _StageTrack({required this.stage});
-
-  final ProjectStage stage;
-
-  @override
-  Widget build(BuildContext context) {
-    final int index = _progressStages.indexOf(_quoteHome(stage));
-    return Row(
-      children: [
-        for (var i = 0; i < _progressStages.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          Expanded(
-            child: Container(
-              height: 3,
-              decoration: BoxDecoration(
-                color: i <= index ? AppColors.primary : AppColors.border,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
 }
 
 class _QuoteActionBar extends StatelessWidget {
@@ -618,6 +516,7 @@ class _JourneyStage extends StatelessWidget {
     required this.onSelectHandover,
     required this.projectId,
     required this.handoverDone,
+    required this.passed,
   });
 
   final ProjectStage stage;
@@ -635,13 +534,24 @@ class _JourneyStage extends StatelessWidget {
   final String projectId;
   final bool handoverDone;
 
+  /// 이미 지나온 단계.
+  final bool passed;
+
   @override
   Widget build(BuildContext context) {
     switch (stage) {
       case ProjectStage.consult:
-        return _ConsultStage(record: record, fontScale: fontScale);
+        return _ConsultStage(
+          record: record,
+          fontScale: fontScale,
+          passed: passed,
+        );
       case ProjectStage.visit:
-        return _VisitStage(visit: visitAppointment, fontScale: fontScale);
+        return _VisitStage(
+          visit: visitAppointment,
+          fontScale: fontScale,
+          passed: passed,
+        );
       case ProjectStage.quote:
       case ProjectStage.contract:
       case ProjectStage.prep:
@@ -651,6 +561,7 @@ class _JourneyStage extends StatelessWidget {
           fontScale: fontScale,
           phase: quotePhase,
           showStatus: true,
+          passed: passed,
           onSelectPhase: onSelectQuotePhase,
           onOpenContract: onOpenContract,
         );

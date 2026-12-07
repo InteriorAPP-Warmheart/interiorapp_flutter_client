@@ -149,6 +149,13 @@ class _HandoverStageState extends State<_HandoverStage> {
     return count;
   }
 
+  /// 실제로 와 있는 단계. 위 표시에 쓴다.
+  _HandoverStep get _reached {
+    if (_bothConfirmed) return _HandoverStep.settle;
+    if (_allClear) return _HandoverStep.confirm;
+    return _HandoverStep.inspect;
+  }
+
   void _submit() {
     if (!_ready) return;
     setState(() => _submitted = true);
@@ -172,14 +179,20 @@ class _HandoverStageState extends State<_HandoverStage> {
       );
     }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _HandoverRail(
-          step: widget.step,
-          fontScale: fontScale,
-          onSelect: widget.onSelectStep,
+        _Card(
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+          child: _StepRail(
+            labels: const <String>['점검', '준공 확인', '정산'],
+            current: _reached.index,
+            selected: widget.step.index,
+            fontScale: fontScale,
+            onSelect:
+                (int index) => widget.onSelectStep(_HandoverStep.values[index]),
+          ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         switch (widget.step) {
           _HandoverStep.inspect => _inspect(fontScale),
           _HandoverStep.confirm => _confirm(fontScale),
@@ -192,29 +205,21 @@ class _HandoverStageState extends State<_HandoverStage> {
   Widget _inspect(double fontScale) {
     final List<_InspectZone> zones = _zones;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _submitted ? '점검 결과를 받았어요' : '구역마다 마감과 하자를 확인해요',
-          style: TextStyle(
-            fontSize: 22 * fontScale,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          zones.isEmpty
-              ? '완성된 구역 사진이 오면 점검 목록이 생겨요'
-              : '${zones.length}곳 중 $_checkedCount곳 확인',
-          style: TextStyle(
-            fontSize: 14 * fontScale,
-            height: 1.4,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-          ),
+        _StageHeader(
+          badge:
+              zones.isEmpty
+                  ? ''
+                  : '${zones.length}곳 중 $_checkedCount곳 확인',
+          title: _submitted ? '점검 결과를 보냈어요' : '구역마다 마감과 하자를 확인해요',
+          note:
+              zones.isEmpty
+                  ? '완성된 구역 사진이 오면 점검 목록이 생겨요.'
+                  : _submitted
+                  ? ''
+                  : '구역을 눌러 세 가지 질문에 답해 주세요.',
+          fontScale: fontScale,
         ),
         if (_submitted) ...[
           const SizedBox(height: 16),
@@ -222,10 +227,9 @@ class _HandoverStageState extends State<_HandoverStage> {
             zones: zones,
             answerOf: _answer,
             allClear: _allClear,
-            companyConfirmed: _companyConfirmed,
             fontScale: fontScale,
             onReopen: _reopen,
-            onCompanyConfirm: () => setState(() => _companyConfirmed = true),
+            onNext: () => widget.onSelectStep(_HandoverStep.confirm),
           ),
         ],
         const SizedBox(height: 16),
@@ -277,42 +281,56 @@ class _HandoverStageState extends State<_HandoverStage> {
 
   Widget _confirm(double fontScale) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _bothConfirmed ? '준공이 확인되었어요' : '양쪽이 확인하면 준공이 확정돼요',
-          style: TextStyle(
-            fontSize: 22 * fontScale,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: AppColors.textPrimary,
-          ),
+        _StageHeader(
+          title: _bothConfirmed ? '준공이 확인되었어요' : '양쪽이 확인하면 준공이 확정돼요',
+          note: '고객 확인과 업체 확인이 모두 끝나야 해요.',
+          fontScale: fontScale,
         ),
-        const SizedBox(height: 6),
-        Text(
-          '고객 확인과 업체 확인이 모이면 준공이 확정돼요.',
-          style: TextStyle(
-            fontSize: 14 * fontScale,
-            height: 1.45,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
+        const SizedBox(height: 16),
+        _Card(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            children: [
+              _PartyRow(
+                title: '고객 확인',
+                note:
+                    _allClear
+                        ? '점검을 마치고 확인했어요'
+                        : _submitted
+                        ? '확인할 곳이 남아 있어요'
+                        : '점검 제출이 고객 확인이에요',
+                done: _allClear,
+                fontScale: fontScale,
+              ),
+              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              _PartyRow(
+                title: '업체 확인',
+                note: _companyConfirmed ? '업체 확인을 마쳤어요' : '업체가 시공 상태를 확인해요',
+                done: _companyConfirmed,
+                fontScale: fontScale,
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
-        _PartyRow(
-          title: '고객 확인',
-          note: _submitted ? '점검을 마치고 확인했어요' : '점검 제출이 고객 확인이에요',
-          done: _submitted && _allClear,
-          fontScale: fontScale,
-        ),
-        const SizedBox(height: 8),
-        _PartyRow(
-          title: '업체 확인',
-          note: _companyConfirmed ? '업체 확인을 마쳤어요' : '업체가 확인하면 준공이 확정돼요',
-          done: _companyConfirmed,
-          fontScale: fontScale,
-        ),
+        if (!_allClear)
+          AppButton(
+            label: '점검하러 가기',
+            variant: AppButtonVariant.secondary,
+            onPressed: () => widget.onSelectStep(_HandoverStep.inspect),
+          )
+        else if (!_companyConfirmed)
+          AppButton(
+            label: '시공 확인 받기',
+            onPressed: () => setState(() => _companyConfirmed = true),
+          )
+        else
+          AppButton(
+            label: '잔금 정산하기',
+            onPressed: () => widget.onSelectStep(_HandoverStep.settle),
+          ),
       ],
     );
   }
@@ -321,40 +339,26 @@ class _HandoverStageState extends State<_HandoverStage> {
     final int? total = widget.quote?.sheet.grandTotal;
     const List<(String, String, int, bool)> rounds =
         <(String, String, int, bool)>[
-          ('선납금', '계약할 때', 40, true),
-          ('중도금', '공사 중간에', 30, true),
-          ('잔금', '준공 확인할 때', 30, false),
+          ('선납금', '계약할 때', 50, true),
+          ('중도금', '공사 중간에', 40, true),
+          ('잔금', '준공 확인할 때', 10, false),
         ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _settled ? '잔금 정산을 마쳤어요' : '잔금을 정산해요',
-          style: TextStyle(
-            fontSize: 22 * fontScale,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          _bothConfirmed
-              ? '준공 확인이 끝났으니 은행이 맡아 둔 잔금이 빠져나가요.'
-              : '준공 확인이 끝나면 은행이 맡아 둔 잔금이 빠져나가요.',
-          style: TextStyle(
-            fontSize: 14 * fontScale,
-            height: 1.45,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-          ),
+        _StageHeader(
+          title: _settled ? '잔금 정산을 마쳤어요' : '잔금을 정산해요',
+          note:
+              _bothConfirmed
+                  ? '준공 확인이 끝났으니 은행이 맡아 둔 잔금이 빠져나가요.'
+                  : '준공 확인이 끝나면 은행이 맡아 둔 잔금이 빠져나가요.',
+          fontScale: fontScale,
         ),
         const SizedBox(height: 16),
         DecoratedBox(
           decoration: _card,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Column(
               children: [
                 for (var i = 0; i < rounds.length; i++) ...[
@@ -390,7 +394,7 @@ class _HandoverStageState extends State<_HandoverStage> {
                 Text(
                   '공사비 전체',
                   style: TextStyle(
-                    fontSize: 13 * fontScale,
+                    fontSize: 14 * fontScale,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,
                   ),
@@ -399,7 +403,7 @@ class _HandoverStageState extends State<_HandoverStage> {
                 Text(
                   '${formatWon(total)}원',
                   style: TextStyle(
-                    fontSize: 13 * fontScale,
+                    fontSize: 15 * fontScale,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
@@ -460,27 +464,13 @@ class _HandoverArchive extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<SitePhotoZone> covers = _covers;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '준공된 공간',
-          style: TextStyle(
-            fontSize: 22 * fontScale,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '완공 사진과 시공 기록을 모아 두었어요.',
-          style: TextStyle(
-            fontSize: 14 * fontScale,
-            height: 1.45,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-          ),
+        _StageHeader(
+          badge: '준공 완료',
+          title: '준공된 공간',
+          note: '완공 사진과 시공 기록을 모아 두었어요.',
+          fontScale: fontScale,
         ),
         const SizedBox(height: 16),
         if (covers.isEmpty)
@@ -741,103 +731,6 @@ class _ZoneAnswer {
   }
 }
 
-class _HandoverRail extends StatelessWidget {
-  const _HandoverRail({
-    required this.step,
-    required this.fontScale,
-    required this.onSelect,
-  });
-
-  final _HandoverStep step;
-  final double fontScale;
-  final ValueChanged<_HandoverStep> onSelect;
-
-  static const List<String> _labels = <String>['점검', '준공확인', '정산'];
-
-  @override
-  Widget build(BuildContext context) {
-    final int index = step.index;
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < _labels.length; i++)
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => onSelect(_HandoverStep.values[i]),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: 22,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    height: 2,
-                                    color:
-                                        i == 0
-                                            ? Colors.transparent
-                                            : i <= index
-                                            ? AppColors.primary
-                                            : AppColors.border,
-                                  ),
-                                ),
-                                _ProcessDot(
-                                  done: i < index,
-                                  current: i == index,
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    height: 2,
-                                    color:
-                                        i == _labels.length - 1
-                                            ? Colors.transparent
-                                            : i < index
-                                            ? AppColors.primary
-                                            : AppColors.border,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _labels[i],
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: (i == index ? 13 : 12) * fontScale,
-                              height: 1.25,
-                              fontWeight:
-                                  i == index
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                              color:
-                                  i <= index
-                                      ? AppColors.textPrimary
-                                      : AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ZoneCard extends StatelessWidget {
   const _ZoneCard({
     required this.zone,
@@ -909,22 +802,26 @@ class _ZoneCard extends StatelessWidget {
                           Text(
                             zone.area,
                             style: TextStyle(
-                              fontSize: 16 * fontScale,
+                              fontSize: 17 * fontScale,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            answer.complete ? '확인함' : '확인 전',
-                            style: TextStyle(
-                              fontSize: 13 * fontScale,
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  answer.complete
-                                      ? AppColors.accent
-                                      : AppColors.textSecondary,
-                            ),
+                          const SizedBox(height: 6),
+                          _Pill(
+                            text:
+                                !answer.complete
+                                    ? '확인 전'
+                                    : answer.clear
+                                    ? '이상 없음'
+                                    : '다시 볼 곳 있음',
+                            fontScale: fontScale,
+                            color:
+                                !answer.complete
+                                    ? AppColors.textSecondary
+                                    : answer.clear
+                                    ? AppColors.accent
+                                    : AppColors.error,
                           ),
                         ],
                       ),
@@ -941,12 +838,12 @@ class _ZoneCard extends StatelessWidget {
           if (open) ...[
             const Divider(height: 1, thickness: 1, color: AppColors.border),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _ChoiceRow(
-                    label: '마감',
+                    label: '마감이 계획대로 됐나요?',
                     positive: '맞아요',
                     negative: '다시 봐요',
                     value: answer.finishOk,
@@ -979,9 +876,9 @@ class _ZoneCard extends StatelessWidget {
                           (ShowroomReferenceRegion region) =>
                               onRemovePhoto(answer.finishIssue, region),
                     ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
                   _ChoiceRow(
-                    label: '하자',
+                    label: '하자가 있나요?',
                     positive: '없어요',
                     negative: '있어요',
                     value: answer.hasDefect == null ? null : !answer.hasDefect!,
@@ -1014,9 +911,9 @@ class _ZoneCard extends StatelessWidget {
                           (ShowroomReferenceRegion region) =>
                               onRemovePhoto(answer.defect, region),
                     ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
                   _ChoiceRow(
-                    label: '요구사항',
+                    label: '요청한 내용이 반영됐나요?',
                     positive: '충족해요',
                     negative: '부족해요',
                     value: answer.requirementMet,
@@ -1084,31 +981,37 @@ class _ChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           label,
           style: TextStyle(
-            fontSize: 13 * fontScale,
+            fontSize: 15 * fontScale,
+            height: 1.4,
             fontWeight: FontWeight.w700,
-            color: AppColors.textSecondary,
+            color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Row(
           children: [
-            _ChoiceChip(
-              label: positive,
-              selected: value == true,
-              fontScale: fontScale,
-              onTap: enabled ? () => onChanged(true) : null,
+            Expanded(
+              child: _ChoiceChip(
+                label: positive,
+                selected: value == true,
+                fontScale: fontScale,
+                onTap: enabled ? () => onChanged(true) : null,
+              ),
             ),
             const SizedBox(width: 8),
-            _ChoiceChip(
-              label: negative,
-              selected: value == false,
-              fontScale: fontScale,
-              onTap: enabled ? () => onChanged(false) : null,
+            Expanded(
+              child: _ChoiceChip(
+                label: negative,
+                selected: value == false,
+                warn: true,
+                fontScale: fontScale,
+                onTap: enabled ? () => onChanged(false) : null,
+              ),
             ),
           ],
         ),
@@ -1123,6 +1026,7 @@ class _ChoiceChip extends StatelessWidget {
     required this.selected,
     required this.fontScale,
     required this.onTap,
+    this.warn = false,
   });
 
   final String label;
@@ -1130,28 +1034,34 @@ class _ChoiceChip extends StatelessWidget {
   final double fontScale;
   final VoidCallback? onTap;
 
+  /// 문제를 알리는 쪽. 고르면 붉은 빛으로 보여 준다.
+  final bool warn;
+
   @override
   Widget build(BuildContext context) {
+    final Color tone = warn ? AppColors.error : AppColors.primary;
     return Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(99),
+      color: selected ? tone.withValues(alpha: 0.08) : AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          height: 46,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
+              color: selected ? tone : AppColors.border,
+              width: selected ? 1.5 : 1,
             ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13 * fontScale,
-              fontWeight: FontWeight.w700,
-              color: selected ? AppColors.white : AppColors.textSecondary,
+              fontSize: 15 * fontScale,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? tone : AppColors.textSecondary,
             ),
           ),
         ),
@@ -1165,119 +1075,107 @@ class _InspectResult extends StatelessWidget {
     required this.zones,
     required this.answerOf,
     required this.allClear,
-    required this.companyConfirmed,
     required this.fontScale,
     required this.onReopen,
-    required this.onCompanyConfirm,
+    required this.onNext,
   });
 
   final List<_InspectZone> zones;
   final _ZoneAnswer Function(String area) answerOf;
   final bool allClear;
-  final bool companyConfirmed;
   final double fontScale;
   final VoidCallback onReopen;
-  final VoidCallback onCompanyConfirm;
+
+  /// 이상이 없을 때 준공 확인으로 넘어간다.
+  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
-    if (!allClear) {
-      return DecoratedBox(
-        decoration: _card,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    if (allClear) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SignalBar(
+            icon: Icons.verified_outlined,
+            title: '모든 구역에 이상이 없어요',
+            note: '이제 업체 확인을 받으면 준공이 확정돼요',
+            fontScale: fontScale,
+            tone: _SignalTone.quiet,
+          ),
+          const SizedBox(height: 12),
+          AppButton(label: '준공 확인으로', onPressed: onNext),
+        ],
+      );
+    }
+
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
+              const Icon(
+                Icons.error_outline,
+                size: 20,
+                color: AppColors.error,
+              ),
+              const SizedBox(width: 8),
               Text(
-                '확인할 곳이 있어요',
+                '다시 볼 곳이 있어요',
                 style: TextStyle(
                   fontSize: 16 * fontScale,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                '시공에서 보고 다시 점검해요.',
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final _InspectZone zone in zones)
-                for (final (String kind, String text)
-                    in answerOf(zone.area).issues())
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${zone.area} $kind',
-                          style: TextStyle(
-                            fontSize: 13 * fontScale,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          text,
-                          style: TextStyle(
-                            fontSize: 14 * fontScale,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              const SizedBox(height: 8),
-              AppButton(label: '다시 점검', onPressed: onReopen),
             ],
           ),
-        ),
-      );
-    }
-
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              companyConfirmed ? '양쪽 확인이 끝났어요' : '점검을 마쳤어요',
-              style: TextStyle(
-                fontSize: 16 * fontScale,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+          const SizedBox(height: 4),
+          Text(
+            '업체가 보고 고친 뒤 다시 점검해요.',
+            style: TextStyle(
+              fontSize: 14 * fontScale,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
             ),
-            const SizedBox(height: 6),
-            Text(
-              companyConfirmed
-                  ? '준공 확인으로 넘어갈 수 있어요.'
-                  : '고객 확인은 제출로 끝났어요. 시공 확인을 받으면 준공 확인으로 넘어가요.',
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                height: 1.4,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+          ),
+          const SizedBox(height: 14),
+          for (final _InspectZone zone in zones)
+            for (final (String kind, String text)
+                in answerOf(zone.area).issues())
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Pill(
+                      text: '${zone.area} $kind',
+                      fontScale: fontScale,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        text,
+                        style: TextStyle(
+                          fontSize: 15 * fontScale,
+                          height: 1.45,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (!companyConfirmed) ...[
-              const SizedBox(height: 12),
-              AppButton(label: '시공 확인 받기', onPressed: onCompanyConfirm),
-            ],
-          ],
-        ),
+          const SizedBox(height: 4),
+          AppButton(
+            label: '다시 점검',
+            variant: AppButtonVariant.secondary,
+            onPressed: onReopen,
+          ),
+        ],
       ),
     );
   }
@@ -1298,10 +1196,9 @@ class _PartyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
+    return SizedBox(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
             Container(
@@ -1330,7 +1227,7 @@ class _PartyRow extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 15 * fontScale,
+                      fontSize: 16 * fontScale,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
@@ -1339,7 +1236,7 @@ class _PartyRow extends StatelessWidget {
                   Text(
                     note,
                     style: TextStyle(
-                      fontSize: 13 * fontScale,
+                      fontSize: 14 * fontScale,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textSecondary,
                     ),

@@ -1,338 +1,257 @@
 part of '../project_progress_view.dart';
 
+/// 현장 방문 약속. 언제, 어디서, 누가 오는지를 한 카드에 모으고
+/// 현장에서 무엇을 보는지 아래에 둔다.
 class _VisitStage extends StatelessWidget {
-  const _VisitStage({required this.visit, required this.fontScale});
+  const _VisitStage({
+    required this.visit,
+    required this.fontScale,
+    this.passed = false,
+  });
 
   final VisitAppointment? visit;
   final double fontScale;
 
+  /// 방문을 마치고 다음 단계로 넘어간 공간.
+  final bool passed;
+
   @override
   Widget build(BuildContext context) {
     final VisitAppointment? appointment = visit;
-    final DateTime? day = appointment?.when;
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool roomy = constraints.maxHeight >= 560;
-        final double gap = roomy ? 10 : 6;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Headline(text: '현장을 보러 갑니다', fontScale: fontScale),
-            SizedBox(height: gap),
-            SizedBox(
-              height: roomy ? 116 : 96,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: _VisitCalendar(day: day, fontScale: fontScale),
+    final bool done =
+        passed ||
+        (appointment != null && _dDayLabel(appointment.when).startsWith('D+'));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _StageHeader(
+          badge:
+              done
+                  ? '방문 완료'
+                  : appointment == null
+                  ? '일정 조율 중'
+                  : _dDayLabel(appointment.when),
+          title:
+              done
+                  ? '현장 방문을 마쳤어요'
+                  : appointment == null
+                  ? '방문 일정을 정하고 있어요'
+                  : '현장을 보러 갑니다',
+          note:
+              appointment == null
+                  ? '전화 상담에서 날짜, 시간, 위치와 방문하는 분을 정해요.'
+                  : '',
+          fontScale: fontScale,
+        ),
+        if (appointment != null) ...[
+          const SizedBox(height: 16),
+          _VisitCard(appointment: appointment, fontScale: fontScale),
+        ],
+        const SizedBox(height: 28),
+        _Section(
+          title: done ? '현장에서 확인한 것' : '현장에서 이런 걸 확인해요',
+          fontScale: fontScale,
+          child: _VisitChecks(fontScale: fontScale),
+        ),
+      ],
+    );
+  }
+}
+
+class _VisitCard extends StatelessWidget {
+  const _VisitCard({required this.appointment, required this.fontScale});
+
+  final VisitAppointment appointment;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime day = appointment.when;
+    return _Card(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Row(
+              children: [
+                _VisitCalendar(day: day, fontScale: fontScale),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${day.month}월 ${day.day}일 ${_weekdayName(day)}',
+                        style: TextStyle(
+                          fontSize: 18 * fontScale,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _koreanTime(day),
+                        style: TextStyle(
+                          fontSize: 16 * fontScale,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.place_outlined,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _shown(appointment.place),
+                    style: TextStyle(
+                      fontSize: 15 * fontScale,
+                      height: 1.45,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          InkWell(
+            onTap: () => showVisitPersonDialog(context, appointment),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  SitePersonAvatar(
+                    name: appointment.visitorName,
+                    imageUrl: appointment.visitorImageUrl,
+                    size: 52,
+                    fontScale: fontScale,
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
-                    flex: 4,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: _VisitSideTile(
-                            label: '시간',
-                            value: day == null ? '—' : _koreanTime(day),
-                            fontScale: fontScale,
+                        Text(
+                          '방문하는 분',
+                          style: TextStyle(
+                            fontSize: 13 * fontScale,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: _VisitSideTile(
-                            label: '남은 날',
-                            value: day == null ? '—' : _dDayLabel(day),
-                            fontScale: fontScale,
-                            emphasize: true,
+                        const SizedBox(height: 2),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: appointment.visitorName),
+                              if (appointment.visitorRole.isNotEmpty)
+                                TextSpan(
+                                  text: '  ${appointment.visitorRole}',
+                                  style: TextStyle(
+                                    fontSize: 14 * fontScale,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17 * fontScale,
+                            height: 1.35,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
                 ],
               ),
             ),
-            SizedBox(height: gap),
-            if (appointment == null)
-              Text(
-                '전화 상담에서 날짜, 시간, 위치와 방문하는 분을 정해요.',
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.35,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              )
-            else ...[
-              _VisitInfo(
-                icon: Icons.place_outlined,
-                label: '방문 위치',
-                value: appointment.place,
-                fontScale: fontScale,
-              ),
-              SizedBox(height: gap),
-              _VisitProfile(
-                appointment: appointment,
-                fontScale: fontScale,
-                avatar: roomy ? 80 : 68,
-              ),
-            ],
-            SizedBox(height: roomy ? 14 : 8),
-            Text('현장에선 다음과 같은 내용들을 확인하고 상담해요', style: _sectionTitle(fontScale)),
-            const SizedBox(height: 6),
-            const Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: _VisitChecks(),
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// 달력 한 장 모양의 날짜.
 class _VisitCalendar extends StatelessWidget {
   const _VisitCalendar({required this.day, required this.fontScale});
 
-  final DateTime? day;
+  final DateTime day;
   final double fontScale;
 
   @override
   Widget build(BuildContext context) {
-    final DateTime? date = day;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          children: [
-            ColoredBox(
-              color: AppColors.primary,
-              child: SizedBox(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 60,
+        height: 64,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              Container(
+                height: 22,
                 width: double.infinity,
-                height: 32,
-                child: Center(
-                  child: Text(
-                    date == null ? '방문' : '${date.year}년',
-                    style: TextStyle(
-                      fontSize: 13 * fontScale,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.white,
-                    ),
+                alignment: Alignment.center,
+                color: AppColors.primary,
+                child: Text(
+                  '${day.month}월',
+                  style: TextStyle(
+                    fontSize: 12 * fontScale,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.white,
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    date == null ? '—' : '${date.month}월',
+              Expanded(
+                child: Center(
+                  child: Text(
+                    '${day.day}',
                     style: TextStyle(
-                      fontSize: 14 * fontScale,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    date == null ? '' : '${date.day}',
-                    style: TextStyle(
-                      fontSize: 40 * fontScale,
+                      fontSize: 24 * fontScale,
                       height: 1,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -1,
                       color: AppColors.primary,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VisitSideTile extends StatelessWidget {
-  const _VisitSideTile({
-    required this.label,
-    required this.value,
-    required this.fontScale,
-    this.emphasize = false,
-  });
-
-  final String label;
-  final String value;
-  final double fontScale;
-  final bool emphasize;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: _kicker(fontScale).copyWith(height: 1.1)),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      fontSize: (emphasize ? 26 : 18) * fontScale,
-                      height: 1.05,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: emphasize ? -0.6 : 0,
-                      color:
-                          emphasize ? AppColors.primary : AppColors.textPrimary,
-                    ),
-                  ),
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VisitInfo extends StatelessWidget {
-  const _VisitInfo({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.fontScale,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _card,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(label, style: _kicker(fontScale).copyWith(height: 1.1)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14 * fontScale,
-                  height: 1.15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VisitProfile extends StatelessWidget {
-  const _VisitProfile({
-    required this.appointment,
-    required this.fontScale,
-    required this.avatar,
-  });
-
-  final VisitAppointment appointment;
-  final double fontScale;
-  final double avatar;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showVisitPersonDialog(context, appointment),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              SitePersonAvatar(
-                name: appointment.visitorName,
-                imageUrl: appointment.visitorImageUrl,
-                size: avatar,
-                fontScale: fontScale,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '방문하는 분',
-                      style: _kicker(fontScale).copyWith(height: 1.15),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      appointment.visitorName,
-                      style: TextStyle(
-                        fontSize: 24 * fontScale,
-                        height: 1.15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      appointment.visitorRole,
-                      style: TextStyle(
-                        fontSize: 16 * fontScale,
-                        height: 1.2,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: AppColors.textSecondary,
               ),
             ],
           ),
@@ -343,191 +262,87 @@ class _VisitProfile extends StatelessWidget {
 }
 
 class _VisitChecks extends StatelessWidget {
-  const _VisitChecks();
+  const _VisitChecks({required this.fontScale});
+
+  final double fontScale;
 
   static const List<(IconData, String, String)> _items = [
     (Icons.straighten, '현장 실측', '벽, 바닥, 천장 치수를 재요.'),
-    (Icons.bolt_outlined, '전기증설여부', '지금 용량으로 충분한지 확인해요.'),
-    (Icons.water_drop_outlined, '급배수', '업종에 따라서 필요하다면,물이 들어오고 빠지는 위치를 봐요.'),
-    (Icons.layers_clear_outlined, '철거여부', '철거할 곳과 남길 곳을 확인해요.'),
+    (Icons.bolt_outlined, '전기 증설 여부', '지금 용량으로 충분한지 확인해요.'),
+    (
+      Icons.water_drop_outlined,
+      '급배수',
+      '업종에 따라 필요하다면, 물이 들어오고 빠지는 위치를 봐요.',
+    ),
+    (Icons.layers_clear_outlined, '철거 여부', '철거할 곳과 남길 곳을 확인해요.'),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final double fontScale = ResponsiveSize.fontScale(context);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double maxHeight = constraints.maxHeight;
-        final bool squeeze =
-            maxHeight.isFinite && maxHeight < _items.length * 76;
-        return DecoratedBox(
-          decoration: _card,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: squeeze ? MainAxisSize.max : MainAxisSize.min,
-              children: [
-                for (var i = 0; i < _items.length; i++)
-                  squeeze
-                      ? Expanded(
-                        child: _VisitCheckRow(
-                          icon: _items[i].$1,
-                          title: _items[i].$2,
-                          note: _items[i].$3,
-                          fontScale: fontScale,
-                          divider: i > 0,
-                          flex: true,
-                        ),
-                      )
-                      : _VisitCheckRow(
-                        icon: _items[i].$1,
-                        title: _items[i].$2,
-                        note: _items[i].$3,
-                        fontScale: fontScale,
-                        divider: i > 0,
-                        flex: false,
-                      ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _VisitCheckRow extends StatelessWidget {
-  const _VisitCheckRow({
-    required this.icon,
-    required this.title,
-    required this.note,
-    required this.fontScale,
-    required this.divider,
-    required this.flex,
-  });
-
-  final IconData icon;
-  final String title;
-  final String note;
-  final double fontScale;
-  final bool divider;
-  final bool flex;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget copy =
-        flex
-            ? _VisitCheckCopy(title: title, note: note, fontScale: fontScale)
-            : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15 * fontScale,
-                    height: 1.15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    height: 1.25,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            );
-    final Widget body = Row(
-      children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Expanded(child: copy),
-      ],
-    );
-    if (!flex) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
+    return _Card(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(
         children: [
-          if (divider) const Divider(height: 1, color: AppColors.border),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: body,
-          ),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        if (divider) const Divider(height: 1, color: AppColors.border),
-        Expanded(child: body),
-      ],
-    );
-  }
-}
-
-class _VisitCheckCopy extends StatelessWidget {
-  const _VisitCheckCopy({
-    required this.title,
-    required this.note,
-    required this.fontScale,
-  });
-
-  final String title;
-  final String note;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: SizedBox(
-            width: constraints.maxWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15 * fontScale,
-                    height: 1.15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+          for (var i = 0; i < _items.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _items[i].$1,
+                      size: 18,
+                      color: AppColors.accent,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    height: 1.25,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _items[i].$2,
+                          style: TextStyle(
+                            fontSize: 16 * fontScale,
+                            height: 1.35,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _items[i].$3,
+                          style: TextStyle(
+                            fontSize: 14 * fontScale,
+                            height: 1.45,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ],
+      ),
     );
   }
 }
+
+String _weekdayName(DateTime day) => '${'월화수목금토일'[day.weekday - 1]}요일';
 
 String _koreanTime(DateTime day) {
   final String minute = day.minute.toString().padLeft(2, '0');
@@ -548,6 +363,6 @@ String _dDayLabel(DateTime day) {
         day.day,
       ).difference(DateTime(today.year, today.month, today.day)).inDays;
   if (days == 0) return '오늘';
-  if (days > 0) return 'D-$days일';
-  return 'D+${-days}일';
+  if (days > 0) return 'D-$days';
+  return 'D+${-days}';
 }

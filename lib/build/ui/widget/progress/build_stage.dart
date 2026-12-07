@@ -1,96 +1,68 @@
 part of '../project_progress_view.dart';
 
-class _BuildBody extends StatefulWidget {
+/// 공사진행. 위에서부터 지금 상태 → 공정 달력 → 고른 날의 기록 순서로 읽는다.
+/// 같은 내용은 한 곳에만 둔다.
+class _BuildBody extends ConsumerStatefulWidget {
   const _BuildBody({required this.progress, required this.fontScale});
 
   final ConstructionProgress progress;
   final double fontScale;
 
   @override
-  State<_BuildBody> createState() => _BuildBodyState();
+  ConsumerState<_BuildBody> createState() => _BuildBodyState();
 }
 
-class _BuildBodyState extends State<_BuildBody> {
+class _BuildBodyState extends ConsumerState<_BuildBody> {
   late DateTime _selected;
+  late DateTime _month;
 
   @override
   void initState() {
     super.initState();
     _selected = appCalendarDate(DateTime.now());
+    _month = appCalendarMonth(_selected);
+  }
+
+  void _select(DateTime day) {
+    setState(() {
+      _selected = appCalendarDate(day);
+      _month = appCalendarMonth(_selected);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final ConstructionProgress progress = widget.progress;
     final double fontScale = widget.fontScale;
-    final bool isToday = appCalendarSameDay(_selected, DateTime.now());
+    final List<ProcessScheduleTask> tasks = ref.watch(processScheduleProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (progress.supervisor != null) ...[
-          _SupervisorBand(
-            supervisor: progress.supervisor!,
+        _BuildStatus(progress: progress, fontScale: fontScale),
+        const SizedBox(height: 28),
+        _Section(
+          title: '공정 일정',
+          fontScale: fontScale,
+          trailing: _TextLink(
+            label: '공정표 크게 보기',
             fontScale: fontScale,
+            onTap: () => context.push(SpaceRoutes.schedule),
           ),
-          const SizedBox(height: 8),
-        ],
-        if (progress.expectedCompletion.isNotEmpty) ...[
-          _SurfaceBand(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '공사 예상 완료',
-                    style: TextStyle(
-                      fontSize: 14 * fontScale,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                Text(
-                  progress.expectedCompletion,
-                  style: TextStyle(
-                    fontSize: 14 * fontScale,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        _SurfaceBand(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProcessWeekStrip(
-                selected: _selected,
-                onSelected: (DateTime day) => setState(() => _selected = day),
-              ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: AppColors.border),
-              const SizedBox(height: 16),
-              ProcessDayPanel(
-                day: _selected,
-                fontScale: fontScale,
-                isToday: isToday,
-                todayLabel: progress.currentLabel,
-                detail: _dayWorkDetail(
-                  progress: progress,
-                  isToday: isToday,
-                  fontScale: fontScale,
-                ),
-              ),
-            ],
+          child: _ScheduleCard(
+            tasks: tasks,
+            month: _month,
+            selected: _selected,
+            fontScale: fontScale,
+            onMonthChanged:
+                (DateTime month) => setState(() => _month = month),
+            onSelect: _select,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 28),
         _DayRecord(
           progress: progress,
+          tasks: processTasksOn(tasks, _selected),
           day: _selected,
-          isToday: isToday,
           fontScale: fontScale,
         ),
       ],
@@ -98,21 +70,436 @@ class _BuildBodyState extends State<_BuildBody> {
   }
 }
 
-class _DayRecord extends StatelessWidget {
-  const _DayRecord({
-    required this.progress,
-    required this.day,
-    required this.isToday,
+class _TextLink extends StatelessWidget {
+  const _TextLink({
+    required this.label,
     required this.fontScale,
+    required this.onTap,
   });
 
+  final String label;
+  final double fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14 * fontScale,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 지금 상태 한 장. 지금 공정, 예상 완료, 다음 공정, 맡은 감리.
+class _BuildStatus extends StatelessWidget {
+  const _BuildStatus({required this.progress, required this.fontScale});
+
   final ConstructionProgress progress;
-  final DateTime day;
-  final bool isToday;
   final double fontScale;
 
   @override
   Widget build(BuildContext context) {
+    final SiteSupervisor? supervisor = progress.supervisor;
+    return _Card(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    _Pill(
+                      text: progress.todayMark,
+                      fontScale: fontScale,
+                      color: _markColor(progress.today),
+                    ),
+                    const Spacer(),
+                    if (progress.expectedCompletion.isNotEmpty)
+                      Text(
+                        '예상 완료 ${progress.expectedCompletion}',
+                        style: TextStyle(
+                          fontSize: 14 * fontScale,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  progress.currentLabel,
+                  style: TextStyle(
+                    fontSize: 22 * fontScale,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (progress.nextTrade.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${progress.nextLabel}  ',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.accent,
+                          ),
+                        ),
+                        TextSpan(text: progress.nextTitle),
+                        if (progress.nextSummary.isNotEmpty)
+                          TextSpan(text: ' · ${progress.nextSummary}'),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14 * fontScale,
+                      height: 1.45,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (supervisor != null) ...[
+            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            InkWell(
+              onTap: () => showSiteSupervisorDialog(context, supervisor),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                child: Row(
+                  children: [
+                    SitePersonAvatar(
+                      name: supervisor.name,
+                      imageUrl: supervisor.imageUrl,
+                      size: 40,
+                      fontScale: fontScale,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: supervisor.name),
+                                TextSpan(
+                                  text: '  ${supervisor.role}',
+                                  style: TextStyle(
+                                    fontSize: 13 * fontScale,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            style: TextStyle(
+                              fontSize: 15 * fontScale,
+                              height: 1.35,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (supervisor.phone.isNotEmpty)
+                            Text(
+                              supervisor.phone,
+                              style: TextStyle(
+                                fontSize: 13 * fontScale,
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+enum _TaskState { done, underway, upcoming }
+
+_TaskState _taskState(ProcessScheduleTask task, DateTime today) {
+  final int key = processDayKey(today);
+  if (task.days.isEmpty) return _TaskState.upcoming;
+  final int first = task.days.reduce((int a, int b) => a < b ? a : b);
+  final int last = task.days.reduce((int a, int b) => a > b ? a : b);
+  if (last < key) return _TaskState.done;
+  if (first <= key) return _TaskState.underway;
+  return _TaskState.upcoming;
+}
+
+String _taskStateLabel(_TaskState state) {
+  switch (state) {
+    case _TaskState.done:
+      return '완료';
+    case _TaskState.underway:
+      return '진행중';
+    case _TaskState.upcoming:
+      return '예정';
+  }
+}
+
+Color _taskStateColor(_TaskState state) {
+  switch (state) {
+    case _TaskState.done:
+      return AppColors.textSecondary;
+    case _TaskState.underway:
+      return AppColors.accent;
+    case _TaskState.upcoming:
+      return AppColors.primary;
+  }
+}
+
+/// `12.3 – 12.5 · 3일`
+String _taskRange(ProcessScheduleTask task) {
+  if (task.days.isEmpty) return '날짜 미정';
+  final List<int> keys = task.days.toList()..sort();
+  final DateTime first = processDayFromKey(keys.first);
+  final DateTime last = processDayFromKey(keys.last);
+  final String from = '${first.month}.${first.day}';
+  final String to = '${last.month}.${last.day}';
+  return keys.length == 1
+      ? '$from · 1일'
+      : '$from – $to · ${keys.length}일';
+}
+
+/// 공정표와 같은 띠 달력. 날짜를 누르면 아래 기록이 그 날로 바뀐다.
+class _ScheduleCard extends StatelessWidget {
+  const _ScheduleCard({
+    required this.tasks,
+    required this.month,
+    required this.selected,
+    required this.fontScale,
+    required this.onMonthChanged,
+    required this.onSelect,
+  });
+
+  final List<ProcessScheduleTask> tasks;
+  final DateTime month;
+  final DateTime selected;
+  final double fontScale;
+  final ValueChanged<DateTime> onMonthChanged;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime today = appCalendarDate(DateTime.now());
+    final List<ProcessScheduleTask> ordered = <ProcessScheduleTask>[
+      for (final ProcessScheduleTask task in tasks)
+        if (task.days.isNotEmpty) task,
+    ]..sort(
+      (ProcessScheduleTask a, ProcessScheduleTask b) =>
+          a.days.reduce((int x, int y) => x < y ? x : y).compareTo(
+            b.days.reduce((int x, int y) => x < y ? x : y),
+          ),
+    );
+    final bool thisMonth = appCalendarSameMonth(month, today);
+    return _Card(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 8, 4),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed:
+                      () => onMonthChanged(appCalendarAddMonths(month, -1)),
+                  icon: const Icon(Icons.chevron_left),
+                  color: AppColors.textPrimary,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: '이전 달',
+                ),
+                Text(
+                  '${month.year}년 ${month.month}월',
+                  style: TextStyle(
+                    fontSize: 16 * fontScale,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                IconButton(
+                  onPressed:
+                      () => onMonthChanged(appCalendarAddMonths(month, 1)),
+                  icon: const Icon(Icons.chevron_right),
+                  color: AppColors.textPrimary,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: '다음 달',
+                ),
+                const Spacer(),
+                if (!thisMonth || !appCalendarSameDay(selected, today))
+                  _TextLink(
+                    label: '오늘',
+                    fontScale: fontScale,
+                    onTap: () => onSelect(today),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: AppMonthCalendar(
+              month: month,
+              selected: selected,
+              spans: processTaskSpans(tasks),
+              onDayTap: onSelect,
+              onSpanTap: (AppCalendarSpan span) => onSelect(span.from),
+              showAdjacentDays: false,
+              maxSpanLanes: 2,
+            ),
+          ),
+          if (ordered.isNotEmpty) ...[
+            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                children: [
+                  for (final ProcessScheduleTask task in ordered)
+                    _TaskLine(
+                      task: task,
+                      state: _taskState(task, today),
+                      fontScale: fontScale,
+                      onTap: () {
+                        final List<int> keys = task.days.toList()..sort();
+                        onSelect(processDayFromKey(keys.first));
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 공정 한 줄. 색, 이름, 기간, 상태.
+class _TaskLine extends StatelessWidget {
+  const _TaskLine({
+    required this.task,
+    required this.state,
+    required this.fontScale,
+    required this.onTap,
+  });
+
+  final ProcessScheduleTask task;
+  final _TaskState state;
+  final double fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool done = state == _TaskState.done;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: done ? task.color.withValues(alpha: 0.35) : task.color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                processTaskLabel(task),
+                style: TextStyle(
+                  fontSize: 15 * fontScale,
+                  fontWeight:
+                      state == _TaskState.underway
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                  color: done ? AppColors.textSecondary : AppColors.textPrimary,
+                ),
+              ),
+            ),
+            Text(
+              _taskRange(task),
+              style: TextStyle(
+                fontSize: 13 * fontScale,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 10),
+            ConstrainedBox(
+              constraints: BoxConstraints(minWidth: 60 * fontScale),
+              child: Align(
+                alignment: Alignment.centerRight,
+                widthFactor: 1,
+                child: _Pill(
+                  text: _taskStateLabel(state),
+                  fontScale: fontScale,
+                  color: _taskStateColor(state),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 고른 날의 기록. 그 날 공정과 설명, 인력, 사진을 한 묶음으로 둔다.
+class _DayRecord extends StatelessWidget {
+  const _DayRecord({
+    required this.progress,
+    required this.tasks,
+    required this.day,
+    required this.fontScale,
+  });
+
+  final ConstructionProgress progress;
+  final List<ProcessScheduleTask> tasks;
+  final DateTime day;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime today = appCalendarDate(DateTime.now());
+    final bool isToday = appCalendarSameDay(day, today);
+    final bool future = day.isAfter(today);
     final List<SitePhotoRecord> timeline = sitePhotoRecords(
       progress.recentPhotos,
     );
@@ -121,120 +508,203 @@ class _DayRecord extends StatelessWidget {
       for (final SitePhotoRecord record in timeline)
         if (record.takenOn == dayLabel) record,
     ];
+    final int dayPhotoCount = records.fold<int>(
+      0,
+      (int sum, SitePhotoRecord record) => sum + record.count,
+    );
     final List<SitePhotoRecord> shown =
         records.length <= _dayPhotoPreview
             ? records
             : records.sublist(0, _dayPhotoPreview);
-    final int totalDone = sitePhotoDoneCount(timeline);
     final List<SiteWorker> crew =
         isToday ? progress.crew : const <SiteWorker>[];
+    final String note = isToday ? progress.todayNote : '';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SurfaceBand(
+        Row(
+          children: [
+            Text(
+              '${day.month}월 ${day.day}일 ${_weekdayName(day)}',
+              style: TextStyle(
+                fontSize: 19 * fontScale,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            if (isToday) ...[
+              const SizedBox(width: 8),
+              _Pill(text: '오늘', fontScale: fontScale, color: AppColors.primary),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('인력', style: _recordLabel(fontScale)),
-              const SizedBox(height: 12),
+              _DaySubtitle(text: '공정', fontScale: fontScale),
+              const SizedBox(height: 10),
+              if (tasks.isEmpty)
+                Text('이 날은 예정된 공정이 없어요', style: _recordEmpty(fontScale))
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final ProcessScheduleTask task in tasks)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: task.color.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: task.color,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                processTaskLabel(task),
+                                style: TextStyle(
+                                  fontSize: 14 * fontScale,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  note,
+                  style: TextStyle(
+                    fontSize: 15 * fontScale,
+                    height: 1.5,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              const SizedBox(height: 16),
+              _DaySubtitle(
+                text: '현장 인력',
+                count: crew.isEmpty ? '' : '${crew.length}명',
+                fontScale: fontScale,
+              ),
+              const SizedBox(height: 4),
               if (crew.isEmpty)
-                Text('이 날의 인력 정보가 아직 없어요', style: _recordEmpty(fontScale))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    future ? '투입 인력은 그 날 알려 드려요' : '이 날의 인력 기록이 없어요',
+                    style: _recordEmpty(fontScale),
+                  ),
+                )
               else
                 for (int i = 0; i < crew.length; i++) ...[
                   if (i > 0)
                     const Divider(
-                      height: 24,
+                      height: 1,
                       thickness: 1,
                       color: AppColors.border,
                     ),
-                  _WorkerCard(worker: crew[i], fontScale: fontScale),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: _WorkerCard(worker: crew[i], fontScale: fontScale),
+                  ),
                 ],
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        _SurfaceBand(
+        const SizedBox(height: 12),
+        _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Text('현장사진', style: _recordLabel(fontScale)),
-                  if (totalDone > 0) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      '$totalDone장',
-                      style: TextStyle(
-                        fontSize: 13 * fontScale,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        color: AppColors.textPrimary,
-                      ),
+                  Expanded(
+                    child: _DaySubtitle(
+                      text: '현장 사진',
+                      count: dayPhotoCount == 0 ? '' : '$dayPhotoCount장',
+                      fontScale: fontScale,
                     ),
-                  ],
-                  const Spacer(),
+                  ),
                   if (progress.recentPhotos.isNotEmpty)
-                    GestureDetector(
+                    _TextLink(
+                      label: '전체 ${progress.recentPhotos.length}장',
+                      fontScale: fontScale,
                       onTap:
                           () => openSitePhotoLibrary(
                             context,
                             progress.recentPhotos,
                           ),
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          '전체',
-                          style: TextStyle(
-                            fontSize: 13 * fontScale,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
                     ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               if (records.isEmpty)
-                Text('이 날의 현장사진이 아직 없어요', style: _recordEmpty(fontScale))
+                Text(
+                  future ? '공사가 진행되면 사진이 올라와요' : '이 날 올라온 사진이 없어요',
+                  style: _recordEmpty(fontScale),
+                )
               else ...[
-                for (int i = 0; i < shown.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  SitePhotoPreviewCard(
-                    record: shown[i],
-                    fontScale: fontScale,
-                    onTap:
-                        () => openSitePhotoViewer(
-                          context,
-                          shown[i],
-                          timeline: timeline,
-                        ),
-                  ),
-                ],
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: shown.length,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: 1,
+                      ),
+                  itemBuilder:
+                      (BuildContext context, int index) => _DayPhotoTile(
+                        record: shown[index],
+                        fontScale: fontScale,
+                        onTap:
+                            () => openSitePhotoViewer(
+                              context,
+                              shown[index],
+                              timeline: timeline,
+                            ),
+                      ),
+                ),
                 if (records.length > shown.length) ...[
-                  const SizedBox(height: 14),
-                  GestureDetector(
-                    onTap:
+                  const SizedBox(height: 12),
+                  AppButton(
+                    label: '이 날 사진 모두 보기',
+                    variant: AppButtonVariant.secondary,
+                    onPressed:
                         () => openSitePhotoDay(
                           context,
                           dayLabel: dayLabel,
                           records: records,
                           timeline: timeline,
                         ),
-                    behavior: HitTestBehavior.opaque,
-                    child: Text(
-                      '이 날 사진 모두 보기',
-                      style: TextStyle(
-                        fontSize: 14 * fontScale,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
                   ),
                 ],
               ],
@@ -246,74 +716,147 @@ class _DayRecord extends StatelessWidget {
   }
 }
 
-const int _dayPhotoPreview = 2;
+class _DaySubtitle extends StatelessWidget {
+  const _DaySubtitle({
+    required this.text,
+    required this.fontScale,
+    this.count = '',
+  });
 
-Widget? _dayWorkDetail({
-  required ConstructionProgress progress,
-  required bool isToday,
-  required double fontScale,
-}) {
-  if (!isToday) {
-    return Text('이 날의 작업 내용이 아직 없어요', style: _recordEmpty(fontScale));
-  }
-  final String headline = progress.currentLabel;
-  final String mark = progress.todayMark;
-  final String title = progress.todayTitle;
-  final String note = progress.todayNote;
-  final bool showMark = mark.isNotEmpty && !headline.contains(mark);
-  final bool showTitle =
-      title.isNotEmpty && title != headline && !headline.contains(title);
-  if (!showMark && !showTitle && note.isEmpty) return null;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (showMark) ...[
-        Align(
-          alignment: Alignment.centerLeft,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(99),
+  final String text;
+  final String count;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: text),
+          if (count.isNotEmpty)
+            TextSpan(
+              text: '  $count',
+              style: const TextStyle(color: AppColors.accent),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(
-                mark,
-                style: TextStyle(
-                  fontSize: 12 * fontScale,
-                  fontWeight: FontWeight.w700,
-                  color: _markColor(progress.today),
+        ],
+      ),
+      style: TextStyle(
+        fontSize: 15 * fontScale,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+/// 사진 묶음 한 칸. 대표 사진 위에 구역, 공정, 장수, 상태를 올린다.
+class _DayPhotoTile extends StatelessWidget {
+  const _DayPhotoTile({
+    required this.record,
+    required this.fontScale,
+    required this.onTap,
+  });
+
+  final SitePhotoRecord record;
+  final double fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.imagePlaceholder,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            AppNetworkImage(url: record.cover.imageUrl),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.center,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0xA6000000)],
                 ),
               ),
             ),
-          ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: SitePhotoStatusLabel(
+                status: record.status,
+                fontScale: fontScale,
+                onPhoto: true,
+              ),
+            ),
+            if (record.count > 1)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0x99000000),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Text(
+                      '${record.count}장',
+                      style: TextStyle(
+                        fontSize: 12 * fontScale,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 10,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    record.placeLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15 * fontScale,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  if (record.detailLabel.isNotEmpty)
+                    Text(
+                      record.detailLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13 * fontScale,
+                        height: 1.3,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xD9FFFFFF),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
-        if (showTitle || note.isNotEmpty) const SizedBox(height: 10),
-      ],
-      if (showTitle)
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 16 * fontScale,
-            height: 1.35,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      if (note.isNotEmpty) ...[
-        if (showTitle) const SizedBox(height: 6),
-        Text(
-          note,
-          style: TextStyle(
-            fontSize: 14 * fontScale,
-            height: 1.45,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
-    ],
-  );
+      ),
+    );
+  }
 }
+
+const int _dayPhotoPreview = 4;
 
 TextStyle _recordLabel(double fontScale) {
   return TextStyle(
@@ -325,107 +868,10 @@ TextStyle _recordLabel(double fontScale) {
 
 TextStyle _recordEmpty(double fontScale) {
   return TextStyle(
-    fontSize: 14 * fontScale,
+    fontSize: 15 * fontScale,
     height: 1.4,
     color: AppColors.textSecondary,
   );
-}
-
-class _SupervisorBand extends StatelessWidget {
-  const _SupervisorBand({required this.supervisor, required this.fontScale});
-
-  final SiteSupervisor supervisor;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SurfaceBand(
-      onTap: () => showSiteSupervisorDialog(context, supervisor),
-      child: Row(
-        children: [
-          SitePersonAvatar(
-            name: supervisor.name,
-            imageUrl: supervisor.imageUrl,
-            size: 48,
-            fontScale: fontScale,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  supervisor.role,
-                  style: TextStyle(
-                    fontSize: 12 * fontScale,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  supervisor.name,
-                  style: TextStyle(
-                    fontSize: 18 * fontScale,
-                    height: 1.3,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (supervisor.duty.isNotEmpty)
-                  Text(
-                    supervisor.duty,
-                    style: TextStyle(
-                      fontSize: 13 * fontScale,
-                      height: 1.35,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                if (supervisor.phone.isNotEmpty)
-                  Text(
-                    supervisor.phone,
-                    style: TextStyle(
-                      fontSize: 14 * fontScale,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Icon(
-            Icons.chevron_right,
-            size: 20,
-            color: AppColors.textSecondary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SurfaceBand extends StatelessWidget {
-  const _SurfaceBand({required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final EdgeInsets inset = ResponsiveSize.textInset(context);
-    final Padding content = Padding(
-      padding: EdgeInsets.fromLTRB(inset.left, 16, inset.right, 16),
-      child: child,
-    );
-    if (onTap == null) {
-      return ColoredBox(color: AppColors.surface, child: content);
-    }
-    return Material(
-      color: AppColors.surface,
-      child: InkWell(onTap: onTap, child: content),
-    );
-  }
 }
 
 class _WorkerCard extends StatelessWidget {
@@ -553,14 +999,6 @@ const ConstructionProgress _sampleBuild = ConstructionProgress(
   nextTrade: '전기 공사',
   nextSummary: '조명과 콘센트 배선을 시작해요',
 );
-
-TextStyle _kicker(double fontScale) {
-  return TextStyle(
-    fontSize: 12 * fontScale,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textSecondary,
-  );
-}
 
 TextStyle _sectionTitle(double fontScale) {
   return TextStyle(
