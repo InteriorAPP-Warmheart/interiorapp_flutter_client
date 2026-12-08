@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:interiorapp_flutter_client/build/ui/widget/industry_cover.dart';
+import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
@@ -17,7 +17,7 @@ const List<String> _spacePhotos = [
 /// 그것도 없으면 같은 건은 늘 같은 공간 사진을 쓴다.
 String prepCoverAsset(String industry, String key, {String photo = ''}) {
   if (photo.trim().isNotEmpty) return photo;
-  return industryCoverAsset(industry) ??
+  return industryImageFor(industry) ??
       _spacePhotos[key.hashCode.abs() % _spacePhotos.length];
 }
 

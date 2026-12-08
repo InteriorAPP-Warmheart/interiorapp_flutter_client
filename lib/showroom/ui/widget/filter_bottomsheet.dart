@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/filter_entity.dart';
+import 'package:interiorapp_flutter_client/core/industry/industry_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/filter_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/filter_chip_widget.dart';

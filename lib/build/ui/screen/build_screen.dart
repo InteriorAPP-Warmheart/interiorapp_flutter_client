@@ -7,6 +7,7 @@ import 'package:interiorapp_flutter_client/build/presentation/vm/space_board_vm.
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/finished_space_tile.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/ongoing_space_pager.dart';
+import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/consult_button.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/theme/tab_bar_theme.dart';
@@ -367,7 +368,7 @@ class _StartHero extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const AppNetworkImage(url: 'assets/images/app_images/wapll_cafe.png'),
+          AppNetworkImage(url: industryImageAsset('cafe')),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

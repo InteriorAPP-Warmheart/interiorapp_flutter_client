@@ -1,4 +1,5 @@
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
+import 'package:interiorapp_flutter_client/core/industry/industry_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 
 /// 마감 선택지의 대략적인 비용 감각. 견적이 아니라 저렴, 보통, 비쌈만 구분한다.
