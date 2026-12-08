@@ -19,4 +19,11 @@ abstract class SpaceRepository {
   SpaceProject receiveConsult(PrepRecord record);
   void saveConsult(PrepRecord record);
   void saveTrade(TradeCandidate candidate);
+
+  /// 공간 표지 사진을 바꾼다. 빈 문자열이면 업종 이미지로 돌아간다.
+  void updateProjectImage(String projectId, String photo);
+
+  /// 아직 접수하지 않은 상담 준비와 저장한 입지만 지운다.
+  void deleteConsult(String recordId);
+  void deleteTrade(String candidateId);
 }

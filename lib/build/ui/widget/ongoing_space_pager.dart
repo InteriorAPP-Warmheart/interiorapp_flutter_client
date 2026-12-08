@@ -17,7 +17,9 @@ class OngoingSpacePager extends StatefulWidget {
   });
 
   final List<SpaceProject> projects;
-  final ValueChanged<SpaceProject> onTap;
+
+  /// 누른 카드의 context도 넘긴다. 카드 자리에서 상세가 커지며 열리게 한다.
+  final void Function(BuildContext cardContext, SpaceProject project) onTap;
   final ConstructionProgress? Function(String projectId)? progressOf;
 
   @override
@@ -55,10 +57,13 @@ class _OngoingSpacePagerState extends State<OngoingSpacePager> {
       return Column(
         children: [
           Expanded(
-            child: SpaceProjectCard(
-              project: project,
-              progress: widget.progressOf?.call(project.id),
-              onTap: () => widget.onTap(project),
+            child: Builder(
+              builder:
+                  (BuildContext cardContext) => SpaceProjectCard(
+                    project: project,
+                    progress: widget.progressOf?.call(project.id),
+                    onTap: () => widget.onTap(cardContext, project),
+                  ),
             ),
           ),
           SizedBox(height: subGap),
@@ -81,10 +86,13 @@ class _OngoingSpacePagerState extends State<OngoingSpacePager> {
                 padding: EdgeInsets.only(
                   right: index == widget.projects.length - 1 ? 0 : 12,
                 ),
-                child: SpaceProjectCard(
-                  project: project,
-                  progress: widget.progressOf?.call(project.id),
-                  onTap: () => widget.onTap(project),
+                child: Builder(
+                  builder:
+                      (BuildContext cardContext) => SpaceProjectCard(
+                        project: project,
+                        progress: widget.progressOf?.call(project.id),
+                        onTap: () => widget.onTap(cardContext, project),
+                      ),
                 ),
               );
             },

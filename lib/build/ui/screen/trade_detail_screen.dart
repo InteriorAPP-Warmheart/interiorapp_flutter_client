@@ -46,9 +46,24 @@ class TradeDetailScreen extends ConsumerWidget {
     }
     final EdgeInsets padding = ResponsiveSize.textInset(context);
     final double subGap = ResponsiveSize.subGap(context);
+
+    Future<void> delete() async {
+      final bool confirmed = await confirmDetailDelete(
+        context,
+        title: '이 입지를 삭제할까요?',
+        message: '삭제하면 적어 둔 내용을 다시 볼 수 없어요.',
+      );
+      if (!confirmed || !context.mounted) return;
+      ref.read(spaceBoardProvider).deleteTrade(current.id);
+      context.pop();
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('저장한 입지')),
+      appBar: AppBar(
+        title: const Text('저장한 입지'),
+        actions: [DetailDeleteAction(onPressed: delete)],
+      ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -101,9 +116,8 @@ class TradeDetailView extends StatelessWidget {
             children: [
               DetailHero(
                 imageUrl: prepCoverAsset(
-                  candidate.industry,
-                  candidate.id,
                   photo: candidate.coverPhoto,
+                  industry: candidate.industry,
                 ),
                 eyebrow: '입지',
                 title:

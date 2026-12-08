@@ -8,10 +8,12 @@ import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/prep_detail_parts.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 
 /// 새 공간 준비. 스크롤 없이 입지 선정과 상담 준비를 같은 높이로 나누고,
 /// 영역마다 큰 카드를 옆으로 넘긴다. 상담 신청은 저장한 상담 준비 안에서 한다.
+/// 상담 준비는 개수 제한 없이, 입지는 [SpaceBoard.maxTrades]곳까지 추가한다.
 class PrepHubScreen extends ConsumerWidget {
   const PrepHubScreen({super.key});
 
@@ -46,6 +48,10 @@ class PrepHubScreen extends ConsumerWidget {
             onTap: startConsult,
           ),
       ],
+      action:
+          board.consults.isEmpty
+              ? null
+              : _HeaderAction(label: '상담 준비 추가', onTap: startConsult),
     );
 
     final Widget sites = _CardSection(
@@ -69,8 +75,9 @@ class PrepHubScreen extends ConsumerWidget {
             onTap: addSite,
           ),
       ],
+      // 입지는 정책상 2곳까지라, 다 채우면 추가 버튼을 감춘다.
       action:
-          board.trades.isEmpty || board.trades.length >= SpaceBoard.maxTrades
+          board.trades.isEmpty || !board.canAddTrade
               ? null
               : _HeaderAction(label: '입지 추가', onTap: addSite),
     );
@@ -247,9 +254,9 @@ class _PrepCard extends StatelessWidget {
   factory _PrepCard.consult(PrepRecord record, {required VoidCallback onTap}) {
     return _PrepCard(
       imageUrl: prepCoverAsset(
-        record.industryLine,
-        record.id,
         photo: record.coverPhoto,
+        industry: record.industry,
+        industryGroup: record.industryGroup,
       ),
       title: record.placeName.trim().isEmpty ? '이름 없는 상담 준비' : record.placeName,
       place: _district(record.address),
@@ -269,9 +276,8 @@ class _PrepCard extends StatelessWidget {
             : '${candidate.area}평';
     return _PrepCard(
       imageUrl: prepCoverAsset(
-        candidate.industry,
-        candidate.id,
         photo: candidate.coverPhoto,
+        industry: candidate.industry,
       ),
       title: candidate.name.trim().isEmpty ? '이름 없는 입지' : candidate.name,
       place: _district(candidate.address),
@@ -281,7 +287,8 @@ class _PrepCard extends StatelessWidget {
     );
   }
 
-  final String imageUrl;
+  /// null이면 앱 기본 표지를 그린다.
+  final String? imageUrl;
   final String title;
   final String place;
   final String infoLabel;
@@ -319,7 +326,7 @@ class _PrepCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    AppNetworkImage(url: imageUrl),
+                    AppCoverImage(url: imageUrl),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -499,7 +506,7 @@ class _StartCard extends StatelessWidget {
   }
 }
 
-/// 입지 추가. 연한 둥근 막대로, 카드보다 눈에 띄지 않게 둔다.
+/// 상담 준비·입지 추가. 연한 둥근 막대로, 카드보다 눈에 띄지 않게 둔다.
 class _HeaderAction extends StatelessWidget {
   const _HeaderAction({required this.label, required this.onTap});
 

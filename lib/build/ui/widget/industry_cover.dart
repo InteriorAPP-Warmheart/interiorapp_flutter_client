@@ -1,26 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
-import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 
-/// 업종 표지. 이미지가 정해진 업종만 사진을 쓰고, 나머지는 단색이다.
+/// 공간 상세 맨 위 표지. 카드와 같은 사진을 쓰고, 업종 이름을 얹는다.
 class IndustryCover extends StatelessWidget {
-  const IndustryCover({super.key, required this.industry});
+  const IndustryCover({
+    super.key,
+    required this.industry,
+    this.imageUrl,
+    this.onEditCover,
+    this.footer,
+  });
 
   final String industry;
+
+  /// 업종 이름 아래에 얹는 한 줄. 공간 상세는 진행 막대를 둔다.
+  final Widget? footer;
+
+  /// 있으면 오른쪽 아래에 "표지 바꾸기" 버튼을 둔다.
+  final VoidCallback? onEditCover;
+
+  /// 카드와 같은 표지 사진. null이면 업종 이미지, 그것도 없으면 앱 기본 표지다.
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
-    final String? asset = industryImageFor(industry);
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (asset == null)
-          const ColoredBox(color: AppColors.primary)
-        else
-          AppAssetImage(asset, fit: BoxFit.cover),
+        AppCoverImage(url: imageUrl ?? industryImageFor(industry)),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -35,29 +47,46 @@ class IndustryCover extends StatelessWidget {
           right: 20,
           bottom: 48,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '업종',
-                style: TextStyle(
-                  fontSize: 12 * fontScale,
-                  height: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xE6FFFFFF),
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '업종',
+                          style: TextStyle(
+                            fontSize: 12 * fontScale,
+                            height: 1.1,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xE6FFFFFF),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          industry,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 28 * fontScale,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (onEditCover != null) ...[
+                    const SizedBox(width: 12),
+                    SpaceCoverEditChip(onTap: onEditCover!),
+                  ],
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                industry,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 28 * fontScale,
-                  height: 1.15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.white,
-                ),
-              ),
+              if (footer != null) ...[const SizedBox(height: 14), footer!],
             ],
           ),
         ),
@@ -66,7 +95,12 @@ class IndustryCover extends StatelessWidget {
   }
 }
 
-SliverAppBar industryCoverBar(String industry) {
+SliverAppBar industryCoverBar(
+  String industry, {
+  String? imageUrl,
+  VoidCallback? onEditCover,
+  Widget? footer,
+}) {
   return SliverAppBar(
     primary: false,
     automaticallyImplyLeading: false,
@@ -75,10 +109,15 @@ SliverAppBar industryCoverBar(String industry) {
     elevation: 0,
     scrolledUnderElevation: 0,
     backgroundColor: AppColors.background,
-    expandedHeight: 248,
+    expandedHeight: footer == null ? 248 : 284,
     flexibleSpace: FlexibleSpaceBar(
       collapseMode: CollapseMode.parallax,
-      background: IndustryCover(industry: industry),
+      background: IndustryCover(
+        industry: industry,
+        imageUrl: imageUrl,
+        onEditCover: onEditCover,
+        footer: footer,
+      ),
     ),
     bottom: const PreferredSize(
       preferredSize: Size.fromHeight(24),

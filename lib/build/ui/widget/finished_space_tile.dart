@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
-import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 
 /// 마친 공간. 가로 줄에 들어가는 낮은 카드다.
 class FinishedSpaceTile extends StatelessWidget {
@@ -33,7 +34,7 @@ class FinishedSpaceTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              AppNetworkImage(url: project.imageUrl),
+              AppCoverImage(url: spaceCoverAsset(project)),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

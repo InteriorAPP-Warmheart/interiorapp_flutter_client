@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
-import 'package:interiorapp_flutter_client/build/ui/widget/original_file_sheet.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/project_document_view.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/quote_money_summary.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
-
-/// 줄이 바로 구분되도록 하는 교차색. 흰 줄과 차이가 보이게 둔다.
-Color _rowTone(int index) {
-  return index.isOdd ? const Color(0xFFD5DCE4) : AppColors.surface;
-}
 
 /// 한 공종의 세부 항목. 항목이 많으면 시트 안에서 내려 본다.
 void showEstimateTradeSheet(BuildContext context, EstimateTrade trade) {
@@ -18,45 +13,29 @@ void showEstimateTradeSheet(BuildContext context, EstimateTrade trade) {
   showAppBottomSheet<void>(
     context: context,
     title: trade.name,
-    message: empty ? '넣은 항목이 없어요.' : '항목 ${trade.lines.length}개',
+    message: empty ? '넣은 항목이 없어요.' : null,
     size: AppBottomSheetSize.expanded,
     child:
         empty
             ? const SizedBox.shrink()
-            : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            : ListView(
+              padding: EdgeInsets.zero,
               children: [
                 QuoteMoneySummary(
                   material: trade.material,
                   labor: trade.labor,
                   fontScale: fontScale,
+                  totalLabel: '${trade.name} 공사비',
                 ),
-                const SizedBox(height: 12),
-                const Divider(height: 1, color: AppColors.border),
-                Expanded(
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: trade.lines.length,
-                    separatorBuilder:
-                        (BuildContext context, int index) =>
-                            const Divider(height: 1, color: AppColors.border),
-                    itemBuilder: (BuildContext context, int index) {
-                      return ColoredBox(
-                        color: _rowTone(index),
-                        child: _EstimateLineTile(
-                          line: trade.lines[index],
-                          fontScale: fontScale,
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                const SizedBox(height: 20),
+                _LineTable(trade: trade, fontScale: fontScale),
               ],
             ),
   );
 }
 
-/// 견적가이드를 공종 단위로 나눠 보는 화면. 세부 항목은 아래 목록에서 스크롤한다.
+/// 견적가이드. 맨 위에 전체 금액, 그 아래 공사항목 칩, 고른 항목의 금액과 세부 항목 순서로 본다.
+/// 화면 전체가 한 번에 스크롤되고, 공사항목 칩은 위에 붙어 있다.
 class EstimateReaderScreen extends StatefulWidget {
   const EstimateReaderScreen({
     super.key,
@@ -72,9 +51,9 @@ class EstimateReaderScreen extends StatefulWidget {
 }
 
 class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
-  late int _index;
-  late bool _overview;
-  final ScrollController _chips = ScrollController();
+  /// 고른 공사항목. null이면 전체 요약을 본다.
+  int? _index;
+  final ScrollController _page = ScrollController();
   final List<GlobalKey> _chipKeys = [];
 
   @override
@@ -84,25 +63,29 @@ class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
     final int found = trades.indexWhere(
       (EstimateTrade trade) => trade.name == widget.initialTrade,
     );
-    _overview = found < 0;
-    _index = found < 0 ? 0 : found;
+    _index = found < 0 ? null : found;
     _chipKeys.addAll(
       List<GlobalKey>.generate(trades.length + 1, (_) => GlobalKey()),
     );
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _revealChip(_overview ? 0 : _index + 1),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealChip());
   }
 
   @override
   void dispose() {
-    _chips.dispose();
+    _page.dispose();
     super.dispose();
   }
 
-  void _revealChip(int index) {
-    if (index < 0 || index >= _chipKeys.length) return;
-    final BuildContext? target = _chipKeys[index].currentContext;
+  void _select(int? index) {
+    setState(() => _index = index);
+    _revealChip();
+  }
+
+  /// 고른 칩이 가로 줄 가운데에 오게 한다.
+  void _revealChip() {
+    final int chip = (_index ?? -1) + 1;
+    if (chip < 0 || chip >= _chipKeys.length) return;
+    final BuildContext? target = _chipKeys[chip].currentContext;
     if (target == null || !target.mounted) return;
     Scrollable.ensureVisible(
       target,
@@ -121,8 +104,12 @@ class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
     final ProjectDocument? file = quote.documentOf(
       ProjectDocumentKind.estimate,
     );
+    final int? index = _index;
     final EstimateTrade? trade =
-        _overview || sheet.trades.isEmpty ? null : sheet.trades[_index];
+        index == null || index >= sheet.trades.length
+            ? null
+            : sheet.trades[index];
+    final double chipBand = 36 * fontScale + 20;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -131,8 +118,7 @@ class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
         actions: [
           if (file != null && file.fileName.isNotEmpty)
             TextButton(
-              onPressed:
-                  () => showOriginalFileSheet(context, fileName: file.fileName),
+              onPressed: () => openOriginalDocument(context, file),
               child: Text(
                 '원본',
                 style: TextStyle(
@@ -144,85 +130,106 @@ class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
             ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(padding.left, 8, padding.right, 0),
-            child: _EstimateCover(quote: quote, fontScale: fontScale),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 36 * fontScale,
-            child: ListView.separated(
-              controller: _chips,
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: padding.left),
-              itemCount: sheet.trades.length + 1,
-              separatorBuilder: (BuildContext context, int index) {
-                return const SizedBox(width: 6);
-              },
-              itemBuilder: (BuildContext context, int index) {
-                final bool overviewChip = index == 0;
-                final bool selected =
-                    overviewChip
-                        ? _overview
-                        : index - 1 == _index && !_overview;
-                return _TradeChip(
-                  key: _chipKeys[index],
-                  label: overviewChip ? '전체' : sheet.trades[index - 1].name,
-                  selected: selected,
-                  fontScale: fontScale,
-                  onTap: () {
-                    setState(() {
-                      if (overviewChip) {
-                        _overview = true;
-                      } else {
-                        _overview = false;
-                        _index = index - 1;
-                      }
-                    });
-                    _revealChip(index);
-                  },
-                );
-              },
+      body: CustomScrollView(
+        controller: _page,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(padding.left, 8, padding.right, 4),
+            sliver: SliverToBoxAdapter(
+              child: _EstimateCover(quote: quote, fontScale: fontScale),
             ),
           ),
-          if (trade != null) ...[
-            const SizedBox(height: 10),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: padding.left),
-              child: _TradeHeading(trade: trade, fontScale: fontScale),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _ChipBand(
+              height: chipBand,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.fromLTRB(
+                  padding.left,
+                  10,
+                  padding.right,
+                  10,
+                ),
+                itemCount: sheet.trades.length + 1,
+                separatorBuilder:
+                    (BuildContext context, int i) => const SizedBox(width: 6),
+                itemBuilder: (BuildContext context, int i) {
+                  final bool overview = i == 0;
+                  return _TradeChip(
+                    key: _chipKeys[i],
+                    label: overview ? '전체' : sheet.trades[i - 1].name,
+                    selected: overview ? index == null : index == i - 1,
+                    fontScale: fontScale,
+                    onTap: () => _select(overview ? null : i - 1),
+                  );
+                },
+              ),
             ),
-          ],
-          const SizedBox(height: 8),
-          Expanded(
-            child:
-                _overview
-                    ? _TradeTotals(
-                      trades: sheet.trades,
-                      fontScale: fontScale,
-                      padding: padding,
-                      onOpen: (int index) {
-                        setState(() {
-                          _overview = false;
-                          _index = index;
-                        });
-                        _revealChip(index + 1);
-                      },
-                    )
-                    : trade == null
-                    ? const SizedBox.shrink()
-                    : _TradeLines(
-                      trade: trade,
-                      fontScale: fontScale,
-                      padding: padding,
-                    ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              padding.left,
+              4,
+              padding.right,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
+            sliver: SliverToBoxAdapter(
+              child:
+                  trade == null
+                      ? _TradeTotals(
+                        sheet: sheet,
+                        fontScale: fontScale,
+                        onOpen: _select,
+                      )
+                      : _TradeDetail(
+                        key: ValueKey<String>(trade.name),
+                        trade: trade,
+                        fontScale: fontScale,
+                      ),
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// 위에 붙는 공사항목 칩 줄. 높이가 정해져 있어야 붙일 수 있다.
+class _ChipBand extends SliverPersistentHeaderDelegate {
+  const _ChipBand({required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        border: Border(
+          bottom: BorderSide(
+            color: overlapsContent ? AppColors.border : Colors.transparent,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(_ChipBand oldDelegate) =>
+      oldDelegate.height != height || oldDelegate.child != child;
 }
 
 class _EstimateCover extends StatelessWidget {
@@ -240,9 +247,9 @@ class _EstimateCover extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -252,9 +259,9 @@ class _EstimateCover extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16 * fontScale,
+                      fontSize: 15 * fontScale,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.white,
+                      color: const Color(0xE6FFFFFF),
                     ),
                   ),
                 ),
@@ -269,25 +276,27 @@ class _EstimateCover extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            QuoteMoneySummary(
-              material: sheet.material,
-              labor: sheet.labor,
-              fontScale: fontScale,
-              onDark: true,
-              vatSeparate: true,
-            ),
             if (quote.company.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 2),
               Text(
                 quote.company,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xD9FFFFFF),
+                  color: const Color(0xB3FFFFFF),
                 ),
               ),
             ],
+            const SizedBox(height: 16),
+            QuoteMoneySummary(
+              material: sheet.material,
+              labor: sheet.labor,
+              profit: sheet.profit,
+              profitRate: sheet.profitRate,
+              fontScale: fontScale,
+              onDark: true,
+              vatSeparate: true,
+            ),
           ],
         ),
       ),
@@ -319,7 +328,7 @@ class _TradeChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         child: Container(
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
             border: Border.all(
@@ -329,9 +338,9 @@ class _TradeChip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13 * fontScale,
+              fontSize: 14 * fontScale,
               fontWeight: FontWeight.w700,
-              color: selected ? AppColors.white : AppColors.textSecondary,
+              color: selected ? AppColors.white : AppColors.textPrimary,
             ),
           ),
         ),
@@ -340,106 +349,222 @@ class _TradeChip extends StatelessWidget {
   }
 }
 
-class _TradeHeading extends StatelessWidget {
-  const _TradeHeading({required this.trade, required this.fontScale});
+/// 전체 요약. 공사항목마다 합계를 오른쪽에 크게 두고, 전체에서 차지하는 비율을 막대로 보인다.
+class _TradeTotals extends StatelessWidget {
+  const _TradeTotals({
+    required this.sheet,
+    required this.fontScale,
+    required this.onOpen,
+  });
 
-  final EstimateTrade trade;
+  final EstimateSheet sheet;
   final double fontScale;
+  final ValueChanged<int> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final bool empty = trade.lines.isEmpty;
+    final List<EstimateTrade> trades = sheet.trades;
+    // 공사항목 금액은 원가라, 비율도 원가 합계에 대해 센다.
+    final int whole = sheet.cost;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _ListHeading(
+          left: '공사항목 ${trades.length}개',
+          right: '원가',
+          fontScale: fontScale,
+        ),
+        _WhiteCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < trades.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.border,
+                  ),
+                _TradeTotalRow(
+                  trade: trades[i],
+                  whole: whole,
+                  fontScale: fontScale,
+                  onTap: () => onOpen(i),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        _ListHeading(left: '공사비 계산', right: '', fontScale: fontScale),
+        _WhiteCard(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              children: [
+                _SumRow(
+                  label: '원가',
+                  note: '재료비 + 노무비',
+                  value: sheet.cost,
+                  fontScale: fontScale,
+                ),
+                const SizedBox(height: 10),
+                _SumRow(
+                  label: '기업이윤',
+                  note: '원가의 ${(sheet.profitRate * 100).round()}%',
+                  value: sheet.profit,
+                  fontScale: fontScale,
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, thickness: 1, color: AppColors.border),
+                const SizedBox(height: 12),
+                _SumRow(
+                  label: '공사비',
+                  note: '부가세 별도',
+                  value: sheet.subtotal,
+                  fontScale: fontScale,
+                  strong: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Text(
-          empty ? '항목 없음' : '항목 ${trade.lines.length}개',
+          '공사비는 원가대로 쓰고, 회사는 원가의 ${(sheet.profitRate * 100).round()}%만 기업이윤으로 받아요.',
           style: TextStyle(
-            fontSize: 13 * fontScale,
-            fontWeight: FontWeight.w700,
+            fontSize: 12 * fontScale,
+            height: 1.4,
+            fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
           ),
         ),
-        if (trade.total > 0) ...[
-          const SizedBox(height: 8),
-          QuoteMoneySummary(
-            material: trade.material,
-            labor: trade.labor,
-            fontScale: fontScale,
-          ),
-        ],
       ],
     );
   }
 }
 
-class _TradeTotals extends StatelessWidget {
-  const _TradeTotals({
-    required this.trades,
+/// 공사비 계산 한 줄. 이름과 설명은 왼쪽, 금액은 오른쪽 끝.
+class _SumRow extends StatelessWidget {
+  const _SumRow({
+    required this.label,
+    required this.note,
+    required this.value,
     required this.fontScale,
-    required this.padding,
-    required this.onOpen,
+    this.strong = false,
   });
 
-  final List<EstimateTrade> trades;
+  final String label;
+  final String note;
+  final int value;
   final double fontScale;
-  final EdgeInsets padding;
-  final ValueChanged<int> onOpen;
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(
-        padding.left,
-        4,
-        padding.right,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
-      itemCount: trades.length,
-      separatorBuilder:
-          (BuildContext context, int index) => const SizedBox(height: 8),
-      itemBuilder: (BuildContext context, int index) {
-        final EstimateTrade trade = trades[index];
-        final bool empty = trade.total == 0;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: _rowTone(index),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: const Border.fromBorderSide(
-              BorderSide(color: AppColors.border),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: (strong ? 16 : 15) * fontScale,
+            fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          note,
+          style: TextStyle(
+            fontSize: 12 * fontScale,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              wonText(value),
+              softWrap: false,
+              style: TextStyle(
+                fontSize: (strong ? 18 : 15) * fontScale,
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w700,
+                color: AppColors.textPrimary,
+                fontFeatures: moneyFigures,
+              ),
             ),
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => onOpen(index),
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            trade.name,
-                            style: TextStyle(
-                              fontSize: 16 * fontScale,
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  empty
-                                      ? AppColors.textSecondary
-                                      : AppColors.textPrimary,
-                            ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TradeTotalRow extends StatelessWidget {
+  const _TradeTotalRow({
+    required this.trade,
+    required this.whole,
+    required this.fontScale,
+    required this.onTap,
+  });
+
+  final EstimateTrade trade;
+  final int whole;
+  final double fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool empty = trade.total == 0;
+    final String share =
+        empty || whole <= 0 ? '' : '${(trade.total * 100 / whole).round()}%';
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          trade.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16 * fontScale,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                empty
+                                    ? AppColors.textSecondary
+                                    : AppColors.textPrimary,
                           ),
                         ),
-                        const Icon(
-                          Icons.chevron_right,
-                          color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        empty ? '항목 없음' : wonText(trade.total),
+                        style: TextStyle(
+                          fontSize: (empty ? 14 : 17) * fontScale,
+                          fontWeight: empty ? FontWeight.w600 : FontWeight.w800,
+                          color:
+                              empty
+                                  ? AppColors.textSecondary
+                                  : AppColors.textPrimary,
+                          fontFeatures: moneyFigures,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
+                  if (!empty) ...[
                     const SizedBox(height: 10),
                     QuoteMoneySummary(
                       material: trade.material,
@@ -447,73 +572,176 @@ class _TradeTotals extends StatelessWidget {
                       fontScale: fontScale,
                       compact: true,
                     ),
+                    if (share.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '원가의 $share',
+                        style: TextStyle(
+                          fontSize: 12 * fontScale,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                          fontFeatures: moneyFigures,
+                        ),
+                      ),
+                    ],
                   ],
-                ),
+                ],
               ),
             ),
-          ),
-        );
-      },
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _TradeLines extends StatelessWidget {
-  const _TradeLines({
-    required this.trade,
-    required this.fontScale,
-    required this.padding,
-  });
+/// 공사항목 하나. 위에 그 항목의 금액, 아래에 세부 항목 표.
+class _TradeDetail extends StatelessWidget {
+  const _TradeDetail({super.key, required this.trade, required this.fontScale});
 
   final EstimateTrade trade;
   final double fontScale;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     if (trade.lines.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(padding.left, 24, padding.right, 0),
-        child: Text(
-          '이번 견적에 넣은 항목이 없어요.',
-          style: TextStyle(
-            fontSize: 15 * fontScale,
-            height: 1.4,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+      return _WhiteCard(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            '이번 견적에 넣은 ${trade.name} 항목이 없어요.',
+            style: TextStyle(
+              fontSize: 15 * fontScale,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
       );
     }
-    return ListView.separated(
-      key: ValueKey<String>(trade.name),
-      padding: EdgeInsets.fromLTRB(
-        padding.left,
-        8,
-        padding.right,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
-      itemCount: trade.lines.length,
-      separatorBuilder:
-          (BuildContext context, int index) => const SizedBox(height: 8),
-      itemBuilder: (BuildContext context, int index) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: _rowTone(index),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: const Border.fromBorderSide(
-              BorderSide(color: AppColors.border),
-            ),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _WhiteCard(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: _EstimateLineTile(
-              line: trade.lines[index],
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: QuoteMoneySummary(
+              material: trade.material,
+              labor: trade.labor,
               fontScale: fontScale,
+              totalLabel: '${trade.name} 공사비',
             ),
           ),
-        );
-      },
+        ),
+        const SizedBox(height: 20),
+        _LineTable(trade: trade, fontScale: fontScale),
+      ],
+    );
+  }
+}
+
+/// 세부 항목 표. 이름은 왼쪽, 재료비는 오른쪽 끝에 맞춘다.
+/// 노무비는 항목마다 나누지 않고 공사항목 합계로만 보여 준다.
+class _LineTable extends StatelessWidget {
+  const _LineTable({required this.trade, required this.fontScale});
+
+  final EstimateTrade trade;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ListHeading(
+          left: '세부 항목 ${trade.lines.length}개',
+          right: '재료비',
+          fontScale: fontScale,
+        ),
+        _WhiteCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < trade.lines.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: AppColors.border,
+                  ),
+                _EstimateLineTile(line: trade.lines[i], fontScale: fontScale),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '노무비는 항목마다 나누지 않고 ${trade.name} 전체로 계산해요.',
+          style: TextStyle(
+            fontSize: 12 * fontScale,
+            height: 1.4,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 목록 위의 작은 머리말. 왼쪽은 목록 이름, 오른쪽은 금액 열 이름.
+class _ListHeading extends StatelessWidget {
+  const _ListHeading({
+    required this.left,
+    required this.right,
+    required this.fontScale,
+  });
+
+  final String left;
+  final String right;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = TextStyle(
+      fontSize: 13 * fontScale,
+      fontWeight: FontWeight.w700,
+      color: AppColors.textSecondary,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(left, style: style)),
+          Text(right, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _WhiteCard extends StatelessWidget {
+  const _WhiteCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: child,
+      ),
     );
   }
 }
@@ -536,98 +764,103 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
     final EstimateLine line = widget.line;
     final double fontScale = widget.fontScale;
     final bool canOpen = line.materials.isNotEmpty;
-    final String meta = canOpen ? '' : _lineMeta(line);
+    final String meta = _lineMeta(line);
     final int? material = line.materialTotal;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            line.name,
-            style: TextStyle(
-              fontSize: 15 * fontScale,
-              height: 1.3,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          if (meta.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              meta,
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                height: 1.35,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          if (material != null || canOpen) ...[
-            const SizedBox(height: 8),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: canOpen ? () => setState(() => _open = !_open) : null,
-                borderRadius: BorderRadius.circular(8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.layers_outlined,
-                      size: 16 * fontScale,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '재료비',
-                      style: TextStyle(
-                        fontSize: 12 * fontScale,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (material != null)
+
+    return InkWell(
+      onTap: canOpen ? () => setState(() => _open = !_open) : null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        '${formatWon(material)}원',
+                        line.name,
                         style: TextStyle(
-                          fontSize: 14 * fontScale,
+                          fontSize: 15 * fontScale,
+                          height: 1.35,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                    if (canOpen) ...[
-                      const SizedBox(width: 2),
-                      Icon(
-                        _open ? Icons.expand_less : Icons.expand_more,
-                        size: 20 * fontScale,
-                        color: AppColors.textSecondary,
-                      ),
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          meta,
+                          style: TextStyle(
+                            fontSize: 13 * fontScale,
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
+                const SizedBox(width: 12),
+                Text(
+                  material == null ? '—' : wonText(material),
+                  style: TextStyle(
+                    fontSize: 15 * fontScale,
+                    height: 1.35,
+                    fontWeight: FontWeight.w700,
+                    color:
+                        material == null
+                            ? AppColors.textSecondary
+                            : AppColors.textPrimary,
+                    fontFeatures: moneyFigures,
+                  ),
+                ),
+              ],
+            ),
+            if (canOpen) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text(
+                    _open ? '자재 접기' : '자재 ${line.materials.length}개 보기',
+                    style: TextStyle(
+                      fontSize: 13 * fontScale,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.accent,
+                    ),
+                  ),
+                  Icon(
+                    _open ? Icons.expand_less : Icons.expand_more,
+                    size: 18 * fontScale,
+                    color: AppColors.accent,
+                  ),
+                ],
               ),
+            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child:
+                  _open
+                      ? _MaterialList(
+                        materials: line.materials,
+                        fontScale: fontScale,
+                      )
+                      : const SizedBox(width: double.infinity),
             ),
           ],
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child:
-                _open
-                    ? _MaterialList(
-                      materials: line.materials,
-                      fontScale: fontScale,
-                    )
-                    : const SizedBox(width: double.infinity),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// 항목 안의 자재. 연한 바탕에 들여 써서 항목과 구분한다.
 class _MaterialList extends StatelessWidget {
   const _MaterialList({required this.materials, required this.fontScale});
 
@@ -636,12 +869,17 @@ class _MaterialList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 22),
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         children: [
           for (var i = 0; i < materials.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) const SizedBox(height: 10),
             _MaterialRow(item: materials[i], fontScale: fontScale),
           ],
         ],
@@ -671,7 +909,7 @@ class _MaterialRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14 * fontScale,
                   height: 1.3,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -690,17 +928,20 @@ class _MaterialRow extends StatelessWidget {
             ],
           ),
         ),
-        if (item.amount != null) ...[
-          const SizedBox(width: 12),
-          Text(
-            '${formatWon(item.amount!)}원',
-            style: TextStyle(
-              fontSize: 13 * fontScale,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+        const SizedBox(width: 12),
+        Text(
+          wonText(item.amount),
+          style: TextStyle(
+            fontSize: 14 * fontScale,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            color:
+                item.amount == null
+                    ? AppColors.textSecondary
+                    : AppColors.textPrimary,
+            fontFeatures: moneyFigures,
           ),
-        ],
+        ),
       ],
     );
   }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
-import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 
 class SpaceProjectCard extends StatelessWidget {
   const SpaceProjectCard({
@@ -45,7 +46,7 @@ class SpaceProjectCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    AppNetworkImage(url: project.imageUrl),
+                    AppCoverImage(url: spaceCoverAsset(project)),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(

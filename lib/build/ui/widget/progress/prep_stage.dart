@@ -2,9 +2,12 @@ part of '../project_progress_view.dart';
 
 /// 계약 뒤 착공까지 남은 준비.
 class _PrepStage extends StatelessWidget {
-  const _PrepStage({required this.fontScale});
+  const _PrepStage({required this.fontScale, this.startDate});
 
   final double fontScale;
+
+  /// 계약서에 적힌 착공일. 없으면 미정.
+  final DateTime? startDate;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,7 @@ class _PrepStage extends StatelessWidget {
               _InfoRow(
                 icon: Icons.event_outlined,
                 label: '착공일',
-                value: '미정',
+                value: startDate == null ? '미정' : _startDayText(startDate!),
                 fontScale: fontScale,
                 emphasize: true,
               ),

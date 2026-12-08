@@ -45,4 +45,14 @@ class SpaceRepositoryImpl implements SpaceRepository {
 
   @override
   void saveTrade(TradeCandidate candidate) => _api.saveTrade(candidate);
+
+  @override
+  void updateProjectImage(String projectId, String photo) =>
+      _api.updateProjectImage(projectId, photo);
+
+  @override
+  void deleteConsult(String recordId) => _api.deleteConsult(recordId);
+
+  @override
+  void deleteTrade(String candidateId) => _api.deleteTrade(candidateId);
 }

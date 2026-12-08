@@ -6,11 +6,15 @@ class _VisitStage extends StatelessWidget {
   const _VisitStage({
     required this.visit,
     required this.fontScale,
+    this.contactPhone = '',
     this.passed = false,
   });
 
   final VisitAppointment? visit;
   final double fontScale;
+
+  /// 계정에 등록된 전화번호. 방문 일정은 이 번호로 전화해서 정한다.
+  final String contactPhone;
 
   /// 방문을 마치고 다음 단계로 넘어간 공간.
   final bool passed;
@@ -37,23 +41,98 @@ class _VisitStage extends StatelessWidget {
                   : appointment == null
                   ? '방문 일정을 정하고 있어요'
                   : '현장을 보러 갑니다',
-          note:
-              appointment == null
-                  ? '전화 상담에서 날짜, 시간, 위치와 방문하는 분을 정해요.'
-                  : '',
+          note: '',
           fontScale: fontScale,
         ),
+        // 지금은 방문 일정을 전화로 잡는다. 누가 어느 번호로 연락하는지 알린다.
+        if (appointment == null && !done) ...[
+          const SizedBox(height: 16),
+          _CallNotice(
+            label: '다음 단계 · 방문 일정',
+            title: '담당자가 전화로\n현장 방문 일정을 잡아요',
+            phone: contactPhone,
+            fontScale: fontScale,
+          ),
+        ],
         if (appointment != null) ...[
           const SizedBox(height: 16),
           _VisitCard(appointment: appointment, fontScale: fontScale),
         ],
-        const SizedBox(height: 28),
-        _Section(
-          title: done ? '현장에서 확인한 것' : '현장에서 이런 걸 확인해요',
-          fontScale: fontScale,
-          child: _VisitChecks(fontScale: fontScale),
-        ),
+        // 방문을 마쳤으면 확인 항목 대신 다음에 받을 것을 알린다.
+        if (done) ...[
+          const SizedBox(height: 16),
+          _ProposalNotice(fontScale: fontScale),
+        ] else ...[
+          const SizedBox(height: 28),
+          _Section(
+            title: '현장에서 이런 걸 확인해요',
+            fontScale: fontScale,
+            child: _VisitChecks(fontScale: fontScale),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// 현장 방문 뒤 제안서와 견적서를 보내는 기한(영업일).
+const int _proposalBusinessDays = 5;
+
+/// 방문을 마친 뒤 제안서·견적서가 언제 오는지 알린다.
+class _ProposalNotice extends StatelessWidget {
+  const _ProposalNotice({required this.fontScale});
+
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.description_outlined,
+              size: 18,
+              color: AppColors.accent,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$_proposalBusinessDays영업일 안에 제안서와 견적서를 보내드려요',
+                  style: TextStyle(
+                    fontSize: 16 * fontScale,
+                    height: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '현장에서 확인한 내용으로 준비하고 있어요. 도착하면 알림으로 알려드릴게요.',
+                  style: TextStyle(
+                    fontSize: 14 * fontScale,
+                    height: 1.45,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

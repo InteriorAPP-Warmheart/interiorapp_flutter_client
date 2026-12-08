@@ -2,23 +2,69 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
-import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
 
 /// 비어 있는 값을 보여 줄 때 쓰는 말.
 const String kDetailEmpty = '아직 없어요';
 
-const List<String> _spacePhotos = [
-  'assets/images/home/wapll_home_01.png',
-  'assets/images/home/wapll_home_02.webp',
-  'assets/images/home/wapll_home_03.webp',
-];
-
 /// 상담 준비와 입지의 표지 사진. 올린 사진이 먼저고, 없으면 업종 사진,
-/// 그것도 없으면 같은 건은 늘 같은 공간 사진을 쓴다.
-String prepCoverAsset(String industry, String key, {String photo = ''}) {
-  if (photo.trim().isNotEmpty) return photo;
-  return industryImageFor(industry) ??
-      _spacePhotos[key.hashCode.abs() % _spacePhotos.length];
+/// 업종도 정하지 않았으면 null(앱 기본 표지)이다.
+String? prepCoverAsset({
+  String photo = '',
+  required String industry,
+  String industryGroup = '',
+}) => coverImageFor(photo: photo, industries: [industry, industryGroup]);
+
+/// 상세 화면 오른쪽 위의 삭제 버튼. 눈에 덜 띄게 회색 글자로 둔다.
+class DetailDeleteAction extends StatelessWidget {
+  const DetailDeleteAction({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    return TextButton(
+      onPressed: onPressed,
+      child: Text(
+        '삭제',
+        style: TextStyle(
+          fontSize: 15 * fontScale,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+/// 지우기 전에 한 번 묻는다. 지우기로 하면 true.
+Future<bool> confirmDetailDelete(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final bool? confirmed = await showAppDialog<bool>(
+    context: context,
+    title: title,
+    message: message,
+    actions: (BuildContext dialogContext) {
+      return <Widget>[
+        AppButton(
+          label: '삭제',
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+        ),
+        AppButton(
+          label: '취소',
+          variant: AppButtonVariant.secondary,
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+        ),
+      ];
+    },
+  );
+  return confirmed ?? false;
 }
 
 /// 상세 맨 위 사진. 이름과 주소를 사진 위에 얹는다.
@@ -31,7 +77,8 @@ class DetailHero extends StatelessWidget {
     required this.address,
   });
 
-  final String imageUrl;
+  /// null이면 앱 기본 표지를 그린다.
+  final String? imageUrl;
   final String eyebrow;
   final String title;
   final String address;
@@ -54,7 +101,7 @@ class DetailHero extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            AppNetworkImage(url: imageUrl),
+            AppCoverImage(url: imageUrl),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

@@ -26,6 +26,9 @@ class SpaceProject {
     required this.phase,
     required this.imageUrl,
     required this.completed,
+    this.industry = '',
+    this.industryGroup = '',
+    this.startDate,
     this.visitAppointment,
     this.constructionPlan,
     this.workQuote,
@@ -36,8 +39,17 @@ class SpaceProject {
   final String statusLabel;
   final String nextAction;
   final SpacePhase phase;
+
+  /// 고객이 고른 표지 사진. 비어 있으면 업종 이미지, 그것도 없으면 앱 기본 이미지를 쓴다.
   final String imageUrl;
   final bool completed;
+
+  /// 상담 때 고른 세부업종과 대분류. 표지 이미지를 고를 때 쓴다.
+  final String industry;
+  final String industryGroup;
+
+  /// 계약서에 적힌 착공일. 이날부터 공사가 시작된다. 계약 전이거나 아직 정하지 않았으면 null.
+  final DateTime? startDate;
 
   /// 전화 상담에서 정한 현장 방문. 없으면 아직 일정이 없는 것이다.
   final VisitAppointment? visitAppointment;
@@ -49,6 +61,23 @@ class SpaceProject {
   final WorkQuote? workQuote;
 
   int get filledSteps => phase.index + 1;
+
+  /// 표지 사진만 바꾼 사본. 빈 문자열이면 업종 이미지로 돌아간다.
+  SpaceProject withImage(String photo) => SpaceProject(
+    id: id,
+    placeName: placeName,
+    statusLabel: statusLabel,
+    nextAction: nextAction,
+    phase: phase,
+    imageUrl: photo,
+    completed: completed,
+    industry: industry,
+    industryGroup: industryGroup,
+    startDate: startDate,
+    visitAppointment: visitAppointment,
+    constructionPlan: constructionPlan,
+    workQuote: workQuote,
+  );
 }
 
 /// 전화 상담에서 정한 방문 일정, 위치, 방문하는 사람.

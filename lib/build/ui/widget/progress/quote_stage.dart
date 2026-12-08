@@ -25,6 +25,7 @@ class _QuoteStage extends StatelessWidget {
     required this.plan,
     required this.quote,
     required this.fontScale,
+    this.startDate,
     this.phase = _QuotePhase.estimate,
     this.showStatus = false,
     this.includeContract = false,
@@ -37,6 +38,9 @@ class _QuoteStage extends StatelessWidget {
   final WorkQuote? quote;
   final double fontScale;
   final _QuotePhase phase;
+
+  /// 계약서에 적힌 착공일.
+  final DateTime? startDate;
 
   /// 시공·견적 본화면에서 견적, 계약요청, 계약완료를 위에 보여 준다.
   final bool showStatus;
@@ -81,6 +85,7 @@ class _QuoteStage extends StatelessWidget {
           _QuoteStatus(
             phase: phase,
             fontScale: fontScale,
+            startDate: startDate,
             started: passed,
             onSelect: onSelectPhase,
           ),
@@ -95,7 +100,7 @@ class _QuoteStage extends StatelessWidget {
           ],
           if (phase == _QuotePhase.done && !passed) ...[
             const SizedBox(height: 24),
-            _PrepStage(fontScale: fontScale),
+            _PrepStage(fontScale: fontScale, startDate: startDate),
           ],
           const SizedBox(height: 24),
         ] else ...[
@@ -110,10 +115,33 @@ class _QuoteStage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _DocumentGrid(
+              ProjectDocumentList(
                 documents: documents,
-                quote: current,
                 fontScale: fontScale,
+                // 계약서는 앱에서 정리해 둔 화면이 있다.
+                summaryOf:
+                    (ProjectDocument document) =>
+                        document.kind == ProjectDocumentKind.contract &&
+                                current != null
+                            ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder:
+                                    (BuildContext context) =>
+                                        ContractReaderScreen(quote: current),
+                              ),
+                            )
+                            : null,
+                // 제안서 장 이름은 견적 묶음에 따로 들어 있다.
+                captionsOf:
+                    (ProjectDocument document) =>
+                        document.kind == ProjectDocumentKind.proposal &&
+                                current != null
+                            ? [
+                              for (final ProposalPage page
+                                  in current.proposalPages)
+                                page.title,
+                            ]
+                            : const <String>[],
               ),
               const SizedBox(height: 8),
               Text(
@@ -156,17 +184,6 @@ class _QuoteStage extends StatelessWidget {
             ),
           ),
         ],
-        if (current != null && current.sheet.conditions.isNotEmpty) ...[
-          const SizedBox(height: 28),
-          _Section(
-            title: '견적 조건',
-            fontScale: fontScale,
-            child: _ConditionCard(
-              lines: current.sheet.conditions,
-              fontScale: fontScale,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -176,12 +193,16 @@ class _QuoteStatus extends StatelessWidget {
   const _QuoteStatus({
     required this.phase,
     required this.fontScale,
+    this.startDate,
     this.started = false,
     this.onSelect,
   });
 
   final _QuotePhase phase;
   final double fontScale;
+
+  /// 계약서에 적힌 착공일. 계약 완료 문구에 적는다.
+  final DateTime? startDate;
 
   /// 계약 뒤 착공까지 한 공간.
   final bool started;
@@ -199,31 +220,107 @@ class _QuoteStatus extends StatelessWidget {
     final String note = switch (phase) {
       _QuotePhase.estimate => '확인이 끝나면 계약을 요청할 수 있어요.',
       _QuotePhase.requested => '통화 후 찾아뵙고, 계약은 만나서 진행해요.',
-      _QuotePhase.done =>
-        started ? '계약을 마치고 공사를 시작했어요.' : '이제 착공을 준비하고 있어요.',
+      // 공사는 계약서에 적힌 착공일부터 시작한다. 날짜를 분명히 적는다.
+      _QuotePhase.done => _startNote(startDate, started: started),
     };
     final ValueChanged<_QuotePhase>? select = onSelect;
     return _Card(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _StepRail(
-            labels: _steps,
-            current: phase.index,
-            fontScale: fontScale,
-            onSelect:
-                select == null
-                    ? null
-                    : (int index) => select(_QuotePhase.values[index]),
-          ),
+          // 고객은 상태를 고를 수 없으므로 눌리지 않는 막대로 지금 위치만 알린다.
+          // 개발 중에는 단계별 화면을 바로 열어 보도록 눌리는 표시줄을 둔다.
+          if (kDebugMode && select != null)
+            _StepRail(
+              labels: _steps,
+              current: phase.index,
+              fontScale: fontScale,
+              onSelect: (int index) => select(_QuotePhase.values[index]),
+            )
+          else
+            _PhaseSegments(
+              labels: _steps,
+              current: phase.index,
+              fontScale: fontScale,
+            ),
           const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: _StageHeader(title: title, note: note, fontScale: fontScale),
-          ),
+          _StageHeader(title: title, note: note, fontScale: fontScale),
         ],
       ),
+    );
+  }
+}
+
+/// 작은 단계를 칸 막대와 이름으로 보여 준다. 지난 칸과 지금 칸을 채운다.
+/// 계약 완료 뒤 착공일 안내. 착공일이 지났으면 그날 공사가 시작됐다고 적는다.
+String _startNote(DateTime? day, {required bool started}) {
+  if (day == null) return '착공일이 정해지면 그날부터 공사가 시작돼요.';
+  final String date = _startDayText(day);
+  final DateTime now = DateTime.now();
+  final DateTime today = DateTime(now.year, now.month, now.day);
+  if (started || !day.isAfter(today)) return '착공일 $date부터 공사가 시작됐어요.';
+  return '착공일은 $date이에요. 이날부터 공사가 시작돼요.';
+}
+
+/// "12월 15일 (월)"처럼 적는다.
+String _startDayText(DateTime day) =>
+    '${day.month}월 ${day.day}일 (${appCalendarWeekdays[day.weekday % 7]})';
+
+class _PhaseSegments extends StatelessWidget {
+  const _PhaseSegments({
+    required this.labels,
+    required this.current,
+    required this.fontScale,
+  });
+
+  final List<String> labels;
+  final int current;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color:
+                        i < current
+                            ? AppColors.primary
+                            : i == current
+                            ? AppColors.accent
+                            : AppColors.border,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  labels[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12 * fontScale,
+                    fontWeight:
+                        i == current ? FontWeight.w700 : FontWeight.w500,
+                    color:
+                        i == current
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -355,7 +452,7 @@ class _QuoteHero extends StatelessWidget {
         onTap: () => _openEstimate(context, current),
         borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
           child: _ReadyAmount(
             quote: current,
             sheet: current.sheet,
@@ -381,19 +478,23 @@ class _ReadyAmount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Text(
-              '공사비',
-              style: TextStyle(
-                fontSize: 14 * fontScale,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xD9FFFFFF),
+            Expanded(
+              child: Text(
+                quote.company.isEmpty ? '공사비 견적' : quote.company,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14 * fontScale,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xD9FFFFFF),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             DecoratedBox(
               decoration: BoxDecoration(
                 color: const Color(0x33FFFFFF),
@@ -417,29 +518,41 @@ class _ReadyAmount extends StatelessWidget {
         QuoteMoneySummary(
           material: sheet.material,
           labor: sheet.labor,
+          profit: sheet.profit,
+          profitRate: sheet.profitRate,
           fontScale: fontScale,
           onDark: true,
           vatSeparate: true,
         ),
-        const SizedBox(height: 14),
-        const Divider(height: 1, color: Color(0x33FFFFFF)),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Text(
-              '견적가이드 보기',
-              style: TextStyle(
-                fontSize: 14 * fontScale,
-                fontWeight: FontWeight.w700,
-                color: AppColors.white,
-              ),
+        const SizedBox(height: 18),
+        // 카드 전체를 눌러도 열리지만, 들어갈 수 있다는 것을 버튼 모양으로 분명히 둔다.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: SizedBox(
+            height: 46,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '공사항목별 견적가이드 보기',
+                  style: TextStyle(
+                    fontSize: 15 * fontScale,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
             ),
-            Icon(
-              Icons.chevron_right,
-              size: 18 * fontScale,
-              color: AppColors.white,
-            ),
-          ],
+          ),
         ),
       ],
     );
@@ -476,127 +589,6 @@ class _WaitingAmount extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _DocumentGrid extends StatelessWidget {
-  const _DocumentGrid({
-    required this.documents,
-    required this.quote,
-    required this.fontScale,
-  });
-
-  final List<ProjectDocument> documents;
-  final WorkQuote? quote;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      itemCount: documents.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        mainAxisExtent: 112 * fontScale,
-      ),
-      itemBuilder: (BuildContext context, int index) {
-        final ProjectDocument document = documents[index];
-        return _DocumentTile(
-          document: document,
-          fontScale: fontScale,
-          noteLines: 1,
-          onTap:
-              document.ready && quote != null
-                  ? () => _openDocument(context, quote!, document)
-                  : null,
-        );
-      },
-    );
-  }
-}
-
-class _DocumentTile extends StatelessWidget {
-  const _DocumentTile({
-    required this.document,
-    required this.fontScale,
-    required this.onTap,
-    this.noteLines = 1,
-  });
-
-  final ProjectDocument document;
-  final double fontScale;
-  final VoidCallback? onTap;
-  final int noteLines;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool ready = onTap != null;
-    return DecoratedBox(
-      decoration: _card,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  _documentIcon(document.kind),
-                  size: 24,
-                  color: ready ? AppColors.accent : AppColors.textSecondary,
-                ),
-                const Spacer(),
-                Text(
-                  document.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16 * fontScale,
-                    fontWeight: FontWeight.w700,
-                    color:
-                        ready ? AppColors.textPrimary : AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  ready ? document.note : '아직 없어요',
-                  maxLines: noteLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-IconData _documentIcon(ProjectDocumentKind kind) {
-  switch (kind) {
-    case ProjectDocumentKind.estimate:
-      return Icons.receipt_long_outlined;
-    case ProjectDocumentKind.proposal:
-      return Icons.menu_book_outlined;
-    case ProjectDocumentKind.model:
-      return Icons.view_in_ar_outlined;
-    case ProjectDocumentKind.draft:
-      return Icons.architecture_outlined;
-    case ProjectDocumentKind.contract:
-      return Icons.article_outlined;
   }
 }
 
@@ -682,82 +674,6 @@ class _JudgmentRow extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _ConditionCard extends StatelessWidget {
-  const _ConditionCard({required this.lines, required this.fontScale});
-
-  final List<String> lines;
-  final double fontScale;
-
-  @override
-  Widget build(BuildContext context) {
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < lines.length; i++)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 22 * fontScale,
-                    child: Text(
-                      '${i + 1}.',
-                      style: TextStyle(
-                        fontSize: 15 * fontScale,
-                        height: 1.45,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      lines[i],
-                      style: TextStyle(
-                        fontSize: 15 * fontScale,
-                        height: 1.45,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-void _openDocument(
-  BuildContext context,
-  WorkQuote quote,
-  ProjectDocument document,
-) {
-  switch (document.kind) {
-    case ProjectDocumentKind.estimate:
-      _openEstimate(context, quote);
-    case ProjectDocumentKind.proposal:
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) => ProposalReaderScreen(quote: quote),
-        ),
-      );
-    case ProjectDocumentKind.model:
-    case ProjectDocumentKind.draft:
-      return;
-    case ProjectDocumentKind.contract:
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) => ContractReaderScreen(quote: quote),
-        ),
-      );
   }
 }
 

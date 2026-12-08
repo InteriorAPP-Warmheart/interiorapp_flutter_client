@@ -91,8 +91,12 @@ class SpaceApi {
       nextAction: '오늘 목공 공사 · 내일 전기 공사',
       workQuote: sampleWorkQuote,
       phase: SpacePhase.construction,
-      imageUrl: 'https://picsum.photos/seed/seongsu-cafe/1200/900',
+      imageUrl: '',
       completed: false,
+      industry: '카페·베이커리·디저트',
+      industryGroup: '식음료',
+      // 예시 공정표의 첫 공정(철거)이 시작한 날과 맞춘다.
+      startDate: _daysFromToday(-4),
       visitAppointment: VisitAppointment(
         when: DateTime(2026, 10, 29, 10, 30),
         place: '서울 성동구 성수이로 00 1층',
@@ -139,8 +143,10 @@ class SpaceApi {
       nextAction: '시공과 금액을 확인해 주세요',
       workQuote: sampleWorkQuote,
       phase: SpacePhase.estimate,
-      imageUrl: 'https://picsum.photos/seed/mangwon-bakery/1200/900',
+      imageUrl: '',
       completed: false,
+      industry: '카페·베이커리·디저트',
+      industryGroup: '식음료',
       visitAppointment: VisitAppointment(
         when: DateTime(2026, 10, 21, 11, 0),
         place: '서울 마포구 망원로 00 1층',
@@ -187,33 +193,39 @@ class SpaceApi {
     ),
   ];
 
-  final List<SpaceProject> finished = const [
-    SpaceProject(
+  final List<SpaceProject> finished = [
+    const SpaceProject(
       id: 'project-yeonnam-room',
-      placeName: '연남동 자취방',
+      placeName: '연남동 네일샵',
       statusLabel: '완료 · 준공확인',
       nextAction: 'A/S 기간이 남아 있어요',
       phase: SpacePhase.afterCare,
-      imageUrl: 'https://picsum.photos/seed/yeonnam-room/1200/900',
+      imageUrl: '',
       completed: true,
+      industry: '네일샵',
+      industryGroup: '뷰티·미용',
     ),
-    SpaceProject(
+    const SpaceProject(
       id: 'project-jamwon-salon',
       placeName: '잠원동 미용실',
       statusLabel: '완료 · A/S 종료',
       nextAction: '기록을 다시 볼 수 있어요',
       phase: SpacePhase.afterCare,
-      imageUrl: 'https://picsum.photos/seed/jamwon-salon/1200/900',
+      imageUrl: '',
       completed: true,
+      industry: '헤어샵·바버샵',
+      industryGroup: '뷰티·미용',
     ),
-    SpaceProject(
+    const SpaceProject(
       id: 'project-haeundae-stay',
-      placeName: '해운대 스테이',
+      placeName: '해운대 피부관리실',
       statusLabel: '완료 · 준공확인',
       nextAction: '기록을 다시 볼 수 있어요',
       phase: SpacePhase.handover,
-      imageUrl: 'https://picsum.photos/seed/haeundae-stay/1200/900',
+      imageUrl: '',
       completed: true,
+      industry: '피부관리·에스테틱',
+      industryGroup: '뷰티·미용',
     ),
   ];
 
@@ -650,7 +662,6 @@ class SpaceApi {
   static const Map<String, ConstructionProgress> _construction = {
     'project-seongsu-cafe': ConstructionProgress(
       currentLabel: '목공 공사 진행중',
-      expectedCompletion: '11월 18일',
       today: TodayWorkState.underway,
       todayTrade: '목공 공사',
       todaySummary: '벽과 천장 틀을 맞추고 있어요',
@@ -794,7 +805,6 @@ class SpaceApi {
     }
     return ConstructionProgress(
       currentLabel: progress.currentLabel,
-      expectedCompletion: progress.expectedCompletion,
       today: progress.today,
       todayTrade: progress.todayTrade,
       todaySummary: progress.todaySummary,
@@ -882,6 +892,8 @@ class SpaceApi {
       phase: SpacePhase.consult,
       imageUrl: stored.coverPhoto,
       completed: false,
+      industry: stored.industry,
+      industryGroup: stored.industryGroup,
     );
     received.insert(0, project);
     _receivedRecords[project.id] = stored;
@@ -910,6 +922,31 @@ class SpaceApi {
     if (trades.length >= SpaceRepository.maxTrades) return;
     trades.insert(0, candidate);
   }
+
+  /// 진행 중이거나 마친 공간의 표지 사진을 바꾼다. 빈 문자열이면 업종 이미지로 돌아간다.
+  void updateProjectImage(String projectId, String photo) {
+    for (final List<SpaceProject> list in [received, ongoing, finished]) {
+      final int index = list.indexWhere(
+        (SpaceProject item) => item.id == projectId,
+      );
+      if (index < 0) continue;
+      list[index] = list[index].withImage(photo);
+      return;
+    }
+  }
+
+  void deleteConsult(String recordId) {
+    consults.removeWhere((PrepRecord item) => item.id == recordId);
+  }
+
+  void deleteTrade(String candidateId) {
+    trades.removeWhere((TradeCandidate item) => item.id == candidateId);
+  }
+}
+
+DateTime _daysFromToday(int days) {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day + days);
 }
 
 /// 성수 현장 사진을 오늘 기준 공정 날에 나눠 둔다. 설비는 철거 기간에 둔다.

@@ -16,13 +16,40 @@ String? industryImageFor(String industry) {
   return key == null ? null : industryImageAsset(key);
 }
 
+/// 표지 이미지를 고른다. 직접 고른 사진 → 업종 이미지 순서이고,
+/// 둘 다 없으면 null이다. null은 `AppCoverImage`가 앱 기본 표지(로고)로 그린다.
+///
+/// [industries]는 앞에서부터 본다. 세부업종이 없을 때 대분류로 찾게 하려면
+/// 세부업종, 대분류 순서로 넘긴다.
+String? coverImageFor({String photo = '', List<String> industries = const []}) {
+  if (photo.trim().isNotEmpty) return photo;
+  for (final String industry in industries) {
+    final String? asset = industryImageFor(industry);
+    if (asset != null) return asset;
+  }
+  return null;
+}
+
+/// 작성 폼의 "자주 있는 업종" 칩처럼 카탈로그에 없는 짧은 이름을
+/// 카탈로그의 세부업종이나 대분류 이름으로 바꾼다.
+///
+/// 칩 이름이 카탈로그 이름의 한 마디('카페', '미용', '학원')이면 적지 않아도 찾는다.
+const Map<String, String> _industryAliases = {
+  '식당': '일반음식점',
+  '병원': '의료·헬스케어',
+  '사무실': '사무·업무공간',
+  '소매': '판매·리테일',
+};
+
 /// 저장된 업종 글에서 이미지 이름을 찾는다. 못 찾으면 null.
 ///
-/// 순서: 세부업종 이름 → 대분류 이름 → 세부업종 이름의 한 마디(예: '카페').
+/// 순서: 세부업종 이름 → 대분류 이름 → 세부업종 이름의 한 마디(예: '카페')
+/// → 대분류 이름의 한 마디(예: '미용').
 /// '한식 · 보조 카페'처럼 보조 업종이 붙어 있으면 앞의 주 업종만 본다.
 String? industryImageKey(String industry) {
-  final String primary = industry.split(' · ').first.trim();
-  if (primary.isEmpty) return null;
+  final String written = industry.split(' · ').first.trim();
+  if (written.isEmpty) return null;
+  final String primary = _industryAliases[written] ?? written;
 
   for (final IndustryCategory category in industryCategories) {
     for (final IndustryDetail detail in category.details) {
@@ -38,6 +65,9 @@ String? industryImageKey(String industry) {
         return detail.imageKey ?? category.imageKey;
       }
     }
+  }
+  for (final IndustryCategory category in industryCategories) {
+    if (category.name.split('·').contains(primary)) return category.imageKey;
   }
   return null;
 }

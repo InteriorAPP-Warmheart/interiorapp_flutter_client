@@ -6,13 +6,18 @@ import 'package:interiorapp_flutter_client/build/presentation/provider/build_pro
 import 'package:interiorapp_flutter_client/build/presentation/vm/space_board_vm.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/finished_space_tile.dart';
+import 'package:interiorapp_flutter_client/build/ui/screen/space_detail_screen.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/ongoing_space_pager.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/consult_button.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/theme/tab_bar_theme.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/adaptive_frame.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
 
 /// 내공간 탭. 공간이 있으면 그 공간을 이미지 히어로로 보여 주고,
 /// 아무것도 없으면 상담으로 들어오는 시작 화면을 보여 준다. 세로 스크롤은 없다.
@@ -45,8 +50,14 @@ class BuildScreen extends ConsumerWidget {
 
     void openConsult() => context.push(SpaceRoutes.prepCreate);
     void openPrep() => context.push(SpaceRoutes.prep);
-    void openDetail(SpaceProject project) =>
-        context.push(SpaceRoutes.detail(project.id));
+    // 카드 자리에서 상세가 커지며 열린다. 쇼룸 카드와 같은 전환이다.
+    void openDetail(BuildContext cardContext, SpaceProject project) =>
+        openExpandedPage(
+          cardContext,
+          (_) => AdaptiveFrame(child: SpaceDetailScreen(projectId: project.id)),
+          cover: AppCoverImage(url: spaceCoverAsset(project)),
+          background: AppColors.background,
+        );
 
     final Widget content =
         (!hasOngoing && !hasFinished)
@@ -113,7 +124,8 @@ class _SpaceDashboard extends StatelessWidget {
   final String label;
   final Widget hero;
   final List<SpaceProject>? finishedStrip;
-  final ValueChanged<SpaceProject> onFinishedTap;
+  final void Function(BuildContext cardContext, SpaceProject project)
+  onFinishedTap;
   final String prepCaption;
   final VoidCallback onConsult;
   final VoidCallback onPrep;
@@ -172,7 +184,7 @@ class _FinishedStrip extends StatelessWidget {
   });
 
   final List<SpaceProject> projects;
-  final ValueChanged<SpaceProject> onTap;
+  final void Function(BuildContext cardContext, SpaceProject project) onTap;
   final double fontScale;
   final double subGap;
 
@@ -223,9 +235,12 @@ class _FinishedStrip extends StatelessWidget {
                   final SpaceProject project = projects[index];
                   return SizedBox(
                     width: width,
-                    child: FinishedSpaceTile(
-                      project: project,
-                      onTap: () => onTap(project),
+                    child: Builder(
+                      builder:
+                          (BuildContext cardContext) => FinishedSpaceTile(
+                            project: project,
+                            onTap: () => onTap(cardContext, project),
+                          ),
                     ),
                   );
                 },

@@ -50,20 +50,37 @@ class PrepDetailScreen extends ConsumerWidget {
       );
     }
 
+    Future<void> delete() async {
+      final bool confirmed = await confirmDetailDelete(
+        context,
+        title: '이 상담 준비를 삭제할까요?',
+        message: '삭제하면 적어 둔 내용을 다시 볼 수 없어요.',
+      );
+      if (!confirmed || !context.mounted) return;
+      ref.read(spaceBoardProvider).deleteConsult(current.id);
+      context.pop();
+    }
+
     return _PrepDetailScaffold(
       record: current,
       onEdit:
           (int step) =>
               context.push(SpaceRoutes.prepEdit(step), extra: current),
+      onDelete: delete,
     );
   }
 }
 
 class _PrepDetailScaffold extends StatelessWidget {
-  const _PrepDetailScaffold({required this.record, required this.onEdit});
+  const _PrepDetailScaffold({
+    required this.record,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final PrepRecord record;
   final ValueChanged<int> onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +89,10 @@ class _PrepDetailScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('상담준비')),
+      appBar: AppBar(
+        title: const Text('상담준비'),
+        actions: [DetailDeleteAction(onPressed: onDelete)],
+      ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -185,17 +205,14 @@ class PrepDetailView extends ConsumerWidget {
         record.detailAddress.isEmpty
             ? record.address
             : '${record.address} ${record.detailAddress}';
-    final bool noFinishes = PrepSurvey.details.every(
-      (PrepQuestion question) => record.finishes[question.id]?.isEmpty ?? true,
-    );
     VoidCallback? editAt(int step) => submitted ? null : () => onEdit(step);
 
     final List<Widget> sections = [
       DetailHero(
         imageUrl: prepCoverAsset(
-          record.industryLine,
-          record.id,
           photo: record.coverPhoto,
+          industry: record.industry,
+          industryGroup: record.industryGroup,
         ),
         eyebrow: submitted ? '접수한 상담' : '상담 준비',
         title:
@@ -203,18 +220,35 @@ class PrepDetailView extends ConsumerWidget {
         address: fullAddress,
       ),
       SizedBox(height: sectionGap),
-      DetailSection(
-        title: '현장',
+      _SummarySection(
+        step: 1,
+        title: '현장 정보',
         onEdit: editAt(0),
         children: [
-          DetailFacts(
-            facts: [
-              ('업종', record.industryLine),
-              ('평수', _areaLabel(record.areaLine)),
-              ('공간', record.buildingType),
-            ],
+          _SummaryField(
+            label: '업종',
+            value:
+                record.industry == PrepLabels.industryUndecided
+                    ? ''
+                    : record.industry,
+            sub: record.industryGroup,
+            child:
+                record.secondaryIndustries.isEmpty
+                    ? null
+                    : _SummaryChips(
+                      label: '함께 하는 업종',
+                      items: record.secondaryIndustries,
+                    ),
           ),
-          DetailRow(label: '연락처', value: record.contact),
+          _SummaryPair(
+            left: _SummaryField(label: '공간', value: record.buildingType),
+            right: _SummaryField(label: '연락처', value: record.contact),
+          ),
+          _SummaryField(
+            label: '주소',
+            value: record.address,
+            sub: record.detailAddress,
+          ),
         ],
       ),
       if (record.styleRef case final ShowroomStyleRef reference) ...[
@@ -222,76 +256,85 @@ class PrepDetailView extends ConsumerWidget {
         ShowroomStyleReferenceTile(reference: reference, fontScale: fontScale),
       ],
       SizedBox(height: sectionGap),
-      DetailSection(
-        title: '조건',
+      _SummarySection(
+        step: 2,
+        title: '공사 조건',
         onEdit: editAt(1),
+        lead: _SummaryBudget(record: record),
         children: [
-          DetailHighlight(label: '예산', value: record.budgetLine),
-          DetailRow(label: '공사 형태', value: record.workScope),
+          _SummaryPair(
+            left: _SummaryField(label: '공사 형태', value: record.workScope),
+            right: _SummaryField(
+              label: '평수',
+              value: _areaValue(record.area),
+              sub:
+                  _areaValue(record.area) == record.areaRange.trim()
+                      ? ''
+                      : record.areaRange,
+            ),
+          ),
           if (record.workScope == PrepLabels.partialWork)
-            DetailRow(label: '공사할 곳', value: record.workPlace),
-          DetailRow(label: '철거 여부', value: record.buildingCondition),
-          DetailRow(label: '스타일', value: record.style),
-          DetailRow(label: '희망 공사기간', value: record.period),
-          DetailRow(label: '희망 착공', value: record.startTiming),
-          DetailRow(label: '희망 오픈·완료', value: record.openTiming),
+            _SummaryField(label: '공사할 곳', value: record.workPlace),
+          _SummaryPair(
+            left: _SummaryField(
+              label: '철거 여부',
+              value: record.buildingCondition,
+            ),
+            right: _SummaryField(label: '스타일', value: record.style),
+          ),
+          _SummaryPair(
+            left: _SummaryField(label: '희망 착공', value: record.startTiming),
+            right: _SummaryField(label: '희망 오픈·완료', value: record.openTiming),
+          ),
+          _SummaryField(label: '희망 공사기간', value: record.period),
           if (record.floorPlans.isNotEmpty)
-            _InsetBlock(
-              child: _AttachedPhotoBlock(
-                label: '평면도',
-                regions: record.floorPlans,
-                fontScale: fontScale,
-              ),
+            _AttachedPhotoBlock(
+              label: '평면도',
+              regions: record.floorPlans,
+              fontScale: fontScale,
             )
           else if (record.floorPlanLabels.any(
             (String label) => label.trim().isNotEmpty,
           ))
-            _InsetBlock(
-              child: _AttachmentPreview(
-                label: '평면도',
-                labels: record.floorPlanLabels,
-                emptyLabel: '올린 평면도가 없어요',
-                fontScale: fontScale,
-                icon: Icons.map_outlined,
-              ),
+            _AttachmentPreview(
+              label: '평면도',
+              labels: record.floorPlanLabels,
+              emptyLabel: '올린 평면도가 없어요',
+              fontScale: fontScale,
+              icon: Icons.map_outlined,
             ),
           if (record.stylePhotos.isNotEmpty)
-            _InsetBlock(
-              child: _AttachedPhotoBlock(
-                label: '스타일 사진',
-                regions: record.stylePhotos,
-                fontScale: fontScale,
-              ),
+            _AttachedPhotoBlock(
+              label: '스타일 사진',
+              regions: record.stylePhotos,
+              fontScale: fontScale,
             )
           else if (record.referenceImageLabels.any(
             (String label) => label.trim().isNotEmpty,
           ))
-            _InsetBlock(
-              child: _AttachmentPreview(
-                label: '스타일 사진',
-                labels: record.referenceImageLabels,
-                emptyLabel: '올린 참고 이미지가 없어요',
-                fontScale: fontScale,
-                icon: Icons.image_outlined,
-              ),
+            _AttachmentPreview(
+              label: '스타일 사진',
+              labels: record.referenceImageLabels,
+              emptyLabel: '올린 참고 이미지가 없어요',
+              fontScale: fontScale,
+              icon: Icons.image_outlined,
             ),
-          DetailNote(label: '상담에서 말하고 싶은 점', body: record.needs),
+          _SummaryNote(label: '상담에서 말하고 싶은 점', body: record.needs),
         ],
       ),
       SizedBox(height: sectionGap),
-      DetailSection(
-        title: '마감',
+      _SummarySection(
+        step: 3,
+        title: '마감 선택',
         onEdit: editAt(2),
-        children:
-            noFinishes
-                ? const [DetailQuiet(text: '선택 항목이에요. 비워 둬도 상담으로 이어갈 수 있어요.')]
-                : [
-                  for (final PrepQuestion question in PrepSurvey.details)
-                    if (record.finishes[question.id]
-                        case final PrepFinishAnswer answer)
-                      if (!answer.isEmpty)
-                        DetailRow(label: question.title, value: answer.summary),
-                ],
+        emptyText: '마감은 선택 항목이에요. 비워 둬도 상담에서 함께 정해요.',
+        children: [
+          for (final PrepQuestion question in PrepSurvey.details)
+            _SummaryFinish(
+              label: question.title,
+              answer: record.finishes[question.id],
+            ),
+        ],
       ),
       if (!submitted) ...[
         SizedBox(height: sectionGap * 1.4),
@@ -381,18 +424,6 @@ class PrepDetailView extends ConsumerWidget {
           ),
       ],
     );
-  }
-}
-
-/// 섹션 카드 안에서 사진 묶음을 다른 줄과 같은 여백으로 둔다.
-class _InsetBlock extends StatelessWidget {
-  const _InsetBlock({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(padding: const EdgeInsets.all(16), child: child);
   }
 }
 
@@ -957,11 +988,519 @@ class _DateTestButton extends StatelessWidget {
   }
 }
 
-String _areaLabel(String area) {
-  if (area.isEmpty) return '미입력';
-  if (area == PrepLabels.areaUnknown) return area;
-  if (area.endsWith('평') || area.endsWith('㎡')) return area;
-  return '$area평';
+/// 숫자만 적힌 평수에 단위를 붙인다. 비어 있으면 빈 값.
+String _areaValue(String area) {
+  final String value = area.trim();
+  if (value.isEmpty || value == PrepLabels.areaUnknown) return value;
+  if (value.endsWith('평') || value.endsWith('㎡')) return value;
+  return '$value평';
+}
+
+/// 요약 카드에 들어가는 한 칸. 비어 있으면 카드가 숨기고 아래에 이름만 모은다.
+mixin _SummaryItem on Widget {
+  /// 비어 있는 항목 이름. 모두 채워졌으면 빈 목록.
+  List<String> get missing;
+
+  /// 통째로 비어 있어 그리지 않아도 되는지.
+  bool get blank;
+}
+
+/// 작성 폼의 단계와 같은 번호와 이름으로 묶는다.
+/// 빈 항목은 줄마다 "아직 없어요"를 늘어놓지 않고 맨 아래 한 줄로 모은다.
+class _SummarySection extends StatelessWidget {
+  const _SummarySection({
+    required this.step,
+    required this.title,
+    required this.children,
+    this.onEdit,
+    this.lead,
+    this.emptyText,
+  });
+
+  final int step;
+  final String title;
+  final List<Widget> children;
+  final VoidCallback? onEdit;
+
+  /// 카드 맨 위에 크게 두는 값. 예산처럼 먼저 읽혀야 하는 것.
+  final Widget? lead;
+
+  /// 있으면 빈 항목 이름을 나열하지 않고, 다 비었을 때 이 문구만 둔다.
+  final String? emptyText;
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    final List<Widget> all = [if (lead case final Widget top) top, ...children];
+    final List<Widget> shown = [
+      for (final Widget child in all)
+        if (child is! _SummaryItem || !child.blank) child,
+    ];
+    final List<String> missing = [
+      for (final Widget child in all)
+        if (child is _SummaryItem) ...child.missing,
+    ];
+    final String? quiet =
+        shown.isEmpty ? (emptyText ?? '아직 적은 내용이 없어요. 상담에서 함께 정해요.') : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 36,
+          child: Row(
+            children: [
+              const SizedBox(width: 2),
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$step',
+                  style: TextStyle(
+                    fontSize: 12 * fontScale,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 17 * fontScale,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              if (onEdit != null)
+                TextButton(
+                  onPressed: onEdit,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 36),
+                    textStyle: TextStyle(
+                      fontSize: 14 * fontScale,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: const Text('수정'),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        // 맨 아래 회색 안내 줄이 둥근 모서리 밖으로 나가지 않게 자른다.
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border, width: 0.7),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 0.7,
+                    indent: 16,
+                    endIndent: 16,
+                    color: AppColors.border,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: shown[i],
+                ),
+              ],
+              if (quiet != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                  child: Text(
+                    quiet,
+                    style: TextStyle(
+                      fontSize: 14 * fontScale,
+                      height: 1.45,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+              else if (emptyText == null && missing.isNotEmpty)
+                _MissingNote(names: missing),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 비워 둔 항목 이름을 한 줄로 모은다.
+class _MissingNote extends StatelessWidget {
+  const _MissingNote({required this.names});
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    return ColoredBox(
+      color: AppColors.background,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 15 * fontScale,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(text: '상담에서 정해요 · '),
+                    TextSpan(
+                      text: names.join(', '),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                style: TextStyle(
+                  fontSize: 13 * fontScale,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 이름 아래에 값을 둔다. 값이 길어도 자르지 않고 줄을 바꾼다.
+class _SummaryField extends StatelessWidget with _SummaryItem {
+  const _SummaryField({
+    required this.label,
+    required this.value,
+    this.sub = '',
+    this.child,
+  });
+
+  final String label;
+  final String value;
+
+  /// 값 아래 작은 보조 설명. 구간, 상세주소 같은 것.
+  final String sub;
+  final Widget? child;
+
+  @override
+  bool get blank => value.trim().isEmpty && child == null;
+
+  @override
+  List<String> get missing => value.trim().isEmpty ? [label] : const [];
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    final Widget? extra = child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SummaryLabel(label),
+        const SizedBox(height: 4),
+        Text(
+          value.trim().isEmpty ? '-' : value.trim(),
+          style: TextStyle(
+            fontSize: 16 * fontScale,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.2,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        if (sub.trim().isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            sub.trim(),
+            style: TextStyle(
+              fontSize: 14 * fontScale,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+        if (extra != null) ...[const SizedBox(height: 12), extra],
+      ],
+    );
+  }
+}
+
+class _SummaryLabel extends StatelessWidget {
+  const _SummaryLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13 * ResponsiveSize.fontScale(context),
+        height: 1.3,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// 짧은 값 두 개를 나란히. 한쪽이 비면 남은 쪽만 둔다.
+class _SummaryPair extends StatelessWidget with _SummaryItem {
+  const _SummaryPair({required this.left, required this.right});
+
+  final _SummaryField left;
+  final _SummaryField right;
+
+  @override
+  bool get blank => left.blank && right.blank;
+
+  @override
+  List<String> get missing => [...left.missing, ...right.missing];
+
+  @override
+  Widget build(BuildContext context) {
+    if (left.blank) return right;
+    if (right.blank) return left;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 16),
+        Expanded(child: right),
+      ],
+    );
+  }
+}
+
+/// 여러 개 고른 값. 작은 이름 아래 칩으로 늘어놓는다.
+class _SummaryChips extends StatelessWidget {
+  const _SummaryChips({required this.items, this.label = ''});
+
+  final String label;
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (label.isNotEmpty) ...[
+          _SummaryLabel(label),
+          const SizedBox(height: 8),
+        ],
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final String item in items)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      fontSize: 14 * fontScale,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// 예산은 크게. 금액과 구간을 한 줄에 붙이지 않고 나눠 적는다.
+class _SummaryBudget extends StatelessWidget with _SummaryItem {
+  const _SummaryBudget({required this.record});
+
+  final PrepRecord record;
+
+  String get _amount => record.budget.trim();
+  String get _range => record.budgetRange.trim();
+
+  @override
+  bool get blank => _amount.isEmpty && _range.isEmpty;
+
+  @override
+  List<String> get missing => blank ? const ['예산'] : const [];
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    final bool undecided = _amount == PrepLabels.budgetUndecided;
+    final String main = _amount.isEmpty ? _range : _amount;
+    final bool showRange = !undecided && _range.isNotEmpty && _range != main;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SummaryLabel('예산'),
+        const SizedBox(height: 6),
+        Text(
+          main,
+          style: TextStyle(
+            fontSize: (undecided ? 17 : 24) * fontScale,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+            color: undecided ? AppColors.textPrimary : AppColors.primary,
+          ),
+        ),
+        if (showRange) ...[
+          const SizedBox(height: 6),
+          Text(
+            '$_range 구간',
+            style: TextStyle(
+              fontSize: 14 * fontScale,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// 사용자가 직접 쓴 긴 글.
+class _SummaryNote extends StatelessWidget with _SummaryItem {
+  const _SummaryNote({required this.label, required this.body});
+
+  final String label;
+  final String body;
+
+  @override
+  bool get blank => body.trim().isEmpty;
+
+  @override
+  List<String> get missing => blank ? [label] : const [];
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SummaryLabel(label),
+        const SizedBox(height: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Text(
+              body.trim(),
+              style: TextStyle(
+                fontSize: 15 * fontScale,
+                height: 1.55,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 마감 한 문항. 고른 것은 칩으로, 직접 적은 글은 그 아래에 둔다.
+class _SummaryFinish extends StatelessWidget with _SummaryItem {
+  const _SummaryFinish({required this.label, required this.answer});
+
+  final String label;
+  final PrepFinishAnswer? answer;
+
+  @override
+  bool get blank => answer?.isEmpty ?? true;
+
+  @override
+  List<String> get missing => blank ? [label] : const [];
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    final PrepFinishAnswer value = answer ?? const PrepFinishAnswer();
+    final String note = value.note.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 15 * fontScale,
+            height: 1.35,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        if (value.choices.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _SummaryChips(items: value.choices),
+        ],
+        if (note.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            note,
+            style: TextStyle(
+              fontSize: 14 * fontScale,
+              height: 1.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _ConsultGap {

@@ -411,6 +411,19 @@ const WorkQuote sampleWorkQuote = WorkQuote(
       note: '평면도 4안 · 10장',
       fileName: '동탄 영어학원_제안서_1016.pdf',
       ready: true,
+      // 서버가 원본 PDF를 장마다 바꿔 둔 이미지. 지금은 자리 표시 사진이다.
+      previewPages: [
+        'https://picsum.photos/seed/proposal-01/1200/900',
+        'https://picsum.photos/seed/proposal-02/1200/900',
+        'https://picsum.photos/seed/proposal-03/1200/900',
+        'https://picsum.photos/seed/proposal-04/1200/900',
+        'https://picsum.photos/seed/proposal-05/1200/900',
+        'https://picsum.photos/seed/proposal-06/1200/900',
+        'https://picsum.photos/seed/proposal-07/1200/900',
+        'https://picsum.photos/seed/proposal-08/1200/900',
+        'https://picsum.photos/seed/proposal-09/1200/900',
+        'https://picsum.photos/seed/proposal-10/1200/900',
+      ],
     ),
     ProjectDocument(
       kind: ProjectDocumentKind.model,
@@ -420,7 +433,15 @@ const WorkQuote sampleWorkQuote = WorkQuote(
     ProjectDocument(
       kind: ProjectDocumentKind.draft,
       title: '공사시안',
-      note: '도착하면 여기에서 봐요',
+      note: '마감 시안 3장',
+      fileName: '동탄 부동산_공사시안_1020.hwp',
+      ready: true,
+      previewPages: [
+        'https://picsum.photos/seed/draft-01/1200/900',
+        'https://picsum.photos/seed/draft-02/1200/900',
+        'https://picsum.photos/seed/draft-03/1200/900',
+      ],
+      pageCaptions: ['바닥 마감', '벽 마감', '조명 배치'],
     ),
   ],
   proposalPages: [

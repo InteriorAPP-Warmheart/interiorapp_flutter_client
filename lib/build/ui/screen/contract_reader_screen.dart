@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
-import 'package:interiorapp_flutter_client/build/ui/widget/original_file_sheet.dart';
+import 'package:interiorapp_flutter_client/core/document/document_widgets.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 
@@ -38,7 +38,12 @@ class ContractReaderScreen extends StatelessWidget {
         title: const Text('계약서'),
         actions: [
           TextButton(
-            onPressed: () => showOriginalFileSheet(context, fileName: fileName),
+            onPressed:
+                () => openOriginalFile(
+                  context,
+                  url: file?.originalUrl ?? '',
+                  fileName: fileName,
+                ),
             child: Text(
               '원본',
               style: TextStyle(

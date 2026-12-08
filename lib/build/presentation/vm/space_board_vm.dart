@@ -40,4 +40,22 @@ class SpaceBoard extends ChangeNotifier {
     _useCase.saveTrade(candidate);
     notifyListeners();
   }
+
+  void updateProjectImage(String projectId, String photo) {
+    _useCase.updateProjectImage(projectId, photo);
+    notifyListeners();
+  }
+
+  void deleteConsult(String recordId) {
+    _useCase.deleteConsult(recordId);
+    notifyListeners();
+  }
+
+  void deleteTrade(String candidateId) {
+    _useCase.deleteTrade(candidateId);
+    notifyListeners();
+  }
+
+  /// 입지는 [maxTrades]곳까지만 저장한다.
+  bool get canAddTrade => trades.length < maxTrades;
 }

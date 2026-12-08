@@ -1,3 +1,5 @@
+import 'package:interiorapp_flutter_client/core/document/document_format.dart';
+
 /// 금액이 이번 견적과 어떤 관계인지.
 enum PriceEffect {
   included('포함'),
@@ -34,7 +36,10 @@ class QuoteJudgment {
 /// 고객이 받는 자료 종류.
 enum ProjectDocumentKind { estimate, proposal, model, draft, contract }
 
-/// 견적서, 제안서, 3D 도면, 공사시안.
+/// 견적서, 제안서, 3D 도면, 공사시안, 계약서.
+///
+/// 원본은 PDF, 엑셀, 워드, 한글 파일이다. 앱에서는 서버가 원본을 페이지 이미지로
+/// 바꿔 둔 [previewPages]로 파일을 열지 않고 훑어보고, 원본은 [originalUrl]로 기기 앱에서 연다.
 class ProjectDocument {
   const ProjectDocument({
     required this.kind,
@@ -42,6 +47,9 @@ class ProjectDocument {
     required this.note,
     this.fileName = '',
     this.ready = false,
+    this.previewPages = const <String>[],
+    this.pageCaptions = const <String>[],
+    this.originalUrl = '',
   });
 
   final ProjectDocumentKind kind;
@@ -51,8 +59,19 @@ class ProjectDocument {
   /// 원본 파일 이름. 아직 없으면 비운다.
   final String fileName;
 
-  /// 앱에서 펼쳐 볼 수 있는지.
+  /// 받은 자료인지. 아직이면 "도착하면 여기에서 봐요"로 둔다.
   final bool ready;
+
+  /// 원본을 장마다 바꿔 둔 이미지 주소. 비어 있으면 미리보기가 없다.
+  final List<String> previewPages;
+
+  /// 장마다 붙는 짧은 이름. 없으면 쪽수만 적는다.
+  final List<String> pageCaptions;
+
+  /// 원본 파일 주소. 비어 있으면 아직 받지 못한 것이다.
+  final String originalUrl;
+
+  DocumentFormat get format => DocumentFormat.fromFileName(fileName);
 }
 
 /// 제안서 한 장. 원본은 도면 PDF다.
@@ -147,11 +166,15 @@ class EstimateTrade {
 }
 
 /// 엑셀 견적서의 본문. 표지 문구와 조건, 공사항목을 담는다.
+///
+/// 공사비는 원가(재료비 + 노무비)로 집행하고, 회사는 그 원가의 [profitRate]만
+/// 기업이윤으로 받는다. 부가세는 원가와 기업이윤을 더한 금액에 붙는다.
 class EstimateSheet {
   const EstimateSheet({
     required this.trades,
     this.conditions = const <String>[],
     this.vatRate = 0.1,
+    this.profitRate = 0.1,
   });
 
   final List<EstimateTrade> trades;
@@ -160,13 +183,23 @@ class EstimateSheet {
   /// 부가세 비율. 0.1이면 10% 별도.
   final double vatRate;
 
+  /// 기업이윤 비율. 원가에 곱한다. 0.1이면 원가의 10%.
+  final double profitRate;
+
   int get material =>
       trades.fold(0, (int sum, EstimateTrade trade) => sum + trade.material);
 
   int get labor =>
       trades.fold(0, (int sum, EstimateTrade trade) => sum + trade.labor);
 
-  int get subtotal => material + labor;
+  /// 원가. 실제 공사에 들어가는 재료비와 노무비.
+  int get cost => material + labor;
+
+  /// 기업이윤. 원가의 [profitRate]만큼이다.
+  int get profit => (cost * profitRate).round();
+
+  /// 부가세 전 공사비. 원가에 기업이윤을 더한 금액이고, 계약 금액의 기준이다.
+  int get subtotal => cost + profit;
 
   int get vat => (subtotal * vatRate).round();
 

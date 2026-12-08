@@ -5,6 +5,8 @@ import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dar
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
 import 'package:interiorapp_flutter_client/build/presentation/vm/space_board_vm.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/project_progress_view.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
+import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
 
 class SpaceDetailScreen extends ConsumerWidget {
   const SpaceDetailScreen({super.key, required this.projectId});
@@ -15,6 +17,9 @@ class SpaceDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SpaceBoard board = ref.watch(spaceBoardProvider);
     final SpaceProject? project = board.find(projectId);
+    // 담당자는 계정에 등록된 번호로 전화한다. 안내 문구에 그 번호를 보여 준다.
+    final String contactPhone =
+        ref.watch(myPageUserVmProvider.select((user) => user?.phone)) ?? '';
     if (project == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -32,6 +37,10 @@ class SpaceDetailScreen extends ConsumerWidget {
       constructionPlan: project.constructionPlan,
       workQuote: project.workQuote,
       handoverDone: project.completed,
+      startDate: project.startDate,
+      contactPhone: contactPhone,
+      coverImage: spaceCoverAsset(project),
+      onEditCover: () => editSpaceCover(context, board, project),
     );
   }
 }

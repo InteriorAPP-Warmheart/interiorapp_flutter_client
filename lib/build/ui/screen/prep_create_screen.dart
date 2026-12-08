@@ -1494,17 +1494,6 @@ class _SiteStep extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _FieldLabel(label: '공간 사진', fontScale: fontScale),
-              SizedBox(height: subGap),
-              CoverPhotoField(photo: coverPhoto, onChanged: onCoverPhoto),
-            ],
-          ),
-        ),
-        SizedBox(height: subGap * 1.25),
-        _FormSection(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
               _FieldLabel(label: PrepSurvey.space.title, fontScale: fontScale),
               SizedBox(height: subGap),
               _OptionSegment(
@@ -1514,18 +1503,12 @@ class _SiteStep extends StatelessWidget {
                 onSelected: onSpaceKind,
               ),
               SizedBox(height: subGap),
-              Text(
-                PrepSurvey.space.help!,
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+              _HelpText(PrepSurvey.space.help!, fontScale: fontScale),
             ],
           ),
         ),
         SizedBox(height: subGap * 1.25),
+        // 주소, 상세주소, 공간 이름은 한 곳을 가리키는 값이라 한 카드에 모은다.
         _FormSection(
           key: anchors.address,
           child: Column(
@@ -1541,55 +1524,38 @@ class _SiteStep extends StatelessWidget {
                 fontScale: fontScale,
                 onTap: onSearchAddress,
               ),
-              SizedBox(height: sectionGap),
-              _FieldLabel(
-                label: PrepSurvey.detailAddress.title,
-                fontScale: fontScale,
-              ),
               SizedBox(height: subGap),
               _PrepTextField(
                 controller: detailAddress,
-                hint: PrepSurvey.detailAddress.hint!,
+                hint:
+                    '${PrepSurvey.detailAddress.title} · ${PrepSurvey.detailAddress.hint!}',
               ),
-            ],
-          ),
-        ),
-        SizedBox(height: subGap * 1.25),
-        _FormSection(
-          key: anchors.placeName,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _FieldLabel(
-                label: PrepSurvey.placeName.title,
-                fontScale: fontScale,
-              ),
-              SizedBox(height: subGap),
-              Text(
-                PrepSurvey.placeName.help!,
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+              const _SectionRule(),
+              KeyedSubtree(
+                key: anchors.placeName,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _FieldLabel(
+                      label: PrepSurvey.placeName.title,
+                      fontScale: fontScale,
+                    ),
+                    SizedBox(height: subGap),
+                    _PrepTextField(
+                      controller: buildingName,
+                      hint: PrepSurvey.placeName.hint!,
+                      onChanged: onPlaceNameChanged,
+                    ),
+                    SizedBox(height: subGap * 0.5),
+                    _HelpText(
+                      tempPlaceName.isNotEmpty
+                          ? '비워 두면 $tempPlaceName으로 저장해요.'
+                          : PrepSurvey.placeName.help!,
+                      fontScale: fontScale,
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: subGap),
-              _PrepTextField(
-                controller: buildingName,
-                hint: PrepSurvey.placeName.hint!,
-                onChanged: onPlaceNameChanged,
-              ),
-              if (tempPlaceName.isNotEmpty) ...[
-                SizedBox(height: subGap * 0.5),
-                Text(
-                  '비워 두면 $tempPlaceName으로 저장해요.',
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    height: 1.4,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -1603,15 +1569,8 @@ class _SiteStep extends StatelessWidget {
                 label: PrepSurvey.industry.title,
                 fontScale: fontScale,
               ),
-              SizedBox(height: subGap),
-              Text(
-                PrepSurvey.industry.help!,
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+              SizedBox(height: subGap * 0.5),
+              _HelpText(PrepSurvey.industry.help!, fontScale: fontScale),
               SizedBox(height: subGap),
               _ChoiceWrap(
                 values: PrepSurvey.industry.choices,
@@ -1626,76 +1585,80 @@ class _SiteStep extends StatelessWidget {
                   hint: PrepSurvey.industry.hint!,
                 ),
               ],
-              SizedBox(height: sectionGap),
-              Text(
-                '대분류',
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: subGap),
-              _ChoiceWrap(
-                values: PrepSurvey.industryGroups,
-                selected: industryGroup,
+              const _SectionRule(),
+              // 대분류와 보조 업종은 필요한 사람만 펼쳐 본다. 접혀 있어도 고른 값은 보인다.
+              _Disclosure(
+                title: '대분류에서 찾기',
+                summary:
+                    industryGroup == null
+                        ? ''
+                        : [
+                          industryGroup!,
+                          if (industry != null) industry!,
+                        ].join(' · '),
                 fontScale: fontScale,
-                onSelected: onIndustryGroup,
-              ),
-              if (industryGroup != null) ...[
-                SizedBox(height: sectionGap),
-                Text(
-                  '세부업종',
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: subGap),
-                _ChoiceWrap(
-                  values: PrepSurvey.detailsOf(industryGroup),
-                  selected: industry,
-                  fontScale: fontScale,
-                  onSelected: onPrimaryDetail,
-                ),
-              ],
-              SizedBox(height: sectionGap),
-              Text(
-                '보조 업종',
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: subGap * 0.5),
-              Text(
-                '대표 업종 외에 함께 있는 업종을 고를 수 있어요.',
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              SizedBox(height: subGap),
-              _ChoiceWrap(
-                values: PrepSurvey.industryGroups,
-                selected: secondaryBrowse,
-                fontScale: fontScale,
-                onSelected: onSecondaryBrowse,
-              ),
-              if (PrepSurvey.detailsOf(secondaryBrowse).isNotEmpty) ...[
-                SizedBox(height: subGap),
-                _ChoiceWrap(
-                  values: [
-                    for (final String name in PrepSurvey.detailsOf(
-                      secondaryBrowse,
-                    ))
-                      if (name != industry) name,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ChoiceWrap(
+                      values: PrepSurvey.industryGroups,
+                      selected: industryGroup,
+                      fontScale: fontScale,
+                      onSelected: onIndustryGroup,
+                    ),
+                    if (industryGroup != null) ...[
+                      SizedBox(height: subGap * 1.5),
+                      _SubLabel('세부업종', fontScale: fontScale),
+                      SizedBox(height: subGap),
+                      _ChoiceWrap(
+                        values: PrepSurvey.detailsOf(industryGroup),
+                        selected: industry,
+                        fontScale: fontScale,
+                        onSelected: onPrimaryDetail,
+                      ),
+                    ],
                   ],
-                  picked: secondaryIndustries.toSet(),
-                  fontScale: fontScale,
-                  onSelected: onToggleSecondary,
                 ),
-              ],
+              ),
+              const _SectionRule(),
+              _Disclosure(
+                title: '보조 업종',
+                optional: true,
+                summary: secondaryIndustries.join(', '),
+                fontScale: fontScale,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _HelpText(
+                      '대표 업종 외에 함께 있는 업종을 고를 수 있어요.',
+                      fontScale: fontScale,
+                    ),
+                    SizedBox(height: subGap),
+                    _ChoiceWrap(
+                      values: PrepSurvey.industryGroups,
+                      selected: secondaryBrowse,
+                      fontScale: fontScale,
+                      onSelected: onSecondaryBrowse,
+                    ),
+                    if (PrepSurvey.detailsOf(secondaryBrowse).isNotEmpty) ...[
+                      SizedBox(height: subGap * 1.5),
+                      _SubLabel('세부업종', fontScale: fontScale),
+                      SizedBox(height: subGap),
+                      _ChoiceWrap(
+                        values: [
+                          for (final String name in PrepSurvey.detailsOf(
+                            secondaryBrowse,
+                          ))
+                            if (name != industry) name,
+                        ],
+                        picked: secondaryIndustries.toSet(),
+                        fontScale: fontScale,
+                        onSelected: onToggleSecondary,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -1710,15 +1673,6 @@ class _SiteStep extends StatelessWidget {
                 fontScale: fontScale,
               ),
               SizedBox(height: subGap),
-              Text(
-                PrepSurvey.contact.help!,
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              SizedBox(height: subGap),
               _PrepTextField(
                 controller: contact,
                 hint: PrepSurvey.contact.hint!,
@@ -1726,10 +1680,182 @@ class _SiteStep extends StatelessWidget {
                 inputFormatters: const [_KoreanMobileFormatter()],
                 onChanged: onContactChanged,
               ),
+              SizedBox(height: subGap * 0.5),
+              _HelpText(PrepSurvey.contact.help!, fontScale: fontScale),
+            ],
+          ),
+        ),
+        SizedBox(height: subGap * 1.25),
+        // 사진은 선택이라 꼭 필요한 값 뒤에 둔다. 비어 있을 때는 한 줄만 차지한다.
+        _FormSection(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _FieldLabel(label: '공간 사진', fontScale: fontScale),
+                  const SizedBox(width: 8),
+                  const _OptionalMark(),
+                ],
+              ),
+              SizedBox(height: subGap),
+              CoverPhotoField(
+                photo: coverPhoto,
+                onChanged: onCoverPhoto,
+                compact: true,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+/// 입력 아래 작은 도움말.
+class _HelpText extends StatelessWidget {
+  const _HelpText(this.text, {required this.fontScale});
+
+  final String text;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13 * fontScale,
+        height: 1.45,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// 카드 안 작은 소제목.
+class _SubLabel extends StatelessWidget {
+  const _SubLabel(this.text, {required this.fontScale});
+
+  final String text;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13 * fontScale,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// 한 카드 안에서 묶음을 나누는 가는 선.
+class _SectionRule extends StatelessWidget {
+  const _SectionRule();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 16),
+      child: Divider(height: 1, thickness: 0.7, color: AppColors.border),
+    );
+  }
+}
+
+/// 필요한 사람만 펼쳐 보는 묶음. 접혀 있을 때는 고른 값을 한 줄로 보여 준다.
+class _Disclosure extends StatefulWidget {
+  const _Disclosure({
+    required this.title,
+    required this.child,
+    required this.fontScale,
+    this.summary = '',
+    this.optional = false,
+  });
+
+  final String title;
+  final String summary;
+  final bool optional;
+  final double fontScale;
+  final Widget child;
+
+  @override
+  State<_Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<_Disclosure> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = widget.fontScale;
+    final bool hasSummary = widget.summary.trim().isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: _open,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  Text(
+                    widget.title,
+                    style: TextStyle(
+                      fontSize: 15 * fontScale,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (widget.optional) ...[
+                    const SizedBox(width: 8),
+                    const _OptionalMark(),
+                  ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      hasSummary && !_open ? widget.summary : '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontSize: 14 * fontScale,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _open ? Icons.expand_less : Icons.expand_more,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ClipRect(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child:
+                _open
+                    ? Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: widget.child,
+                    )
+                    : const SizedBox(width: double.infinity),
+          ),
+        ),
       ],
     );
   }
@@ -1948,8 +2074,8 @@ class _NeedsStep extends StatelessWidget {
                 PrepSurvey.workScope.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
               if (workScope == PrepLabels.partialWork) ...[
@@ -1959,7 +2085,7 @@ class _NeedsStep extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13 * fontScale,
                     height: 1.4,
-                    color: const Color(0xFF1A1A1A),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 SizedBox(height: subGap),
@@ -2006,18 +2132,16 @@ class _NeedsStep extends StatelessWidget {
                 onChanged: onAreaChanged,
               ),
               SizedBox(height: subGap),
+              // 구간과 "정확히 몰라요"는 하나만 고르는 값이라 한 줄에 둔다.
               _ChoiceWrap(
-                values: PrepSurvey.areaRanges,
-                selected: areaRange,
+                values: [...PrepSurvey.areaRanges, ...PrepSurvey.area.choices],
+                selected: areaUnknown ? PrepLabels.areaUnknown : areaRange,
                 fontScale: fontScale,
-                onSelected: onAreaRange,
-              ),
-              SizedBox(height: subGap),
-              _ChoiceWrap(
-                values: PrepSurvey.area.choices,
-                selected: areaUnknown ? PrepLabels.areaUnknown : null,
-                fontScale: fontScale,
-                onSelected: (_) => onAreaUnknown(),
+                onSelected:
+                    (String value) =>
+                        PrepSurvey.area.choices.contains(value)
+                            ? onAreaUnknown()
+                            : onAreaRange(value),
               ),
               _QuietAttach(
                 action: '평면도 올리기',
@@ -2063,8 +2187,8 @@ class _NeedsStep extends StatelessWidget {
                 PrepSurvey.style.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: subGap),
@@ -2104,7 +2228,7 @@ class _NeedsStep extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13 * fontScale,
                   height: 1.45,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: subGap),
@@ -2120,17 +2244,18 @@ class _NeedsStep extends StatelessWidget {
               ),
               SizedBox(height: subGap),
               _ChoiceWrap(
-                values: PrepSurvey.budgetRanges,
-                selected: budgetRange,
+                values: [
+                  ...PrepSurvey.budgetRanges,
+                  PrepLabels.budgetUndecided,
+                ],
+                selected:
+                    budgetUndecided ? PrepLabels.budgetUndecided : budgetRange,
                 fontScale: fontScale,
-                onSelected: onBudgetRange,
-              ),
-              SizedBox(height: subGap),
-              _ChoiceWrap(
-                values: const [PrepLabels.budgetUndecided],
-                selected: budgetUndecided ? PrepLabels.budgetUndecided : null,
-                fontScale: fontScale,
-                onSelected: (_) => onBudgetUndecided(),
+                onSelected:
+                    (String value) =>
+                        value == PrepLabels.budgetUndecided
+                            ? onBudgetUndecided()
+                            : onBudgetRange(value),
               ),
             ],
           ),
@@ -2147,8 +2272,8 @@ class _NeedsStep extends StatelessWidget {
                 PrepSurvey.period.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: subGap),
@@ -2166,7 +2291,7 @@ class _NeedsStep extends StatelessWidget {
                 onTap: onPickDate,
                 onClear: onClearDate,
               ),
-              SizedBox(height: sectionGap),
+              const _SectionRule(),
               _FieldLabel(
                 label: PrepSurvey.startTiming.title,
                 fontScale: fontScale,
@@ -2176,8 +2301,8 @@ class _NeedsStep extends StatelessWidget {
                 PrepSurvey.startTiming.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: subGap),
@@ -2187,7 +2312,7 @@ class _NeedsStep extends StatelessWidget {
                 fontScale: fontScale,
                 onSelected: onStartTiming,
               ),
-              SizedBox(height: sectionGap),
+              const _SectionRule(),
               _FieldLabel(
                 label: PrepSurvey.openTiming.title,
                 fontScale: fontScale,
@@ -2197,8 +2322,8 @@ class _NeedsStep extends StatelessWidget {
                 PrepSurvey.openTiming.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
-                  height: 1.4,
-                  color: AppColors.textPrimary,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: subGap),
@@ -2468,21 +2593,21 @@ class _QuietAttach extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: subGap),
+        // 선택 항목이라 본 입력보다 눈에 덜 띄게 둔다.
         SizedBox(
-          height: 52,
-          child: OutlinedButton.icon(
+          height: 46,
+          child: TextButton.icon(
             onPressed: onAdd,
-            icon: const Icon(Icons.add_photo_alternate_outlined, size: 20),
-            label: Text(action),
-            style: OutlinedButton.styleFrom(
+            icon: const Icon(Icons.add_photo_alternate_outlined, size: 19),
+            label: Text('$action (선택)'),
+            style: TextButton.styleFrom(
               foregroundColor: AppColors.primary,
-              backgroundColor: AppColors.surface,
-              side: const BorderSide(color: AppColors.primary),
+              backgroundColor: AppColors.primary.withValues(alpha: 0.06),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
               textStyle: TextStyle(
-                fontSize: 15 * fontScale,
+                fontSize: 14 * fontScale,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -2492,9 +2617,8 @@ class _QuietAttach extends StatelessWidget {
           SizedBox(height: subGap),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Padding(
               padding: EdgeInsets.all(subGap),
@@ -2750,9 +2874,9 @@ class _DetailStep extends StatefulWidget {
 }
 
 class _DetailStepState extends State<_DetailStep> {
+  // 적어 둔 항목은 요약 한 줄로 접어 두고, 처음 쓰는 사람에게는 첫 항목만 펼쳐 보인다.
   late final Set<String> _open = <String>{
-    for (final PrepQuestion question in PrepSurvey.details)
-      if (_hasAnswer(question)) question.id,
+    if (!PrepSurvey.details.any(_hasAnswer)) PrepSurvey.details.first.id,
   };
 
   bool _hasAnswer(PrepQuestion question) {
@@ -2774,8 +2898,7 @@ class _DetailStepState extends State<_DetailStep> {
     final List<String> selected =
         widget.choices[question.id] ?? const <String>[];
     final String note = widget.notes[question.id]?.text.trim() ?? '';
-    if (selected.isEmpty && note.isEmpty)
-      return '${question.options.length}가지가 있어요';
+    if (selected.isEmpty && note.isEmpty) return '아직 고르지 않았어요';
     if (note.isEmpty) return selected.join(', ');
     if (selected.isEmpty) return note;
     return '${selected.join(', ')} · $note';
@@ -2802,7 +2925,7 @@ class _DetailStepState extends State<_DetailStep> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '항목을 펼치면 선택지가 모두 보여요. 없어도 저장되고, 비용은 저렴·보통·비쌈의 감각만 보여 드려요.',
+                    '정한 항목만 눌러서 골라 주세요. 비용은 저렴·보통·비쌈의 감각만 보여 드려요.',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
                       height: 1.45,
@@ -2860,19 +2983,24 @@ class _DetailStepState extends State<_DetailStep> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                const _OptionalMark(),
                               ],
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 4),
                             Text(
                               _summary(question),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 13 * fontScale,
-                                height: 1.35,
-                                color: AppColors.textSecondary,
+                                fontSize: 14 * fontScale,
+                                height: 1.4,
+                                fontWeight:
+                                    _hasAnswer(question)
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                color:
+                                    _hasAnswer(question)
+                                        ? AppColors.primary
+                                        : AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -2881,24 +3009,13 @@ class _DetailStepState extends State<_DetailStep> {
                       const SizedBox(width: 8),
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
+                        child: Icon(
+                          _open.contains(question.id)
+                              ? Icons.expand_less
+                              : Icons.expand_more,
+                          semanticLabel:
                               _open.contains(question.id) ? '접기' : '펼치기',
-                              style: TextStyle(
-                                fontSize: 13 * fontScale,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            Icon(
-                              _open.contains(question.id)
-                                  ? Icons.expand_less
-                                  : Icons.expand_more,
-                              color: AppColors.primary,
-                            ),
-                          ],
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -2932,8 +3049,9 @@ class _DetailStepState extends State<_DetailStep> {
                                             option.label,
                                           ),
                                     ),
-                                    const SizedBox(height: 10),
+                                    const SizedBox(height: 8),
                                   ],
+                                  const SizedBox(height: 6),
                                   Text(
                                     '직접 입력',
                                     style: TextStyle(
@@ -3002,6 +3120,68 @@ class _FinishOptionCard extends StatelessWidget {
   final double fontScale;
   final VoidCallback onTap;
 
+  bool get _hasImage => option.imageUrl?.isNotEmpty ?? false;
+
+  /// 사진이 없는 선택지. 빈 사진 칸 없이 한 줄로 둔다.
+  Widget _plainRow() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.border,
+                width: 1.5,
+              ),
+            ),
+            child:
+                selected
+                    ? const Icon(Icons.check, size: 14, color: AppColors.white)
+                    : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  option.label,
+                  style: TextStyle(
+                    fontSize: 15 * fontScale,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (option.description case final String text) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 13 * fontScale,
+                      height: 1.4,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (option.cost case final PrepCostBand cost) ...[
+            const SizedBox(width: 10),
+            _CostBandChip(cost: cost, fontScale: fontScale),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -3017,11 +3197,11 @@ class _FinishOptionCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.5 : 1,
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: 1.5,
             ),
           ),
-          child: Row(
+          child: !_hasImage ? _plainRow() : Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(

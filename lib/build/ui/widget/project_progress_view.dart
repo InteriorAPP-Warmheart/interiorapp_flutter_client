@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +19,7 @@ import 'package:interiorapp_flutter_client/build/ui/screen/estimate_reader_scree
 import 'package:interiorapp_flutter_client/build/ui/widget/consult_chat_panel.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/quote_money_summary.dart';
 import 'package:interiorapp_flutter_client/build/ui/screen/prep_detail_screen.dart';
-import 'package:interiorapp_flutter_client/build/ui/screen/proposal_reader_screen.dart';
+import 'package:interiorapp_flutter_client/build/ui/widget/project_document_view.dart';
 import 'package:interiorapp_flutter_client/build/ui/screen/site_photo_library_screen.dart';
 import 'package:interiorapp_flutter_client/build/ui/screen/site_photo_viewer_screen.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/industry_cover.dart';
@@ -45,6 +46,7 @@ part 'progress/prep_stage.dart';
 part 'progress/handover_stage.dart';
 part 'progress/care_stage.dart';
 part 'progress/build_stage.dart';
+part 'progress/stage_navigator.dart';
 
 /// 상담 접수 이후의 진행. 위 단계는 화면을 넘겨 보는 자리고, 실제 위치는 따로 둔다.
 class ProjectProgressView extends StatefulWidget {
@@ -59,6 +61,10 @@ class ProjectProgressView extends StatefulWidget {
     this.constructionPlan,
     this.workQuote,
     this.handoverDone = false,
+    this.coverImage,
+    this.onEditCover,
+    this.startDate,
+    this.contactPhone = '',
   });
 
   final String placeName;
@@ -80,6 +86,18 @@ class ProjectProgressView extends StatefulWidget {
 
   /// 준공 정산까지 끝난 공간. 사진과 기록 화면으로 연다.
   final bool handoverDone;
+
+  /// 목록 카드와 같은 표지 사진. null이면 앱 기본 표지다.
+  final String? coverImage;
+
+  /// 계약서에 적힌 착공일. 없으면 아직 정하지 않은 것이다.
+  final DateTime? startDate;
+
+  /// 계정에 등록된 전화번호. 담당자가 이 번호로 연락한다.
+  final String contactPhone;
+
+  /// 표지 사진 바꾸기. 있으면 맨 위 표지에 버튼을 둔다.
+  final VoidCallback? onEditCover;
 
   @override
   State<ProjectProgressView> createState() => _ProjectProgressViewState();
@@ -187,6 +205,18 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
 
   ProjectStage get _position => _quoteHome(widget.stage);
 
+  /// 진행 막대를 누르면 전체 단계를 보고, 지난 단계나 지금 단계를 고른다.
+  Future<void> _openTimeline() async {
+    final int? picked = await _showStageTimeline(
+      context,
+      labels: _progressLabels,
+      current: _progressStages.indexOf(_position),
+      viewing: _progressStages.indexOf(_stage),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _stage = _progressStages[picked]);
+  }
+
   /// 이미 지나온 단계인지. 지난 단계는 완료한 기록으로 보여 준다.
   bool _passed(ProjectStage stage) {
     return _progressStages.indexOf(_quoteHome(stage)) <
@@ -212,7 +242,6 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
     final EdgeInsets padding = ResponsiveSize.textInset(context);
-    final double subGap = ResponsiveSize.subGap(context);
     final ConstructionProgress? progress =
         _stage == ProjectStage.build ? widget.progress ?? _sampleBuild : null;
 
@@ -229,6 +258,35 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
     final bool chatOpen =
         _chat.status == AnimationStatus.forward ||
         _chat.status == AnimationStatus.completed;
+    // 단계와 상관없이 맨 위에 같은 표지를 둔다. 목록 카드와 같은 사진이고,
+    // 진행 막대를 얹어 지금 단계를 알리고 지난 단계를 열게 한다.
+    final PrepRecord? record = widget.record;
+    final int currentIndex = _progressStages.indexOf(_position);
+    final bool viewingPast = _passed(_stage);
+    final List<Widget> header = [
+      industryCoverBar(
+        record == null ? '확인 중' : _shown(record.industryLine),
+        imageUrl: widget.coverImage,
+        onEditCover: widget.onEditCover,
+        footer: _StageProgressBar(
+          labels: _progressLabels,
+          current: currentIndex,
+          fontScale: fontScale,
+          onTap: _openTimeline,
+        ),
+      ),
+      if (viewingPast)
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(padding.left, 0, padding.right, 8),
+          sliver: SliverToBoxAdapter(
+            child: _PastStageBanner(
+              label: _progressLabels[_progressStages.indexOf(_stage)],
+              fontScale: fontScale,
+              onBack: () => setState(() => _stage = _position),
+            ),
+          ),
+        ),
+    ];
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -274,74 +332,88 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(bottom: BorderSide(color: AppColors.border)),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    math.max(0, padding.left - 8),
-                    4,
-                    math.max(0, padding.right - 8),
-                    2,
+              // 개발 중 단계별 화면을 바로 열어 보는 표시줄. 출시 빌드에는 나오지 않는다.
+              if (kDebugMode)
+                DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(bottom: BorderSide(color: AppColors.border)),
                   ),
-                  child: _StepRail(
-                    labels: _progressLabels,
-                    current: _progressStages.indexOf(_position),
-                    selected: _progressStages.indexOf(_stage),
-                    fontScale: fontScale,
-                    onSelect:
-                        (int index) =>
-                            setState(() => _stage = _progressStages[index]),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      math.max(0, padding.left - 8),
+                      4,
+                      math.max(0, padding.right - 8),
+                      2,
+                    ),
+                    child: _StepRail(
+                      labels: _progressLabels,
+                      current: _progressStages.indexOf(_position),
+                      selected: _progressStages.indexOf(_stage),
+                      fontScale: fontScale,
+                      onSelect:
+                          (int index) =>
+                              setState(() => _stage = _progressStages[index]),
+                    ),
                   ),
                 ),
-              ),
               Expanded(
                 child:
                     _stage == ProjectStage.consult
                         ? _ConsultStage(
                           record: widget.record,
+                          header: header,
                           fontScale: fontScale,
+                          contactPhone: widget.contactPhone,
                           passed: _passed(ProjectStage.consult),
                         )
-                        : ListView(
+                        : CustomScrollView(
                           key: PageStorageKey<ProjectStage>(_stage),
-                          padding: EdgeInsets.fromLTRB(
-                            padding.left,
-                            subGap + 4,
-                            padding.right,
-                            barGap + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          children: [
-                            if (_stage == ProjectStage.build &&
-                                progress != null)
-                              _BuildBody(
-                                progress: progress,
-                                fontScale: fontScale,
-                              )
-                            else
-                              _JourneyStage(
-                                stage: _stage,
-                                record: widget.record,
-                                visitAppointment: widget.visitAppointment,
-                                constructionPlan: widget.constructionPlan,
-                                workQuote: widget.workQuote,
-                                fontScale: fontScale,
-                                quotePhase: _shownQuotePhase,
-                                onSelectQuotePhase: _selectQuotePhase,
-                                onOpenContract: _openContract,
-                                handoverPhotos:
-                                    (widget.progress ?? _sampleBuild)
-                                        .recentPhotos,
-                                handoverStep: _handoverStep,
-                                onSelectHandover:
-                                    (_HandoverStep step) =>
-                                        setState(() => _handoverStep = step),
-                                projectId: widget.projectId,
-                                handoverDone: widget.handoverDone,
-                                passed: _passed(_stage),
+                          slivers: [
+                            ...header,
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                padding.left,
+                                4,
+                                padding.right,
+                                barGap + MediaQuery.paddingOf(context).bottom,
                               ),
+                              sliver: SliverList.list(
+                                children: [
+                                  if (_stage == ProjectStage.build &&
+                                      progress != null)
+                                    _BuildBody(
+                                      progress: progress,
+                                      fontScale: fontScale,
+                                    )
+                                  else
+                                    _JourneyStage(
+                                      stage: _stage,
+                                      record: widget.record,
+                                      visitAppointment: widget.visitAppointment,
+                                      constructionPlan: widget.constructionPlan,
+                                      workQuote: widget.workQuote,
+                                      startDate: widget.startDate,
+                                      contactPhone: widget.contactPhone,
+                                      fontScale: fontScale,
+                                      quotePhase: _shownQuotePhase,
+                                      onSelectQuotePhase: _selectQuotePhase,
+                                      onOpenContract: _openContract,
+                                      handoverPhotos:
+                                          (widget.progress ?? _sampleBuild)
+                                              .recentPhotos,
+                                      handoverStep: _handoverStep,
+                                      onSelectHandover:
+                                          (_HandoverStep step) => setState(
+                                            () => _handoverStep = step,
+                                          ),
+                                      projectId: widget.projectId,
+                                      handoverDone: widget.handoverDone,
+                                      passed: _passed(_stage),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
               ),
@@ -507,6 +579,8 @@ class _JourneyStage extends StatelessWidget {
     required this.visitAppointment,
     required this.constructionPlan,
     required this.workQuote,
+    required this.startDate,
+    required this.contactPhone,
     required this.fontScale,
     required this.quotePhase,
     required this.onSelectQuotePhase,
@@ -524,6 +598,8 @@ class _JourneyStage extends StatelessWidget {
   final VisitAppointment? visitAppointment;
   final ConstructionPlan? constructionPlan;
   final WorkQuote? workQuote;
+  final DateTime? startDate;
+  final String contactPhone;
   final double fontScale;
   final _QuotePhase quotePhase;
   final ValueChanged<_QuotePhase> onSelectQuotePhase;
@@ -541,15 +617,13 @@ class _JourneyStage extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (stage) {
       case ProjectStage.consult:
-        return _ConsultStage(
-          record: record,
-          fontScale: fontScale,
-          passed: passed,
-        );
+        // 상담 단계는 표지와 함께 스크롤하므로 [ProjectProgressView]가 따로 그린다.
+        return const SizedBox.shrink();
       case ProjectStage.visit:
         return _VisitStage(
           visit: visitAppointment,
           fontScale: fontScale,
+          contactPhone: contactPhone,
           passed: passed,
         );
       case ProjectStage.quote:
@@ -558,6 +632,7 @@ class _JourneyStage extends StatelessWidget {
         return _QuoteStage(
           plan: constructionPlan,
           quote: workQuote,
+          startDate: startDate,
           fontScale: fontScale,
           phase: quotePhase,
           showStatus: true,

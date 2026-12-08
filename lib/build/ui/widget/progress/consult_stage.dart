@@ -6,20 +6,26 @@ class _ConsultStage extends StatelessWidget {
   const _ConsultStage({
     required this.record,
     required this.fontScale,
+    required this.header,
+    this.contactPhone = '',
     this.passed = false,
   });
 
   final PrepRecord? record;
   final double fontScale;
 
+  /// 모든 단계가 함께 쓰는 맨 위 표지와 안내 띠.
+  final List<Widget> header;
+
   /// 상담을 지나 다음 단계로 넘어간 공간.
   final bool passed;
+
+  /// 계정에 등록된 전화번호.
+  final String contactPhone;
 
   @override
   Widget build(BuildContext context) {
     final PrepRecord? current = record;
-    final String industry =
-        current == null ? '확인 중' : _shown(current.industryLine);
     final String area = current == null ? '확인 중' : _shown(current.areaLine);
     final String budget = current == null ? '확인 중' : _briefBudget(current);
     final String period = _consultText(current?.period);
@@ -37,7 +43,7 @@ class _ConsultStage extends StatelessWidget {
     return CustomScrollView(
       physics: const _ScrollOnlyWhenNeeded(),
       slivers: [
-        industryCoverBar(industry),
+        ...header,
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
@@ -57,7 +63,12 @@ class _ConsultStage extends StatelessWidget {
                 ),
                 if (!passed) ...[
                   const SizedBox(height: 16),
-                  _ConsultNext(fontScale: fontScale),
+                  _CallNotice(
+                    label: '다음 단계 · 전화 상담',
+                    title: '담당자가 접수 내용을 보고\n전화로 연락드려요',
+                    phone: contactPhone,
+                    fontScale: fontScale,
+                  ),
                 ],
                 const SizedBox(height: 28),
                 _Section(
@@ -140,10 +151,21 @@ class _ConsultStage extends StatelessWidget {
   }
 }
 
-/// 다음 단계 안내. 이 화면에서 가장 먼저 읽혀야 한다.
-class _ConsultNext extends StatelessWidget {
-  const _ConsultNext({required this.fontScale});
+/// 전화로 이어지는 다음 단계 안내. 이 화면에서 가장 먼저 읽혀야 한다.
+/// 담당자가 어느 번호로 전화하는지 함께 적어 둔다.
+class _CallNotice extends StatelessWidget {
+  const _CallNotice({
+    required this.label,
+    required this.title,
+    required this.phone,
+    required this.fontScale,
+  });
 
+  final String label;
+  final String title;
+
+  /// 계정에 등록된 전화번호. 비어 있으면 등록을 안내한다.
+  final String phone;
   final double fontScale;
 
   @override
@@ -164,7 +186,7 @@ class _ConsultNext extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '다음 단계 · 전화 상담',
+                    label,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
                       height: 1.2,
@@ -174,12 +196,24 @@ class _ConsultNext extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '담당자가 접수 내용을 보고\n전화로 연락드려요',
+                    title,
                     style: TextStyle(
                       fontSize: 17 * fontScale,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
                       color: AppColors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    phone.trim().isEmpty
+                        ? '계정에 등록된 번호로 연락드려요. 마이페이지에서 번호를 확인해 주세요.'
+                        : '계정에 등록된 번호로 연락드려요 · ${_phoneText(phone)}',
+                    style: TextStyle(
+                      fontSize: 14 * fontScale,
+                      height: 1.45,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xCCFFFFFF),
                     ),
                   ),
                 ],
@@ -190,6 +224,20 @@ class _ConsultNext extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 01012345678 → 010-1234-5678. 모양을 모르면 받은 그대로 둔다.
+String _phoneText(String phone) {
+  final String digits = phone.replaceAll(RegExp(r'\D'), '');
+  if (digits.length == 11) {
+    return '${digits.substring(0, 3)}-${digits.substring(3, 7)}-${digits.substring(7)}';
+  }
+  if (digits.length == 10) {
+    final int head = digits.startsWith('02') ? 2 : 3;
+    final int mid = digits.length - head - 4;
+    return '${digits.substring(0, head)}-${digits.substring(head, head + mid)}-${digits.substring(head + mid)}';
+  }
+  return phone.trim();
 }
 
 class _RingingPhone extends StatefulWidget {

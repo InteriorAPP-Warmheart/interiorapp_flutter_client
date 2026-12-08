@@ -101,7 +101,8 @@ class _TextLink extends StatelessWidget {
   }
 }
 
-/// 지금 상태 한 장. 지금 공정, 예상 완료, 다음 공정, 맡은 감리.
+/// 지금 상태 한 장. 지금 공정, 다음 공정, 맡은 감리.
+/// 공정 일정은 자주 바뀌므로 날짜는 적지 않는다. 날짜는 아래 공정 달력에서 본다.
 class _BuildStatus extends StatelessWidget {
   const _BuildStatus({required this.progress, required this.fontScale});
 
@@ -128,16 +129,6 @@ class _BuildStatus extends StatelessWidget {
                       fontScale: fontScale,
                       color: _markColor(progress.today),
                     ),
-                    const Spacer(),
-                    if (progress.expectedCompletion.isNotEmpty)
-                      Text(
-                        '예상 완료 ${progress.expectedCompletion}',
-                        style: TextStyle(
-                          fontSize: 14 * fontScale,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -422,59 +413,78 @@ class _TaskLine extends StatelessWidget {
   final double fontScale;
   final VoidCallback onTap;
 
+  /// 이 폭보다 좁으면 기간을 이름 아래 줄로 내린다. 한 줄에 두면 이름 자리가 없어진다.
+  static const double _compactWidth = 340;
+
   @override
   Widget build(BuildContext context) {
     final bool done = state == _TaskState.done;
+    final Text label = Text(
+      processTaskLabel(task),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 15 * fontScale,
+        fontWeight:
+            state == _TaskState.underway ? FontWeight.w700 : FontWeight.w600,
+        color: done ? AppColors.textSecondary : AppColors.textPrimary,
+      ),
+    );
+    final Text range = Text(
+      _taskRange(task),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 13 * fontScale,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textSecondary,
+      ),
+    );
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        child: Row(
-          children: [
-            Container(
-              width: 4,
-              height: 18,
-              decoration: BoxDecoration(
-                color: done ? task.color.withValues(alpha: 0.35) : task.color,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                processTaskLabel(task),
-                style: TextStyle(
-                  fontSize: 15 * fontScale,
-                  fontWeight:
-                      state == _TaskState.underway
-                          ? FontWeight.w700
-                          : FontWeight.w600,
-                  color: done ? AppColors.textSecondary : AppColors.textPrimary,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final bool compact = constraints.maxWidth < _compactWidth;
+            return Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: compact ? 36 : 18,
+                  decoration: BoxDecoration(
+                    color:
+                        done ? task.color.withValues(alpha: 0.35) : task.color,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-            ),
-            Text(
-              _taskRange(task),
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 10),
-            ConstrainedBox(
-              constraints: BoxConstraints(minWidth: 60 * fontScale),
-              child: Align(
-                alignment: Alignment.centerRight,
-                widthFactor: 1,
-                child: _Pill(
-                  text: _taskStateLabel(state),
-                  fontScale: fontScale,
-                  color: _taskStateColor(state),
+                const SizedBox(width: 12),
+                Expanded(
+                  child:
+                      compact
+                          ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [label, const SizedBox(height: 2), range],
+                          )
+                          : label,
                 ),
-              ),
-            ),
-          ],
+                if (!compact) range,
+                const SizedBox(width: 10),
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: 60 * fontScale),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    widthFactor: 1,
+                    child: _Pill(
+                      text: _taskStateLabel(state),
+                      fontScale: fontScale,
+                      color: _taskStateColor(state),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -957,7 +967,6 @@ class _WorkerCard extends StatelessWidget {
 
 const ConstructionProgress _sampleBuild = ConstructionProgress(
   currentLabel: '목공 공사 진행중',
-  expectedCompletion: '11월 18일',
   today: TodayWorkState.underway,
   todayTrade: '목공 공사',
   todaySummary: '벽과 천장 틀을 맞추고 있어요',

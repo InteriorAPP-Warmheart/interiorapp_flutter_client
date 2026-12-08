@@ -24,4 +24,8 @@ class SpaceUseCase {
       _repository.receiveConsult(record);
   void saveConsult(PrepRecord record) => _repository.saveConsult(record);
   void saveTrade(TradeCandidate candidate) => _repository.saveTrade(candidate);
+  void updateProjectImage(String projectId, String photo) =>
+      _repository.updateProjectImage(projectId, photo);
+  void deleteConsult(String recordId) => _repository.deleteConsult(recordId);
+  void deleteTrade(String candidateId) => _repository.deleteTrade(candidateId);
 }

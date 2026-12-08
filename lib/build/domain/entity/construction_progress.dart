@@ -159,7 +159,6 @@ class ConstructionProgress {
     required this.today,
     required this.trades,
     required this.tradeIndex,
-    this.expectedCompletion = '',
     this.todayTrade = '',
     this.todaySummary = '',
     this.workers = '',
@@ -175,9 +174,6 @@ class ConstructionProgress {
 
   /// 지금 중심 공정. 예: 목공 공사 진행중.
   final String currentLabel;
-
-  /// 예상 완료일. 비어 있으면 보여 주지 않는다.
-  final String expectedCompletion;
 
   final TodayWorkState today;
 
