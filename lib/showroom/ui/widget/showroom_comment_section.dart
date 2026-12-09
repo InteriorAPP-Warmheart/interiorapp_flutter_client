@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/scroll_hide_chrome.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_body.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_comment.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_member.dart';
@@ -27,6 +28,7 @@ class ShowroomBoardWithComments extends ConsumerStatefulWidget {
     this.likes = '',
     this.favorite = false,
     this.onFavorite,
+    this.onChromeVisibilityChanged,
   });
 
   final String showroomId;
@@ -36,6 +38,10 @@ class ShowroomBoardWithComments extends ConsumerStatefulWidget {
   final String likes;
   final bool favorite;
   final VoidCallback? onFavorite;
+
+  /// 스크롤을 내려 아래 막대를 숨기거나 다시 보일 때 알린다.
+  /// 게시글 위에 떠 있는 다른 버튼도 같이 숨기는 데 쓴다.
+  final ValueChanged<bool>? onChromeVisibilityChanged;
 
   @override
   ConsumerState<ShowroomBoardWithComments> createState() =>
@@ -51,6 +57,10 @@ class _ShowroomBoardWithCommentsState
   ShowroomComment? _replyTo;
   bool _emojiOpen = false;
   String? _emoticon;
+
+  /// 좋아요·댓글·스크롤 막대가 보이는지. 쇼룸 탭의 탭바처럼 내리면 숨긴다.
+  bool _chromeVisible = true;
+  ScrollDirection _direction = ScrollDirection.idle;
 
   @override
   void initState() {
@@ -101,6 +111,38 @@ class _ShowroomBoardWithCommentsState
       position.minScrollExtent,
       position.maxScrollExtent,
     );
+  }
+
+  /// 내리는 동안에는 막대를 숨기고 올리면 다시 보인다.
+  /// 맨 위와 맨 아래에 닿으면 바로 누를 수 있게 늘 보인다.
+  bool _handleScroll(ScrollNotification notification) {
+    if (notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification is UserScrollNotification) {
+      _direction = notification.direction;
+    } else if (notification is ScrollEndNotification) {
+      _direction = ScrollDirection.idle;
+    }
+    final ScrollMetrics metrics = notification.metrics;
+    final double tail = showroomReadingDockClearance(context) + 20;
+    final bool atTop = metrics.pixels <= metrics.minScrollExtent + 1;
+    final bool atEnd = metrics.pixels >= metrics.maxScrollExtent - tail - 1;
+    if (atTop || atEnd) {
+      _setChromeVisible(true);
+    } else if (_direction == ScrollDirection.reverse) {
+      _setChromeVisible(false);
+    } else if (_direction == ScrollDirection.forward) {
+      _setChromeVisible(true);
+    }
+    return false;
+  }
+
+  void _setChromeVisible(bool visible) {
+    if (_chromeVisible == visible) return;
+    setState(() => _chromeVisible = visible);
+    widget.onChromeVisibilityChanged?.call(visible);
   }
 
   List<ShowroomComment> get _comments {
@@ -251,7 +293,7 @@ class _ShowroomBoardWithCommentsState
     ref.watch(showroomCommentProvider);
     final List<ShowroomComment> best = _best;
     final double clearance = showroomReadingDockClearance(context) + 20;
-    return Stack(
+    final Widget board = Stack(
       children: [
         Positioned.fill(
           child: CustomScrollView(
@@ -354,17 +396,25 @@ class _ShowroomBoardWithCommentsState
           left: 0,
           right: 0,
           bottom: 0,
-          child: _ReadingDock(
-            likes: widget.likes,
-            favorite: widget.favorite,
-            commentCount: _total,
-            onFavorite: widget.onFavorite,
-            onOpenComments: _openAll,
-            onTop: () => _jumpToEdge(true),
-            onBottom: () => _jumpToEdge(false),
+          child: ScrollHideChrome(
+            visible: _chromeVisible,
+            distance: showroomReadingDockClearance(context) + 24,
+            child: _ReadingDock(
+              likes: widget.likes,
+              favorite: widget.favorite,
+              commentCount: _total,
+              onFavorite: widget.onFavorite,
+              onOpenComments: _openAll,
+              onTop: () => _jumpToEdge(true),
+              onBottom: () => _jumpToEdge(false),
+            ),
           ),
         ),
       ],
+    );
+    return NotificationListener<ScrollNotification>(
+      onNotification: _handleScroll,
+      child: board,
     );
   }
 }

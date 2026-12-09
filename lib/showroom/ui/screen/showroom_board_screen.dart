@@ -6,6 +6,7 @@ import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/expanding_action_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/scroll_hide_chrome.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_reference_pick.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
@@ -281,7 +282,8 @@ class _Board extends StatelessWidget {
       story: story,
       picking: picking,
       onPicking: onPicking,
-      child: ShowroomBoardWithComments(
+      builder: (ValueChanged<bool> onChrome) => ShowroomBoardWithComments(
+        onChromeVisibilityChanged: onChrome,
         showroomId: story.id,
         authorName: story.userName,
         likes: likes,
@@ -404,13 +406,15 @@ class _BoardScaffold extends StatefulWidget {
     required this.story,
     required this.picking,
     required this.onPicking,
-    required this.child,
+    required this.builder,
   });
 
   final ShowroomStoryModel story;
   final bool picking;
   final ValueChanged<bool> onPicking;
-  final Widget child;
+
+  /// 본문. 스크롤로 아래 막대를 숨길 때 받은 함수를 불러 상담 버튼도 같이 숨긴다.
+  final Widget Function(ValueChanged<bool> onChromeVisibilityChanged) builder;
 
   @override
   State<_BoardScaffold> createState() => _BoardScaffoldState();
@@ -422,13 +426,24 @@ class _BoardScaffoldState extends State<_BoardScaffold> {
       <String, ShowroomReferenceRegion>{};
   final Set<String> _aspects = <String>{};
 
+  /// 상담 버튼이 보이는지. 본문을 내리면 아래 막대와 같이 숨는다.
+  bool _chromeVisible = true;
+
   @override
   void didUpdateWidget(_BoardScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.picking && !widget.picking) {
       _regions = <String, ShowroomReferenceRegion>{};
       _aspects.clear();
+      // 참고 모드를 닫으면 본문을 새로 그리므로 버튼도 다시 보인다.
+      _chromeVisible = true;
     }
+  }
+
+  void _setChromeVisible(bool visible) {
+    if (_chromeVisible == visible) return;
+    if (!visible) _consult.close();
+    setState(() => _chromeVisible = visible);
   }
 
   void _toggle(String id, String label, String imageUrl) {
@@ -514,21 +529,27 @@ class _BoardScaffoldState extends State<_BoardScaffold> {
                     child:
                         widget.picking
                             ? _ReferenceBoard(story: widget.story)
-                            : widget.child,
+                            : widget.builder(_setChromeVisible),
                   ),
                 ),
               ),
               if (!widget.picking)
                 Positioned.fill(
-                  child: ExpandingActionButton(
-                    controller: _consult,
-                    icon: Icons.support_agent_outlined,
-                    label: '이 스타일로 상담받기',
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
-                    right: 20,
-                    bottom: showroomReadingDockClearance(context) + 14,
-                    onPressed: () => widget.onPicking(true),
+                  child: ScrollHideChrome(
+                    visible: _chromeVisible,
+                    // 버튼 위끝까지 화면 밖으로 내보낸다.
+                    distance:
+                        showroomReadingDockClearance(context) + 14 + 56 + 24,
+                    child: ExpandingActionButton(
+                      controller: _consult,
+                      icon: Icons.support_agent_outlined,
+                      label: '이 스타일로 상담받기',
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.white,
+                      right: 20,
+                      bottom: showroomReadingDockClearance(context) + 14,
+                      onPressed: () => widget.onPicking(true),
+                    ),
                   ),
                 ),
             ],

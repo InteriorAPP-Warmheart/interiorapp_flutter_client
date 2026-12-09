@@ -237,4 +237,61 @@ void main() {
       expect(last, closeTo(844, 1));
     });
   }
+
+  testWidgets('글을 내리면 아래 막대가 숨고, 올리거나 끝에 닿으면 다시 보인다', (tester) async {
+    _phone(tester);
+    final List<bool> reported = <bool>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          showroomCommentApiProvider.overrideWithValue(
+            _Comments(const <ShowroomCommentModel>[]),
+          ),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ShowroomBoardWithComments(
+              showroomId: 's1',
+              authorName: '신짱구',
+              onChromeVisibilityChanged: reported.add,
+              headerSlivers:
+                  (int count, VoidCallback _) => const <Widget>[
+                    SliverToBoxAdapter(child: SizedBox(height: 400)),
+                  ],
+              leading: const <Widget>[SizedBox(height: 4000)],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    double dockTop() => tester.getTopLeft(find.text('댓글').first).dy;
+    final double shown = dockTop();
+    expect(shown, lessThan(844));
+
+    // 내리면 막대가 화면 아래로 빠진다.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(dockTop(), greaterThan(844));
+    expect(reported, <bool>[false]);
+
+    // 조금 올리면 다시 올라온다.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(dockTop(), closeTo(shown, 0.5));
+    expect(reported, <bool>[false, true]);
+
+    // 다시 내려 끝에 닿으면 바로 누를 수 있게 보인다.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(dockTop(), greaterThan(844));
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, -6000),
+      4000,
+    );
+    await tester.pumpAndSettle();
+    expect(dockTop(), closeTo(shown, 0.5));
+  });
 }
