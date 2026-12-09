@@ -38,6 +38,7 @@ class SpaceDetailScreen extends ConsumerWidget {
       workQuote: project.workQuote,
       handoverDone: project.completed,
       startDate: project.startDate,
+      payments: project.payments,
       contactPhone: contactPhone,
       coverImage: spaceCoverAsset(project),
       onEditCover: () => editSpaceCover(context, board, project),

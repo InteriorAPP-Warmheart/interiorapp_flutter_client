@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/home/data/model/home_todo_model.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_agenda.dart';
@@ -209,5 +211,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('자재 사진 보내기'), findsNothing);
     expect(find.text('이날 적어 둔 할 일이 없어요'), findsOneWidget);
+  });
+
+  test('계약 때 정한 결제일이 그날의 내 할 일에 들어간다', () {
+    final HomeAgenda agenda = homeAgenda(
+      projects: <SpaceProject>[
+        SpaceProject(
+          id: 'p1',
+          placeName: '성수동 카페',
+          statusLabel: '공사 진행중',
+          nextAction: '',
+          phase: SpacePhase.construction,
+          imageUrl: '',
+          completed: false,
+          payments: <PaymentRound>[
+            PaymentRound(
+              name: '선납금',
+              percent: 50,
+              dueDate: DateTime(2026, 11, 26),
+              paid: true,
+            ),
+            PaymentRound(
+              name: '중도금',
+              percent: 40,
+              dueDate: DateTime(2026, 12, 9),
+            ),
+            PaymentRound(
+              name: '잔금',
+              percent: 10,
+              dueDate: DateTime(2026, 12, 23),
+            ),
+          ],
+        ),
+      ],
+      progressOf: (_) => null,
+      schedule: const [],
+      now: _now,
+    );
+
+    final List<HomePiece> pays = <HomePiece>[
+      for (final HomePiece piece in agenda.pieces)
+        if (piece.id.startsWith('pay-')) piece,
+    ];
+    expect(pays, hasLength(1));
+    expect(pays.single.title, '중도금 결제일');
+    expect(pays.single.day, DateTime(2026, 12, 9));
+    expect(pays.single.kind, HomeCollectionKind.task);
+    expect(pays.single.note, '공사비의 40%');
+    // 공정 칸에는 결제일이 들어가지 않는다.
+    expect(
+      agenda.pieces.where(
+        (HomePiece piece) => piece.kind == HomeCollectionKind.trade,
+      ),
+      isEmpty,
+    );
   });
 }

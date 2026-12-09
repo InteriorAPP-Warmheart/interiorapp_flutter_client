@@ -3,9 +3,20 @@ part of '../project_progress_view.dart';
 /// 공사진행. 위에서부터 지금 상태 → 공정 달력 → 고른 날의 기록 순서로 읽는다.
 /// 같은 내용은 한 곳에만 둔다.
 class _BuildBody extends ConsumerStatefulWidget {
-  const _BuildBody({required this.progress, required this.fontScale});
+  const _BuildBody({
+    required this.progress,
+    required this.fontScale,
+    this.payments = const <PaymentRound>[],
+    this.payTotal,
+  });
 
   final ConstructionProgress progress;
+
+  /// 계약할 때 정한 결제 일정. 비어 있으면 결제 카드를 두지 않는다.
+  final List<PaymentRound> payments;
+
+  /// 계약서의 공사비.
+  final int? payTotal;
   final double fontScale;
 
   @override
@@ -39,6 +50,14 @@ class _BuildBodyState extends ConsumerState<_BuildBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _BuildStatus(progress: progress, fontScale: fontScale),
+        if (widget.payments.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _PaymentCard(
+            rounds: widget.payments,
+            total: widget.payTotal,
+            fontScale: fontScale,
+          ),
+        ],
         const SizedBox(height: 28),
         _Section(
           title: '공정 일정',
@@ -53,8 +72,7 @@ class _BuildBodyState extends ConsumerState<_BuildBody> {
             month: _month,
             selected: _selected,
             fontScale: fontScale,
-            onMonthChanged:
-                (DateTime month) => setState(() => _month = month),
+            onMonthChanged: (DateTime month) => setState(() => _month = month),
             onSelect: _select,
           ),
         ),
@@ -281,9 +299,7 @@ String _taskRange(ProcessScheduleTask task) {
   final DateTime last = processDayFromKey(keys.last);
   final String from = '${first.month}.${first.day}';
   final String to = '${last.month}.${last.day}';
-  return keys.length == 1
-      ? '$from · 1일'
-      : '$from – $to · ${keys.length}일';
+  return keys.length == 1 ? '$from · 1일' : '$from – $to · ${keys.length}일';
 }
 
 /// 공정표와 같은 띠 달력. 날짜를 누르면 아래 기록이 그 날로 바뀐다.
@@ -311,10 +327,9 @@ class _ScheduleCard extends StatelessWidget {
       for (final ProcessScheduleTask task in tasks)
         if (task.days.isNotEmpty) task,
     ]..sort(
-      (ProcessScheduleTask a, ProcessScheduleTask b) =>
-          a.days.reduce((int x, int y) => x < y ? x : y).compareTo(
-            b.days.reduce((int x, int y) => x < y ? x : y),
-          ),
+      (ProcessScheduleTask a, ProcessScheduleTask b) => a.days
+          .reduce((int x, int y) => x < y ? x : y)
+          .compareTo(b.days.reduce((int x, int y) => x < y ? x : y)),
     );
     final bool thisMonth = appCalendarSameMonth(month, today);
     return _Card(
@@ -684,13 +699,12 @@ class _DayRecord extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   itemCount: shown.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 1,
-                      ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 1,
+                  ),
                   itemBuilder:
                       (BuildContext context, int index) => _DayPhotoTile(
                         record: shown[index],

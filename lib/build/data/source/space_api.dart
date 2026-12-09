@@ -1,6 +1,7 @@
 import 'package:interiorapp_flutter_client/build/data/source/quote_sample.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_plan.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/site_photo_record.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
@@ -97,6 +98,17 @@ class SpaceApi {
       industryGroup: '식음료',
       // 예시 공정표의 첫 공정(철거)이 시작한 날과 맞춘다.
       startDate: _daysFromToday(-4),
+      // 선납금은 계약한 날 빠져나갔고, 중도금과 잔금은 계약 때 날짜를 정했다.
+      payments: [
+        PaymentRound(
+          name: '선납금',
+          percent: 50,
+          dueDate: _daysFromToday(-11),
+          paid: true,
+        ),
+        PaymentRound(name: '중도금', percent: 40, dueDate: _daysFromToday(2)),
+        PaymentRound(name: '잔금', percent: 10, dueDate: _daysFromToday(16)),
+      ],
       visitAppointment: VisitAppointment(
         when: DateTime(2026, 10, 29, 10, 30),
         place: '서울 성동구 성수이로 00 1층',

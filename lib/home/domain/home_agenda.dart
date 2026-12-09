@@ -1,6 +1,8 @@
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_todo.dart';
 
@@ -166,6 +168,8 @@ HomeAgenda homeAgenda({
       }
     }
 
+    _addPayments(pieces, project: project, today: today, last: last);
+
     if (project.phase != SpacePhase.construction) continue;
     final ConstructionProgress? progress = progressOf(project.id);
     if (progress != null) {
@@ -281,6 +285,42 @@ String _collectionLabel(HomeCollectionKind kind) {
     HomeCollectionKind.trade => '공정',
     HomeCollectionKind.task => '내 할 일',
   };
+}
+
+/// 계약할 때 정한 결제일. 그날의 내 할 일에 두고, 빠져나간 뒤에는 마친 일로 보여 준다.
+void _addPayments(
+  List<HomePiece> pieces, {
+  required SpaceProject project,
+  required DateTime today,
+  required DateTime last,
+}) {
+  final List<PaymentRound> rounds = project.payments;
+  final int? total = project.workQuote?.sheet.subtotal;
+  final List<int>? amounts =
+      total == null ? null : paymentAmounts(total, rounds);
+  for (var i = 0; i < rounds.length; i++) {
+    final PaymentRound round = rounds[i];
+    final DateTime? due = round.dueDate;
+    if (due == null) continue;
+    final DateTime day = appCalendarDate(due);
+    if (day.isBefore(today) || day.isAfter(last)) continue;
+    pieces.add(
+      HomePiece(
+        id: 'pay-${project.id}-${round.name}',
+        day: day,
+        projectId: project.id,
+        placeName: project.placeName,
+        title: '${round.name} 결제일',
+        note:
+            amounts == null
+                ? '공사비의 ${round.percent}%'
+                : '${formatWon(amounts[i])}원',
+        kind: HomeCollectionKind.task,
+        open: HomePieceOpen.project,
+        settled: round.paid,
+      ),
+    );
+  }
 }
 
 void _addTrade(

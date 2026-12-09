@@ -1,4 +1,5 @@
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_plan.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 
 /// 상담 접수 이후의 정식 프로젝트. 고객 화면에서는 현장명으로 보여 준다.
@@ -29,6 +30,7 @@ class SpaceProject {
     this.industry = '',
     this.industryGroup = '',
     this.startDate,
+    this.payments = const <PaymentRound>[],
     this.visitAppointment,
     this.constructionPlan,
     this.workQuote,
@@ -50,6 +52,9 @@ class SpaceProject {
 
   /// 계약서에 적힌 착공일. 이날부터 공사가 시작된다. 계약 전이거나 아직 정하지 않았으면 null.
   final DateTime? startDate;
+
+  /// 계약할 때 정한 결제 일정. 계약 전이면 비어 있다.
+  final List<PaymentRound> payments;
 
   /// 전화 상담에서 정한 현장 방문. 없으면 아직 일정이 없는 것이다.
   final VisitAppointment? visitAppointment;
@@ -74,6 +79,7 @@ class SpaceProject {
     industry: industry,
     industryGroup: industryGroup,
     startDate: startDate,
+    payments: payments,
     visitAppointment: visitAppointment,
     constructionPlan: constructionPlan,
     workQuote: workQuote,

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_plan.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
+import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/process_schedule_provider.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
@@ -46,6 +47,7 @@ part 'progress/prep_stage.dart';
 part 'progress/handover_stage.dart';
 part 'progress/care_stage.dart';
 part 'progress/build_stage.dart';
+part 'progress/payment_card.dart';
 part 'progress/stage_navigator.dart';
 
 /// 상담 접수 이후의 진행. 위 단계는 화면을 넘겨 보는 자리고, 실제 위치는 따로 둔다.
@@ -64,6 +66,7 @@ class ProjectProgressView extends StatefulWidget {
     this.coverImage,
     this.onEditCover,
     this.startDate,
+    this.payments = const <PaymentRound>[],
     this.contactPhone = '',
   });
 
@@ -92,6 +95,9 @@ class ProjectProgressView extends StatefulWidget {
 
   /// 계약서에 적힌 착공일. 없으면 아직 정하지 않은 것이다.
   final DateTime? startDate;
+
+  /// 계약할 때 정한 결제 일정. 공사진행에서 다음 결제일을 보여 준다.
+  final List<PaymentRound> payments;
 
   /// 계정에 등록된 전화번호. 담당자가 이 번호로 연락한다.
   final String contactPhone;
@@ -142,8 +148,32 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
         _chat.status == AnimationStatus.reverse) {
       _chat.forward();
     } else {
-      _chat.reverse();
+      _closeChat();
     }
+  }
+
+  /// 문의 창을 닫는다. 쓰던 키보드도 같이 내린다.
+  void _closeChat() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _chat.reverse();
+  }
+
+  /// 문의 창 뒤를 덮는 막. 화면을 가려 문의 창만 보이게 하고, 누르면 창을 닫는다.
+  Widget _chatScrim() {
+    return IgnorePointer(
+      ignoring: _chat.isDismissed,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _closeChat,
+        child: FadeTransition(
+          opacity: _chatScale,
+          child: const ColoredBox(
+            color: Color(0x800B1F38),
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<bool> _confirmQuoteRead() async {
@@ -287,24 +317,64 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
           ),
         ),
     ];
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(widget.placeName),
-        actions: [
-          if (quoteArchive)
-            TextButton(
-              onPressed: _openDocuments,
-              child: Text(
-                '문서',
-                style: TextStyle(
-                  fontSize: 15 * fontScale,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
+    final PreferredSizeWidget bar = AppBar(
+      title: Text(widget.placeName),
+      actions: [
+        if (quoteArchive)
+          TextButton(
+            onPressed: _openDocuments,
+            child: Text(
+              '문서',
+              style: TextStyle(
+                fontSize: 15 * fontScale,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
               ),
             ),
-        ],
+          ),
+      ],
+    );
+    return PopScope(
+      // 문의 창이 열려 있으면 뒤로가기는 화면이 아니라 창을 닫는다.
+      canPop: !chatOpen,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) _closeChat();
+      },
+      child: _scaffold(
+        context,
+        bar: bar,
+        header: header,
+        progress: progress,
+        fontScale: fontScale,
+        padding: padding,
+        quoteBar: quoteBar,
+        barGap: barGap,
+        fabLift: fabLift,
+        chatBottom: chatBottom,
+        chatOpen: chatOpen,
+      ),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context, {
+    required PreferredSizeWidget bar,
+    required List<Widget> header,
+    required ConstructionProgress? progress,
+    required double fontScale,
+    required EdgeInsets padding,
+    required bool quoteBar,
+    required double barGap,
+    required double fabLift,
+    required double chatBottom,
+    required bool chatOpen,
+  }) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      // 문의 창이 열리면 위 막대까지 같은 막으로 덮는다.
+      appBar: PreferredSize(
+        preferredSize: bar.preferredSize,
+        child: Stack(children: [bar, Positioned.fill(child: _chatScrim())]),
       ),
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: fabLift),
@@ -384,6 +454,9 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
                                       progress != null)
                                     _BuildBody(
                                       progress: progress,
+                                      payments: widget.payments,
+                                      payTotal:
+                                          widget.workQuote?.sheet.subtotal,
                                       fontScale: fontScale,
                                     )
                                   else
@@ -429,36 +502,22 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
                 ),
             ],
           ),
+          Positioned.fill(child: _chatScrim()),
           Positioned.fill(
             child: IgnorePointer(
               ignoring: _chat.isDismissed,
-              child: AnimatedBuilder(
-                animation: _chat,
-                builder: (BuildContext context, Widget? child) {
-                  final double t = _chatScale.value;
-                  return Stack(
-                    children: [
-                      Opacity(
-                        opacity: t,
-                        child: const ColoredBox(color: Color(0x660B1F38)),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          padding.left,
-                          8,
-                          padding.right,
-                          chatBottom,
-                        ),
-                        child: Transform.scale(
-                          scale: t,
-                          alignment: Alignment.bottomRight,
-                          child: child,
-                        ),
-                      ),
-                    ],
-                  );
-                },
-                child: ConsultChatPanel(placeName: widget.placeName),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  padding.left,
+                  8,
+                  padding.right,
+                  chatBottom,
+                ),
+                child: ScaleTransition(
+                  scale: _chatScale,
+                  alignment: Alignment.bottomRight,
+                  child: ConsultChatPanel(placeName: widget.placeName),
+                ),
               ),
             ),
           ),

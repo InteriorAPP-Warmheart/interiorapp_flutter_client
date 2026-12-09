@@ -54,7 +54,6 @@ class _ExpandRoute extends PageRoute<void> {
   final Widget? cover;
   final Color background;
   final double radius;
-  bool _settled = false;
 
   @override
   Color? get barrierColor => null;
@@ -65,9 +64,13 @@ class _ExpandRoute extends PageRoute<void> {
   @override
   bool get maintainState => true;
 
-  /// 커지는 동안은 뒤 목록이 보이고, 다 열리면 목록을 가린다.
+  /// 다 열리면 뒤 목록을 가린다. 커지거나 줄어드는 동안에는 프레임워크가
+  /// 알아서 뒤 화면을 보이게 두므로 값을 직접 바꾸지 않는다.
+  ///
+  /// 전환 상태에 따라 이 값을 바꾸면 프레임워크가 먼저 읽어 가서 뒤 화면이
+  /// 끝까지 숨겨지지 않고, 가려진 채로 계속 그려지며 접근성 트리에도 남는다.
   @override
-  bool get opaque => _settled;
+  bool get opaque => true;
 
   @override
   bool get barrierDismissible => false;
@@ -77,25 +80,6 @@ class _ExpandRoute extends PageRoute<void> {
 
   @override
   Duration get reverseTransitionDuration => const Duration(milliseconds: 380);
-
-  @override
-  void install() {
-    super.install();
-    animation!.addStatusListener(_onStatus);
-  }
-
-  void _onStatus(AnimationStatus status) {
-    final bool settled = status == AnimationStatus.completed;
-    if (settled == _settled) return;
-    _settled = settled;
-    changedInternalState();
-  }
-
-  @override
-  void dispose() {
-    animation?.removeStatusListener(_onStatus);
-    super.dispose();
-  }
 
   @override
   Widget buildPage(
