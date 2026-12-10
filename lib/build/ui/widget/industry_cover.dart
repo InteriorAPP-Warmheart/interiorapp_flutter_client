@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
 
 /// 공간 상세 맨 위 표지. 카드와 같은 사진을 쓰고, 업종 이름을 얹는다.
 class IndustryCover extends StatelessWidget {
@@ -33,7 +34,9 @@ class IndustryCover extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        AppCoverImage(url: imageUrl ?? industryImageFor(industry)),
+        ExpandTarget(
+          child: AppCoverImage(url: imageUrl ?? industryImageFor(industry)),
+        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

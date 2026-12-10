@@ -7,6 +7,8 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
+import 'package:interiorapp_flutter_client/core/widget/press_scale.dart';
 
 class SpaceProjectCard extends StatelessWidget {
   const SpaceProjectCard({
@@ -30,88 +32,92 @@ class SpaceProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AppCoverImage(url: spaceCoverAsset(project)),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0x000B1F38),
-                            Color(0x000B1F38),
-                            Color(0xCC0B1F38),
-                          ],
-                          stops: [0.5, 0.72, 1],
+    return PressScale(
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ExpandSource(
+                        child: AppCoverImage(url: spaceCoverAsset(project)),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0x000B1F38),
+                              Color(0x000B1F38),
+                              Color(0xCC0B1F38),
+                            ],
+                            stops: [0.5, 0.72, 1],
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 16, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Spacer(),
-                          AppText(
-                            project.placeName,
-                            maxLines: AppTextFit.nameLines(context),
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 26 * fontScale,
-                              fontWeight: FontWeight.w700,
-                              height: 1.15,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 16, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Spacer(),
+                            AppText(
+                              project.placeName,
+                              maxLines: AppTextFit.nameLines(context),
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 26 * fontScale,
+                                fontWeight: FontWeight.w700,
+                                height: 1.15,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          AppText(
-                            project.statusLabel,
-                            style: TextStyle(
-                              color: const Color(0xF2FFFFFF),
-                              fontSize: 14 * fontScale,
-                              fontWeight: FontWeight.w500,
+                            const SizedBox(height: 4),
+                            AppText(
+                              project.statusLabel,
+                              style: TextStyle(
+                                color: const Color(0xF2FFFFFF),
+                                fontSize: 14 * fontScale,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              ColoredBox(
-                color: AppColors.surface,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-                  child:
-                      _hasSchedule
-                          ? _ScheduleStrip(
-                            progress: progress!,
-                            fontScale: fontScale,
-                          )
-                          : _NextAction(
-                            action: project.nextAction,
-                            fontScale: fontScale,
-                          ),
+                ColoredBox(
+                  color: AppColors.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                    child:
+                        _hasSchedule
+                            ? _ScheduleStrip(
+                              progress: progress!,
+                              fontScale: fontScale,
+                            )
+                            : _NextAction(
+                              action: project.nextAction,
+                              fontScale: fontScale,
+                            ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

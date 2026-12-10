@@ -11,6 +11,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/showro
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_board_screen.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/press_scale.dart';
 
 /// 최신순·인기순으로 전환되는 핀터레스트 마소니리 그리드 페이지.
 class ShowroomFeedSegment extends StatelessWidget {
@@ -194,94 +195,98 @@ class _MasonryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap:
-          () => openShowroomPage(
-            context,
-            (_) => ShowroomBoardScreen(showroomId: item.id),
-            coverUrl: item.imageUrl,
-          ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: imageAspectRatio,
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double imageHeight = constraints.maxHeight;
-                final bool short = imageHeight < 108;
-                final double band =
-                    short
-                        ? (imageHeight * 0.42).clamp(30.0, 40.0)
-                        : (imageHeight * 0.4).clamp(42.0, 58.0);
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AppNetworkImage(url: item.imageUrl),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: band,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [Color(0xB3000000), Color(0x00000000)],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: 12,
-                        child: AppText(
-                          item.title,
-                          maxLines:
-                              short
-                                  ? AppTextFit.previewLines(context)
-                                  : AppTextFit.nameLines(context),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: short ? 10.5 : 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                            height: 1.2,
-                            color: Colors.white,
-                            shadows: const [
-                              Shadow(
-                                color: Color(0x99000000),
-                                blurRadius: 6,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (imageHeight >= 56)
-                        Positioned(
-                          top: 10,
-                          left: 10,
-                          right: 10,
-                          child: Align(
-                            alignment: Alignment.topRight,
-                            child: _LikeCountBadge(
-                              likeCount: item.likeCount,
-                              favorite: item.favoriteStatus,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+    return PressScale(
+      child: GestureDetector(
+        onTap:
+            () => openShowroomPage(
+              context,
+              (_) => ShowroomBoardScreen(showroomId: item.id),
+              coverUrl: item.imageUrl,
             ),
-          ),
-        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: imageAspectRatio,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final double imageHeight = constraints.maxHeight;
+                  final bool short = imageHeight < 108;
+                  final double band =
+                      short
+                          ? (imageHeight * 0.42).clamp(30.0, 40.0)
+                          : (imageHeight * 0.4).clamp(42.0, 58.0);
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ExpandSource(
+                          child: AppNetworkImage(url: item.imageUrl),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: band,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [Color(0xB3000000), Color(0x00000000)],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: 12,
+                          child: AppText(
+                            item.title,
+                            maxLines:
+                                short
+                                    ? AppTextFit.previewLines(context)
+                                    : AppTextFit.nameLines(context),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: short ? 10.5 : 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              height: 1.2,
+                              color: Colors.white,
+                              shadows: const [
+                                Shadow(
+                                  color: Color(0x99000000),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (imageHeight >= 56)
+                          Positioned(
+                            top: 10,
+                            left: 10,
+                            right: 10,
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: _LikeCountBadge(
+                                likeCount: item.likeCount,
+                                favorite: item.favoriteStatus,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

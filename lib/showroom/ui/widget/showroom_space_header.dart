@@ -7,6 +7,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/vm/showroom_wri
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_ratio.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
 
 /// 갤러리 버튼을 눌러 갤러리를 연다. 인자로 받는 맥락이 버튼의 자리다.
 typedef ShowroomHighlightOpen = void Function(BuildContext photoContext);
@@ -117,7 +118,7 @@ class _CoverHitState extends State<_CoverHit> {
     final Widget cover = Stack(
       fit: StackFit.expand,
       children: [
-        StoryPhoto(url: widget.url),
+        ExpandTarget(child: StoryPhoto(url: widget.url)),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
