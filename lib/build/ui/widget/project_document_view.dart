@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 import 'package:interiorapp_flutter_client/core/document/document_widgets.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 시공 자료의 원본 파일을 기기 앱으로 연다.
 Future<void> openOriginalDocument(
@@ -120,10 +121,8 @@ class _DocumentCard extends StatelessWidget {
                     DocumentFormatBadge(format: document.format),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         document.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 16 * fontScale,
                           fontWeight: FontWeight.w700,
@@ -132,7 +131,7 @@ class _DocumentCard extends StatelessWidget {
                       ),
                     ),
                     if (pages.isNotEmpty)
-                      Text(
+                      AppText(
                         '${pages.length}장',
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -143,13 +142,11 @@ class _DocumentCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   [
                     if (document.note.isNotEmpty) document.note,
                     if (document.fileName.isNotEmpty) document.fileName,
                   ].join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
                     fontWeight: FontWeight.w500,
@@ -173,7 +170,7 @@ class _DocumentCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: AppColors.border),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,7 +199,7 @@ class _DocumentCard extends StatelessWidget {
                     ),
                   ),
                 if (pages.isNotEmpty || summary != null)
-                  const VerticalDivider(
+                  VerticalDivider(
                     width: 1,
                     thickness: 1,
                     color: AppColors.border,
@@ -248,7 +245,7 @@ class _CardAction extends StatelessWidget {
           children: [
             Icon(icon, size: 17, color: AppColors.primary),
             const SizedBox(width: 6),
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -277,7 +274,7 @@ class _WaitingCard extends StatelessWidget {
         children: [
           for (var i = 0; i < documents.length; i++) ...[
             if (i > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 1,
                 indent: 16,
@@ -288,14 +285,14 @@ class _WaitingCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.schedule_rounded,
                     size: 18,
                     color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       documents[i].title,
                       style: TextStyle(
                         fontSize: 15 * fontScale,
@@ -304,7 +301,7 @@ class _WaitingCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
+                  AppText(
                     '도착하면 여기에서 봐요',
                     style: TextStyle(
                       fontSize: 13 * fontScale,

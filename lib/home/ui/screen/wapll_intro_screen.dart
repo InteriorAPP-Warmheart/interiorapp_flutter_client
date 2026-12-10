@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_logo.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 const String _mascot =
-    'assets/mascot/showroom/wapll_mascot_assets/03_look_front.png';
+    'assets/mascot/showroom/wapll_mascot_assets/03_look_front.webp';
 const String _mascotHappy =
-    'assets/mascot/showroom/wapll_mascot_assets/05_happy_sit_loop.png';
+    'assets/mascot/showroom/wapll_mascot_assets/05_happy_sit_loop.webp';
 
 const List<String> _sections = <String>['소개', '비용', '직영', '앱', '커뮤니티', '시작'];
 
@@ -124,6 +126,9 @@ class _WapllIntroScreenState extends State<WapllIntroScreen> {
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
+    final double tabHeight = _tabHeight(
+      MediaQuery.textScalerOf(context).scale(14 * fontScale),
+    );
     final EdgeInsets inset = ResponsiveSize.textInset(context);
     final double gap = ResponsiveSize.sectionGap(context);
 
@@ -131,15 +136,15 @@ class _WapllIntroScreenState extends State<WapllIntroScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         toolbarHeight: ResponsiveSize.appBarHeight(context),
-        title: const Text('와플'),
+        title: const AppText('와플'),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(42),
+          preferredSize: Size.fromHeight(tabHeight),
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: SizedBox(
-              height: 42,
+              height: tabHeight,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: inset.left),
                 child: Row(
@@ -161,7 +166,7 @@ class _WapllIntroScreenState extends State<WapllIntroScreen> {
         ),
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.background,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
@@ -228,14 +233,15 @@ class _NavTab extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        height: 42,
+        // 글자가 커지면 탭 높이도 같이 커진다.
+        height: _tabHeight(MediaQuery.textScalerOf(context).scale(14 * fontScale)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: <Widget>[
             IntrinsicWidth(
               child: Column(
                 children: <Widget>[
-                  Text(label, maxLines: 1, softWrap: false, style: style),
+                  AppText(label, maxLines: 1, softWrap: false, style: style),
                   const SizedBox(height: 8),
                   Container(
                     height: 2,
@@ -479,7 +485,7 @@ class _Hero extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Rise(order: 0, child: _Eyebrow(label: 'WAPLL', onDark: true)),
+            const _Rise(order: 0, child: _Eyebrow(label: 'WAPLL', onDark: true)),
             const SizedBox(height: 14),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -490,7 +496,7 @@ class _Hero extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '인테리어의\n새로운 기준, 와플',
                           style: TextStyle(
                             fontSize: 27 * fontScale,
@@ -501,7 +507,7 @@ class _Hero extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        AppText(
                           '투명한 가격, 정직한 시공.',
                           style: TextStyle(
                             fontSize: 15 * fontScale,
@@ -513,7 +519,7 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                 ),
-                _Rise(
+                const _Rise(
                   order: 2,
                   child: _Floating(
                     child: AppAssetImage(
@@ -629,7 +635,7 @@ class _Cost extends StatelessWidget {
                         color: AppColors.primary.withValues(alpha: 0.14),
                       ),
                     ),
-                    child: Text(
+                    child: AppText(
                       '실제 공사 비용',
                       style: TextStyle(
                         fontSize: 16 * fontScale,
@@ -652,7 +658,7 @@ class _Cost extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    _Rise(
+                    const _Rise(
                       order: 6,
                       child: _Floating(
                         child: AppAssetImage(
@@ -671,8 +677,8 @@ class _Cost extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 1),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
                         child: Icon(
                           Icons.info_outline,
                           size: 15,
@@ -681,7 +687,7 @@ class _Cost extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           '부가세와 별도·추가 공사는 견적에서 따로 안내합니다.',
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -766,7 +772,7 @@ class _Direct extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.verified_user_outlined,
                       size: 20,
                       color: AppColors.primary,
@@ -777,7 +783,7 @@ class _Direct extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '감리',
                           style: TextStyle(
                             fontSize: 15 * fontScale,
@@ -786,7 +792,7 @@ class _Direct extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           '믿을 만한 감리가 공사를 돕습니다',
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -929,7 +935,7 @@ class _AppStageState extends State<_AppStage> {
     const double designCard = 124;
     const double baseBite = 14;
     const double pairGap = 8;
-    final double phoneHeight = phoneWidth * 19.5 / 9;
+    const double phoneHeight = phoneWidth * 19.5 / 9;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
@@ -1116,7 +1122,7 @@ class _PopCard extends StatelessWidget {
                     width: 20,
                     height: 20,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.background,
                       shape: BoxShape.circle,
                     ),
@@ -1127,10 +1133,9 @@ class _PopCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        FitLabel(
+                          child: AppText(
                           title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12 * fontScale,
                             fontWeight: FontWeight.w700,
@@ -1139,15 +1144,16 @@ class _PopCard extends StatelessWidget {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        Text(
+                        ),
+                        FitLabel(
+                          child: AppText(
                           body,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10 * fontScale,
                             height: 1.15,
                             color: AppColors.textSecondary,
                           ),
+                        ),
                         ),
                       ],
                     ),
@@ -1173,8 +1179,8 @@ class _PointPainter extends CustomPainter {
 
   Path _path(Size size) {
     const double edge = 0.5;
-    final double left = edge;
-    final double top = edge;
+    const double left = edge;
+    const double top = edge;
     final double right = size.width - edge;
     final double bottom = size.height - edge;
     final Path path = Path();
@@ -1190,7 +1196,7 @@ class _PointPainter extends CustomPainter {
       );
       path.lineTo(left, top + radius);
       path.arcToPoint(
-        Offset(left + radius, top),
+        const Offset(left + radius, top),
         radius: const Radius.circular(radius),
       );
     } else {
@@ -1282,7 +1288,7 @@ class _SplashGlass extends StatelessWidget {
         final double width = constraints.maxWidth;
         final bool showLine = width >= 96;
         return ColoredBox(
-          color: AppColors.primary,
+          color: AppColors.brand,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: width * 0.08),
             child: Column(
@@ -1291,7 +1297,7 @@ class _SplashGlass extends StatelessWidget {
                 AppLogo(onDark: true, height: width * 0.16),
                 const Spacer(flex: 4),
                 if (showLine)
-                  Text(
+                  AppText(
                     '간단하고 맛있는 인테리어',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -1401,7 +1407,7 @@ class _Close extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '더 좋은 공간을 만드는\n새로운 방법.',
                           style: TextStyle(
                             fontSize: 23 * fontScale,
@@ -1412,7 +1418,7 @@ class _Close extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        AppText(
                           '이제 와플과 시작하세요.',
                           style: TextStyle(
                             fontSize: 15 * fontScale,
@@ -1424,7 +1430,7 @@ class _Close extends StatelessWidget {
                     ),
                   ),
                 ),
-                _Rise(
+                const _Rise(
                   order: 1,
                   child: _Floating(
                     child: AppAssetImage(
@@ -1472,17 +1478,17 @@ class _NavyStage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryPressed],
+            colors: [AppColors.brand, Color(0xFF163650)],
           ),
         ),
         child: Stack(
           children: [
-            Positioned(
+            const Positioned(
               right: -70,
               top: -80,
               child: _Glow(size: 220, alpha: 0.07),
             ),
-            Positioned(
+            const Positioned(
               left: -50,
               bottom: -90,
               child: _Glow(size: 180, alpha: 0.05),
@@ -1525,7 +1531,7 @@ class _Eyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       label,
       style: TextStyle(
         fontSize: 12,
@@ -1564,16 +1570,17 @@ class _GlassPillar extends StatelessWidget {
         children: [
           Icon(icon, size: 22, color: AppColors.white),
           const SizedBox(height: 8),
-          Text(
+          FitLabel(
+            alignment: Alignment.center,
+            child: AppText(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 13 * fontScale,
               fontWeight: FontWeight.w700,
               color: AppColors.white,
             ),
+          ),
           ),
         ],
       ),
@@ -1604,7 +1611,7 @@ class _Heading extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
+              AppText(
                 number,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -1618,7 +1625,7 @@ class _Heading extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 8),
                 color: AppColors.primary.withValues(alpha: 0.35),
               ),
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -1629,7 +1636,7 @@ class _Heading extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             title,
             style: TextStyle(
               fontSize: 22 * fontScale,
@@ -1670,23 +1677,24 @@ class _Tile extends StatelessWidget {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 20, color: AppColors.primary),
           ),
           const SizedBox(height: 10),
-          Text(
+          FitLabel(
+            alignment: Alignment.center,
+            child: AppText(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 14 * fontScale,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
+          ),
           ),
         ],
       ),
@@ -1704,9 +1712,9 @@ class _Operator extends StatelessWidget {
     return SizedBox(
       width: 22,
       child: Center(
-        child: Text(
+        child: AppText(
           symbol,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.textSecondary,
@@ -1733,7 +1741,7 @@ class _Flow extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.25),
           ),
           Icon(
-            Icons.keyboard_arrow_down_rounded,
+            Icons.keyboard_arrow_down,
             size: 18,
             color: AppColors.primary.withValues(alpha: 0.5),
           ),
@@ -1755,12 +1763,12 @@ class _ProfitBar extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryPressed],
+          colors: [AppColors.brand, Color(0xFF163650)],
         ),
       ),
       child: Row(
         children: [
-          Text(
+          AppText(
             '10%',
             maxLines: 1,
             softWrap: false,
@@ -1777,7 +1785,7 @@ class _ProfitBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   '기업 이윤',
                   maxLines: 1,
                   softWrap: false,
@@ -1789,7 +1797,7 @@ class _ProfitBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   '공사 비용 합계에 산정',
                   maxLines: 1,
                   softWrap: false,
@@ -1825,7 +1833,7 @@ class _CompareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = chosen ? AppColors.white : AppColors.textSecondary;
+    final Color ink = chosen ? AppColors.onPrimary : AppColors.textSecondary;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 14, 8),
       decoration: BoxDecoration(
@@ -1846,13 +1854,13 @@ class _CompareCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             style: TextStyle(
               fontSize: 15 * fontScale,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
-              color: chosen ? AppColors.white : AppColors.textPrimary,
+              color: chosen ? AppColors.onPrimary : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 14),
@@ -1871,18 +1879,18 @@ class _CompareCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       color:
                           chosen
-                              ? AppColors.white.withValues(alpha: 0.16)
+                              ? AppColors.onPrimary.withValues(alpha: 0.16)
                               : AppColors.background,
                     ),
                     child: Icon(
-                      chosen ? Icons.check_rounded : Icons.close_rounded,
+                      chosen ? Icons.check_rounded : Icons.close,
                       size: 12,
                       color: ink,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       line,
                       style: TextStyle(
                         fontSize: 13 * fontScale,
@@ -1934,11 +1942,11 @@ class _Node extends StatelessWidget {
             child: Icon(
               icon,
               size: 22,
-              color: strong ? AppColors.white : AppColors.primary,
+              color: strong ? AppColors.onPrimary : AppColors.primary,
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          AppText(
             label,
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -1976,7 +1984,7 @@ class _Chip extends StatelessWidget {
         children: [
           const Icon(Icons.check_rounded, size: 14, color: AppColors.white),
           const SizedBox(width: 5),
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -2012,4 +2020,10 @@ class _Panel extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// 탭 이름 한 줄과 밑줄이 들어가는 높이. 기본 글자에서는 42다.
+double _tabHeight(double scaledFontSize) {
+  final double need = scaledFontSize * 1.4 + 22;
+  return need > 42 ? need : 42;
 }

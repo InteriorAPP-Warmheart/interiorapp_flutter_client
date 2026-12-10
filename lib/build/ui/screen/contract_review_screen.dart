@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 계약서, 결제 요율, 에스크로 안내를 보고 계약요청하는 화면.
 class ContractReviewScreen extends StatefulWidget {
@@ -33,14 +34,14 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('계약')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('계약')),
       body: Column(
         children: [
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(padding.left, 8, padding.right, 16),
               children: [
-                Text(
+                AppText(
                   _signed ? '계약요청을 보냈어요' : '이제 계약이 남았어요',
                   style: TextStyle(
                     fontSize: 26 * fontScale,
@@ -51,7 +52,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                AppText(
                   _signed
                       ? '통화 후에 찾아뵙겠습니다.'
                       : '시공과 금액을 확인했어요. 계약서와 결제 내용을 보고 계약요청해요.',
@@ -71,7 +72,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         widget.quote.documentTitle,
                         style: TextStyle(
                           fontSize: 16 * fontScale,
@@ -80,7 +81,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         widget.quote.company,
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -96,7 +97,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
                         strong: true,
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         '부가세 별도',
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -105,7 +106,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      AppText(
                         sheet.trades
                             .map((EstimateTrade trade) => trade.name)
                             .join(' · '),
@@ -193,7 +194,7 @@ class _ContractReviewScreenState extends State<ContractReviewScreen> {
         padding: EdgeInsets.zero,
         children: [
           for (final String line in _escrowLines) ...[
-            Text(
+            AppText(
               line,
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -289,7 +290,7 @@ class _Block extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
+                AppText(
                   title,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
@@ -326,7 +327,7 @@ class _EscrowLink extends StatelessWidget {
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      child: Text(
+      child: AppText(
         '에스크로란?',
         style: TextStyle(
           fontSize: 13 * fontScale,
@@ -359,7 +360,7 @@ class _MoneyLine extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: AppText(
               label,
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -368,7 +369,7 @@ class _MoneyLine extends StatelessWidget {
               ),
             ),
           ),
-          Text(
+          AppText(
             value,
             style: TextStyle(
               fontSize: (strong ? 16 : 14) * fontScale,
@@ -401,7 +402,7 @@ class _VisitNotice extends StatelessWidget {
           children: [
             Icon(
               Icons.person_pin_circle_outlined,
-              color: AppColors.white,
+              color: AppColors.onPrimary,
               size: 28 * fontScale,
             ),
             const SizedBox(width: 12),
@@ -409,23 +410,23 @@ class _VisitNotice extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     '통화 후에 찾아뵙겠습니다',
                     style: TextStyle(
                       fontSize: 18 * fontScale,
                       height: 1.3,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AppText(
                     '온라인만으로는 계약이 되지 않아요. 요청하면 통화 후에 방문해요.',
                     style: TextStyle(
                       fontSize: 14 * fontScale,
                       height: 1.45,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xE6FFFFFF),
+                      color: AppColors.onPrimary.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
@@ -498,7 +499,7 @@ class _EscrowDiagram extends StatelessWidget {
                       bottom: 0,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(
+                        child: AppText(
                           '맡김',
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -514,7 +515,7 @@ class _EscrowDiagram extends StatelessWidget {
                       bottom: 0,
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: AppText(
                           '결제일에 받음',
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -618,9 +619,9 @@ class _UmlNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color titleColor = filled ? AppColors.white : AppColors.textPrimary;
+    final Color titleColor = filled ? AppColors.onPrimary : AppColors.textPrimary;
     final Color noteColor =
-        filled ? const Color(0xD9FFFFFF) : AppColors.textSecondary;
+        filled ? AppColors.onPrimary.withValues(alpha: 0.85) : AppColors.textSecondary;
     final String? amount = foot;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -632,7 +633,7 @@ class _UmlNode extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Column(
           children: [
-            Text(
+            AppText(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -642,7 +643,7 @@ class _UmlNode extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            AppText(
               note,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -654,7 +655,7 @@ class _UmlNode extends StatelessWidget {
             ),
             if (amount != null) ...[
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 amount,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -721,7 +722,7 @@ class _RateBoard extends StatelessWidget {
           children: [
             board,
             const SizedBox(height: 8),
-            Text(
+            AppText(
               '정확한 결제일은 계약 후 상담으로 정해요.',
               style: TextStyle(
                 fontSize: 12 * fontScale,
@@ -759,9 +760,9 @@ class _RateTile extends StatelessWidget {
         children: [
           Container(
             height: 4,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.accent,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
             ),
           ),
           Padding(
@@ -769,7 +770,7 @@ class _RateTile extends StatelessWidget {
             child: Column(
               children: [
                 DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
@@ -777,12 +778,12 @@ class _RateTile extends StatelessWidget {
                     width: 28,
                     height: 28,
                     child: Center(
-                      child: Text(
+                      child: AppText(
                         '${index + 1}',
                         style: TextStyle(
                           fontSize: 13 * fontScale,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.white,
+                          color: AppColors.onPrimary,
                           height: 1,
                         ),
                       ),
@@ -790,7 +791,7 @@ class _RateTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                AppText(
                   round.name,
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -802,7 +803,7 @@ class _RateTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE7EBE4),
+                    color: AppColors.sage,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Padding(
@@ -810,7 +811,7 @@ class _RateTile extends StatelessWidget {
                       horizontal: 8,
                       vertical: 4,
                     ),
-                    child: Text(
+                    child: AppText(
                       '${round.percent}%',
                       style: TextStyle(
                         fontSize: 15 * fontScale,
@@ -823,7 +824,7 @@ class _RateTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: AppText(
                     '${formatWon(round.amount)}원',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -833,7 +834,7 @@ class _RateTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   round.when,
                   textAlign: TextAlign.center,
                   style: TextStyle(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/domain/prep_budget_guide.dart';
 import 'package:interiorapp_flutter_client/build/domain/prep_survey.dart';
@@ -21,6 +22,7 @@ import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dialog.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_reference_pick.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 상담준비 작성. 현장, 조건, 그리고 선택인 마감 순서로 나눈다.
 class PrepCreateScreen extends ConsumerStatefulWidget {
@@ -472,7 +474,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
       initialRange: initial,
       firstDate: today,
       lastDate: lastDate,
-      title: '희망공사기간',
+      title: '희망 공사기간',
     );
     if (!mounted || picked == null) return;
     setState(() {
@@ -684,7 +686,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
     final TradeCandidate? picked = await showAppBottomSheet<TradeCandidate>(
       context: context,
       title: '저장한 입지 불러오기',
-      message: '주소, 업종, 이름을 상담준비에 채워요.',
+      message: '주소, 업종, 이름을 상담 준비에 채워요.',
       size: AppBottomSheetSize.compact,
       child: Builder(
         builder: (BuildContext sheetContext) {
@@ -694,11 +696,11 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
                   in ref.read(spaceBoardProvider).trades)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
+                  title: AppText(
                     candidate.name,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(
+                  subtitle: AppText(
                     '${candidate.industry} · ${candidate.address}',
                   ),
                   onTap: () => Navigator.of(sheetContext).pop(candidate),
@@ -763,7 +765,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
     await showAppDialog<void>(
       context: context,
       title: '부분공사는 아직이에요',
-      message: '지금은 전체공사만 상담준비를 진행할 수 있어요.',
+      message: '지금은 전체공사만 상담 준비를 진행할 수 있어요.',
       actions:
           (BuildContext dialogContext) => [
             AppButton(
@@ -846,7 +848,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
     await showAppDialog<void>(
       context: context,
       title: '주거는 아직이에요',
-      message: '지금은 상가 공간만 상담준비를 진행할 수 있어요.',
+      message: '지금은 상가 공간만 상담 준비를 진행할 수 있어요.',
       actions:
           (BuildContext dialogContext) => [
             AppButton(
@@ -885,8 +887,8 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
         child: Scaffold(
           backgroundColor: AppColors.background,
           resizeToAvoidBottomInset: true,
-          appBar: AppBar(
-            title: const Text('상담준비'),
+          appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+            title: const AppText('상담 준비'),
             leading: BackButton(onPressed: _back),
           ),
           body: SafeArea(
@@ -1179,38 +1181,37 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
                                             alpha: 0.1,
                                           ),
                                           borderRadius: BorderRadius.circular(
-                                            10,
+                                            12,
                                           ),
+                                          // 입지 작성 화면의 오류 줄과 같은 모양. 누르면 그 항목으로 간다.
                                           child: InkWell(
                                             onTap: _revealError,
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              12,
                                             ),
                                             child: Padding(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 8,
+                                                    horizontal: 14,
+                                                    vertical: 10,
                                                   ),
                                               child: Row(
                                                 children: [
+                                                  Icon(
+                                                    Icons.error_outline,
+                                                    size: 18,
+                                                    color: AppColors.error,
+                                                  ),
+                                                  const SizedBox(width: 8),
                                                   Expanded(
-                                                    child: Text(
+                                                    child: AppText(
                                                       _error!,
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
                                                       style: TextStyle(
                                                         fontSize:
-                                                            13 * fontScale,
+                                                            14 * fontScale,
                                                         height: 1.35,
                                                         fontWeight:
-                                                            FontWeight.w700,
-                                                        decoration:
-                                                            TextDecoration
-                                                                .underline,
-                                                        decorationColor:
-                                                            AppColors.error,
+                                                            FontWeight.w600,
                                                         color: AppColors.error,
                                                       ),
                                                     ),
@@ -1236,7 +1237,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
                           ),
                           SizedBox(height: subGap * 0.75),
                           AppButton(
-                            label: _step < 2 ? '다음' : '상담준비 저장',
+                            label: _step < 2 ? '다음' : '상담 준비 저장',
                             onPressed: _next,
                           ),
                         ],
@@ -1371,7 +1372,7 @@ class _PrepCreateScreenState extends ConsumerState<PrepCreateScreen>
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('계속 작성'),
+              child: const AppText('계속 작성'),
             ),
           ],
     );
@@ -1473,11 +1474,11 @@ class _SiteStep extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onImport,
               icon: const Icon(Icons.file_download_outlined, size: 18),
-              label: const Text('저장한 입지에서 불러오기'),
+              label: const AppText('저장한 입지에서 불러오기'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 backgroundColor: AppColors.surface,
-                side: const BorderSide(color: AppColors.primary),
+                side: BorderSide(color: AppColors.primary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1695,7 +1696,7 @@ class _SiteStep extends StatelessWidget {
                 children: [
                   _FieldLabel(label: '공간 사진', fontScale: fontScale),
                   const SizedBox(width: 8),
-                  const _OptionalMark(),
+                  const FormOptionalMark(),
                 ],
               ),
               SizedBox(height: subGap),
@@ -1722,7 +1723,7 @@ class _HelpText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       text,
       style: TextStyle(
         fontSize: 13 * fontScale,
@@ -1742,7 +1743,7 @@ class _SubLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       text,
       style: TextStyle(
         fontSize: 13 * fontScale,
@@ -1759,8 +1760,8 @@ class _SectionRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Divider(height: 1, thickness: 0.7, color: AppColors.border),
     );
   }
@@ -1806,7 +1807,7 @@ class _DisclosureState extends State<_Disclosure> {
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(
                 children: [
-                  Text(
+                  AppText(
                     widget.title,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -1816,14 +1817,12 @@ class _DisclosureState extends State<_Disclosure> {
                   ),
                   if (widget.optional) ...[
                     const SizedBox(width: 8),
-                    const _OptionalMark(),
+                    const FormOptionalMark(),
                   ],
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       hasSummary && !_open ? widget.summary : '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         fontSize: 14 * fontScale,
@@ -1834,7 +1833,7 @@ class _DisclosureState extends State<_Disclosure> {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    _open ? Icons.expand_less : Icons.expand_more,
+                    _open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                     color: AppColors.textSecondary,
                   ),
                 ],
@@ -1915,14 +1914,14 @@ class _OptionSegment extends StatelessWidget {
                             behavior: HitTestBehavior.opaque,
                             onTap: () => onSelected(value),
                             child: Center(
-                              child: Text(
+                              child: AppText(
                                 value,
                                 style: TextStyle(
                                   fontSize: 15 * fontScale,
                                   fontWeight: FontWeight.w700,
                                   color:
                                       value == selected
-                                          ? AppColors.white
+                                          ? AppColors.onPrimary
                                           : AppColors.textPrimary,
                                 ),
                               ),
@@ -2070,7 +2069,7 @@ class _NeedsStep extends StatelessWidget {
                 onSelected: onWorkScope,
               ),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.workScope.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2080,7 +2079,7 @@ class _NeedsStep extends StatelessWidget {
               ),
               if (workScope == PrepLabels.partialWork) ...[
                 SizedBox(height: subGap),
-                Text(
+                AppText(
                   PrepSurvey.partialPlaceHelp,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
@@ -2183,7 +2182,7 @@ class _NeedsStep extends StatelessWidget {
             children: [
               _FieldLabel(label: PrepSurvey.style.title, fontScale: fontScale),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.style.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2223,7 +2222,7 @@ class _NeedsStep extends StatelessWidget {
             children: [
               _FieldLabel(label: PrepSurvey.budget.title, fontScale: fontScale),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.budget.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2268,7 +2267,7 @@ class _NeedsStep extends StatelessWidget {
             children: [
               _FieldLabel(label: PrepSurvey.period.title, fontScale: fontScale),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.period.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2297,7 +2296,7 @@ class _NeedsStep extends StatelessWidget {
                 fontScale: fontScale,
               ),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.startTiming.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2318,7 +2317,7 @@ class _NeedsStep extends StatelessWidget {
                 fontScale: fontScale,
               ),
               SizedBox(height: subGap),
-              Text(
+              AppText(
                 PrepSurvey.openTiming.help!,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2377,15 +2376,15 @@ class _DatePickField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border:
                 selected
                     ? Border.all(color: AppColors.primary, width: 1.2)
@@ -2400,7 +2399,7 @@ class _DatePickField extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -2415,7 +2414,7 @@ class _DatePickField extends StatelessWidget {
               if (selected)
                 GestureDetector(
                   onTap: onClear,
-                  child: const Icon(
+                  child: Icon(
                     Icons.close,
                     size: 18,
                     color: AppColors.textSecondary,
@@ -2437,11 +2436,7 @@ class _FormSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 0.7),
-      ),
+      decoration: appCardDecoration,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
         child: child,
@@ -2531,14 +2526,14 @@ class _AreaUnitSwitch extends StatelessWidget {
                       horizontal: 10,
                       vertical: 4,
                     ),
-                    child: Text(
+                    child: AppText(
                       _areaUnitLabel(item),
                       style: TextStyle(
                         fontSize: 13 * fontScale,
                         fontWeight: FontWeight.w700,
                         color:
                             item == unit
-                                ? AppColors.white
+                                ? AppColors.onPrimary
                                 : AppColors.textSecondary,
                       ),
                     ),
@@ -2599,7 +2594,7 @@ class _QuietAttach extends StatelessWidget {
           child: TextButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_photo_alternate_outlined, size: 19),
-            label: Text('$action (선택)'),
+            label: AppText('$action (선택)'),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.primary,
               backgroundColor: AppColors.primary.withValues(alpha: 0.06),
@@ -2625,7 +2620,7 @@ class _QuietAttach extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     '사진을 누르면 그 장에 설명을 넣을 수 있어요.',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -2921,10 +2916,10 @@ class _DetailStepState extends State<_DetailStep> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _OptionalMark(),
+                const FormOptionalMark(),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     '정한 항목만 눌러서 골라 주세요. 비용은 저렴·보통·비쌈의 감각만 보여 드려요.',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -2957,24 +2952,24 @@ class _DetailStepState extends State<_DetailStep> {
                               children: [
                                 if (widget.choices[question.id]?.isNotEmpty ??
                                     false) ...[
-                                  const DecoratedBox(
+                                  DecoratedBox(
                                     decoration: BoxDecoration(
                                       color: AppColors.primary,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Padding(
-                                      padding: EdgeInsets.all(3),
+                                      padding: const EdgeInsets.all(3),
                                       child: Icon(
                                         Icons.check,
                                         size: 14,
-                                        color: AppColors.white,
+                                        color: AppColors.onPrimary,
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                 ],
                                 Flexible(
-                                  child: Text(
+                                  child: AppText(
                                     question.title,
                                     style: TextStyle(
                                       fontSize: 16 * fontScale,
@@ -2986,10 +2981,8 @@ class _DetailStepState extends State<_DetailStep> {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            AppText(
                               _summary(question),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 14 * fontScale,
                                 height: 1.4,
@@ -3011,8 +3004,8 @@ class _DetailStepState extends State<_DetailStep> {
                         padding: const EdgeInsets.only(top: 2),
                         child: Icon(
                           _open.contains(question.id)
-                              ? Icons.expand_less
-                              : Icons.expand_more,
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
                           semanticLabel:
                               _open.contains(question.id) ? '접기' : '펼치기',
                           color: AppColors.textSecondary,
@@ -3052,7 +3045,7 @@ class _DetailStepState extends State<_DetailStep> {
                                     const SizedBox(height: 8),
                                   ],
                                   const SizedBox(height: 6),
-                                  Text(
+                                  AppText(
                                     '직접 입력',
                                     style: TextStyle(
                                       fontSize: 13 * fontScale,
@@ -3078,31 +3071,6 @@ class _DetailStepState extends State<_DetailStep> {
         ],
         const SizedBox(height: 12),
       ],
-    );
-  }
-}
-
-class _OptionalMark extends StatelessWidget {
-  const _OptionalMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          '선택사항',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: AppColors.accent,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -3142,7 +3110,7 @@ class _FinishOptionCard extends StatelessWidget {
             ),
             child:
                 selected
-                    ? const Icon(Icons.check, size: 14, color: AppColors.white)
+                    ? Icon(Icons.check, size: 14, color: AppColors.onPrimary)
                     : null,
           ),
           const SizedBox(width: 12),
@@ -3150,7 +3118,7 @@ class _FinishOptionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   option.label,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -3161,7 +3129,7 @@ class _FinishOptionCard extends StatelessWidget {
                 ),
                 if (option.description case final String text) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  AppText(
                     text,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -3216,7 +3184,7 @@ class _FinishOptionCard extends StatelessWidget {
                     children: [
                       _FinishOptionImage(option: option),
                       if (selected)
-                        const Positioned(
+                        Positioned(
                           top: 8,
                           right: 8,
                           child: DecoratedBox(
@@ -3225,11 +3193,11 @@ class _FinishOptionCard extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Padding(
-                              padding: EdgeInsets.all(3),
+                              padding: const EdgeInsets.all(3),
                               child: Icon(
                                 Icons.check,
                                 size: 14,
-                                color: AppColors.white,
+                                color: AppColors.onPrimary,
                               ),
                             ),
                           ),
@@ -3244,7 +3212,7 @@ class _FinishOptionCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         option.label,
                         style: TextStyle(
                           fontSize: 16 * fontScale,
@@ -3255,7 +3223,7 @@ class _FinishOptionCard extends StatelessWidget {
                       ),
                       if (option.description case final String text) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        AppText(
                           text,
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -3325,7 +3293,7 @@ class _CostBandChip extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
+        child: AppText(
           cost.label,
           style: TextStyle(
             fontSize: 11 * fontScale,

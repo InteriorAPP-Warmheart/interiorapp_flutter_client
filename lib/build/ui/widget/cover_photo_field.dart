@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 앨범에서 표지 사진 한 장을 고른다. 고르지 않았거나 실패하면 null.
 Future<String?> pickCoverPhoto(BuildContext context) async {
@@ -15,7 +16,7 @@ Future<String?> pickCoverPhoto(BuildContext context) async {
       maxWidth: 2400,
     );
   } catch (_) {
-    messenger?.showSnackBar(const SnackBar(content: Text('사진을 불러오지 못했어요')));
+    messenger?.showSnackBar(const SnackBar(content: AppText('사진을 불러오지 못했어요')));
     return null;
   }
   return file?.path;
@@ -62,7 +63,7 @@ class CoverPhotoField extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 40,
                     height: 40,
                     child: Icon(
@@ -77,7 +78,7 @@ class CoverPhotoField extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         '공간 사진 추가',
                         style: TextStyle(
                           fontSize: 15 * fontScale,
@@ -86,7 +87,7 @@ class CoverPhotoField extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      AppText(
                         '목록과 상세의 표지가 돼요 · 1장',
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -96,7 +97,7 @@ class CoverPhotoField extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                Icon(Icons.chevron_right, color: AppColors.textSecondary),
               ],
             ),
           ),
@@ -154,7 +155,7 @@ class CoverPhotoField extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Icon(
@@ -165,7 +166,7 @@ class CoverPhotoField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  AppText(
                     '공간 사진 추가',
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -174,7 +175,7 @@ class CoverPhotoField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     '목록과 상세의 표지가 돼요 · 1장',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -224,7 +225,7 @@ class CoverPhotoField extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   _PhotoAction(
-                    icon: Icons.delete_outline_rounded,
+                    icon: Icons.delete_outline,
                     label: '삭제',
                     fontScale: fontScale,
                     onTap: () => onChanged(''),
@@ -255,7 +256,7 @@ class _PhotoAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       shape: const StadiumBorder(),
       child: InkWell(
         onTap: onTap,
@@ -267,7 +268,7 @@ class _PhotoAction extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: AppColors.primary),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 13 * fontScale,

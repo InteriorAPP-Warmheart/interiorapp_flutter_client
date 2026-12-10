@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_plan.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/payment_schedule.dart';
@@ -30,12 +32,14 @@ import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_reference_pick.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_pickers.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/site_person_dialog.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/site_photo_record_tile.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 part 'progress/progress_shared.dart';
 part 'progress/consult_stage.dart';
@@ -167,9 +171,9 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
         onTap: _closeChat,
         child: FadeTransition(
           opacity: _chatScale,
-          child: const ColoredBox(
-            color: Color(0x800B1F38),
-            child: SizedBox.expand(),
+          child: ColoredBox(
+            color: AppColors.scrim,
+            child: const SizedBox.expand(),
           ),
         ),
       ),
@@ -317,13 +321,13 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
           ),
         ),
     ];
-    final PreferredSizeWidget bar = AppBar(
-      title: Text(widget.placeName),
+    final PreferredSizeWidget bar = AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+      title: AppText(widget.placeName),
       actions: [
         if (quoteArchive)
           TextButton(
             onPressed: _openDocuments,
-            child: Text(
+            child: AppText(
               '문서',
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -381,12 +385,17 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
         child: FloatingActionButton.extended(
           heroTag: 'space-consult-chat',
           backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
+          foregroundColor: AppColors.onPrimary,
           elevation: 2,
           onPressed: _toggleChat,
+          // 다른 화면의 상담 버튼처럼 아이콘과 글자를 같이 둔다.
+          icon: Icon(
+            chatOpen ? Icons.close : Icons.chat_bubble_outline,
+            size: 20,
+          ),
           label: AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
-            child: Text(
+            child: AppText(
               chatOpen ? '닫기' : '문의',
               key: ValueKey<String>(chatOpen ? 'close' : 'ask'),
               style: TextStyle(
@@ -405,7 +414,7 @@ class _ProjectProgressViewState extends State<ProjectProgressView>
               // 개발 중 단계별 화면을 바로 열어 보는 표시줄. 출시 빌드에는 나오지 않는다.
               if (kDebugMode)
                 DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.surface,
                     border: Border(bottom: BorderSide(color: AppColors.border)),
                   ),
@@ -610,7 +619,7 @@ class _QuoteArchiveScreen extends StatelessWidget {
     final double subGap = ResponsiveSize.subGap(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('문서')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('문서')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           padding.left,

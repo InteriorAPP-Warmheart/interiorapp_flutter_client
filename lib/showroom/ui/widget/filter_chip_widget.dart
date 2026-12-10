@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/filter_entity.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 일반 필터 칩 위젯 (재사용 가능)
 class FilterChipWidget extends StatelessWidget {
@@ -27,7 +28,7 @@ class FilterChipWidget extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
+        child: AppText(
           item.name,
           style: TextStyle(
             fontSize: fontSize ?? 17,
@@ -85,7 +86,7 @@ class ColorFilterChipWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
+            AppText(
               item.name,
               style: TextStyle(
                 fontSize: fontSize ?? 16,

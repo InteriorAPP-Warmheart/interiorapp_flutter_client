@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/core/editor/rich_text_document.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
@@ -12,6 +14,7 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_process_t
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_wipe_compare.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_zone_compare.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class ShowroomBodyView extends StatelessWidget {
   const ShowroomBodyView({super.key, required this.blocks, this.onOpenImage});
@@ -121,7 +124,7 @@ class ShowroomBodyView extends StatelessWidget {
   }
 }
 
-const TextStyle _readingBody = TextStyle(
+TextStyle get _readingBody => TextStyle(
   fontSize: 16,
   height: 1.6,
   letterSpacing: 0,
@@ -178,7 +181,7 @@ class _ReadingText extends StatelessWidget {
               SizedBox(
                 height: lines[index - 1].size == RichTextSize.large ? 8 : 12,
               ),
-            Text(
+            AppText(
               lines[index].text,
               textAlign: switch (lines[index].align) {
                 RichTextAlign.left => TextAlign.left,
@@ -274,9 +277,9 @@ class ShowroomImageCard extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F1F3),
+        color: AppColors.fill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD5D8DE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,9 +288,9 @@ class ShowroomImageCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 2, 4, 0),
             child: Row(
               children: [
-                Text(
+                AppText(
                   _label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textSecondary,
@@ -350,9 +353,9 @@ class _FlatImages extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (urls.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 10),
-            child: Text(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: AppText(
               '사진을 올리면 이 배치로 보여요. 여러 장 넣을 수 있어요.',
               style: TextStyle(
                 fontSize: 12,
@@ -410,7 +413,7 @@ class _FlatImages extends StatelessWidget {
         TextButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('사진 추가'),
+          label: const AppText('사진 추가'),
         ),
       ],
     );
@@ -652,36 +655,16 @@ class _ZoneWriteState extends State<_ZoneWrite> {
                 onChanged:
                     (String value) =>
                         _replace(index, pair.copyWith(caption: value)),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: '위치. 예: 홀',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFFB0B6BE),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFD5D8DE)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFD5D8DE)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary),
-                  ),
+                decoration: appInputDecoration(
+                  context,
+                  hint: '위치. 예: 홀',
+                  tone: AppInputTone.outlined,
+                  fontSize: 15,
                 ),
               ),
             ),
@@ -712,14 +695,14 @@ class _ZoneWriteState extends State<_ZoneWrite> {
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.add_photo_alternate_outlined,
                             color: AppColors.textSecondary,
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          AppText(
                             '$side 사진',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textSecondary,
@@ -741,7 +724,8 @@ class _ZoneWriteState extends State<_ZoneWrite> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 104,
+          // 사진 칸 72 + 간격 6 + 이름 한 줄. 이름은 글자 배율만큼 커진다.
+          height: 82 + MediaQuery.textScalerOf(context).scale(12) * 1.6,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _pairs.length + 1,
@@ -794,7 +778,7 @@ class _ZonePick extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: selected ? storyInk : const Color(0xFFE7E1D8),
+                  color: selected ? storyInk : AppColors.border,
                   width: 2,
                 ),
               ),
@@ -807,7 +791,7 @@ class _ZonePick extends StatelessWidget {
                     height: 68,
                     child:
                         imageUrl.isEmpty
-                            ? const ColoredBox(
+                            ? ColoredBox(
                               color: AppColors.imagePlaceholder,
                             )
                             : AppNetworkImage(url: imageUrl),
@@ -816,15 +800,15 @@ class _ZonePick extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            FitLabel(
+              child: AppText(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? storyInk : const Color(0xFF8A847A),
+                color: selected ? storyInk : AppColors.textSecondary,
               ),
+            ),
             ),
           ],
         ),
@@ -842,17 +826,17 @@ class _AddZoneChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: const SizedBox(
+      child: SizedBox(
         width: 84,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.all(Radius.circular(14)),
+                color: AppColors.surface,
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
                 border: Border.fromBorderSide(
-                  BorderSide(color: Color(0xFFD5D8DE)),
+                  BorderSide(color: AppColors.border),
                 ),
               ),
               child: SizedBox(
@@ -861,16 +845,16 @@ class _AddZoneChip extends StatelessWidget {
                 child: Icon(Icons.add, size: 20, color: AppColors.textPrimary),
               ),
             ),
-            SizedBox(height: 6),
-            Text(
+            const SizedBox(height: 6),
+            FitLabel(
+              child: AppText(
               '위치 추가',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF8A847A),
+                color: AppColors.textSecondary,
               ),
+            ),
             ),
           ],
         ),

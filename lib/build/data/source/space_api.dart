@@ -119,7 +119,7 @@ class SpaceApi {
         visitorImageUrl:
             'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&crop=faces&w=800&h=1000&q=80',
       ),
-      constructionPlan: ConstructionPlan(
+      constructionPlan: const ConstructionPlan(
         scope: [
           PlanDecision(
             conclusion: '카운터 벽은 낮춰 새로 만듦',
@@ -169,7 +169,7 @@ class SpaceApi {
         visitorImageUrl:
             'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&crop=faces&w=800&h=1000&q=80',
       ),
-      constructionPlan: ConstructionPlan(
+      constructionPlan: const ConstructionPlan(
         scope: [
           PlanDecision(
             conclusion: '진열대는 입구에서 바로 보이게 둠',

@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공사 시작이 위, 마감이 아래다. 공정 이름과 번호로 순서가 읽힌다.
 class ShowroomProcessTour extends StatelessWidget {
@@ -33,13 +34,13 @@ class _ProcessJoin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       height: 28,
       child: Center(
         child: SizedBox(
           width: 1,
           height: 28,
-          child: ColoredBox(color: Color(0xFFD5D0C8)),
+          child: ColoredBox(color: AppColors.border),
         ),
       ),
     );
@@ -74,21 +75,21 @@ class _ProcessStep extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
+              AppText(
                 order,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
-                  color: Color(0xFF8A847A),
+                  color: AppColors.textSecondary,
                 ),
               ),
               if (trade.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     trade,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,
@@ -109,9 +110,9 @@ class _ProcessStep extends StatelessWidget {
           ),
           if (caption.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(
+            AppText(
               caption,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 height: 1.45,
@@ -134,7 +135,7 @@ class _ProcessStill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.trim().isEmpty) {
-      return const ColoredBox(color: AppColors.imagePlaceholder);
+      return ColoredBox(color: AppColors.imagePlaceholder);
     }
     return AppNetworkImage(url: url);
   }

@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_feed_browse_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
-const Color _favorite = Color(0xFFFF4D6A);
+const Color _favorite = AppColors.like;
 
 /// 왼쪽은 찜 상단, 오른쪽은 최신순·인기순.
 class ShowroomSortToggle extends ConsumerWidget {
@@ -38,7 +39,7 @@ class ShowroomSortToggle extends ConsumerWidget {
           radius: 8,
           trackColor: AppColors.surface,
           thumbColor: AppColors.primary,
-          selectedColor: AppColors.white,
+          selectedColor: AppColors.onPrimary,
           unselectedColor: AppColors.textSecondary,
           borderColor: AppColors.border,
         ),
@@ -71,7 +72,7 @@ class _PinFavorites extends StatelessWidget {
               color: selected ? _favorite : AppColors.textSecondary,
             ),
             const SizedBox(width: 5),
-            Text(
+            AppText(
               '찜 목록',
               style: TextStyle(
                 fontSize: 13,

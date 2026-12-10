@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/mypage_logged_in_widget.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/mypage_logged_out_widget.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class MyPageScreen extends ConsumerStatefulWidget {
   const MyPageScreen({super.key});
@@ -51,15 +52,15 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
                     }),
                     foregroundColor: WidgetStateProperty.resolveWith((states) {
                       if (states.contains(WidgetState.selected)) {
-                        return AppColors.white;
+                        return AppColors.onPrimary;
                       }
                       return AppColors.textSecondary;
                     }),
                     side: WidgetStateProperty.resolveWith((states) {
                       if (states.contains(WidgetState.selected)) {
-                        return const BorderSide(color: AppColors.primary);
+                        return BorderSide(color: AppColors.primary);
                       }
-                      return const BorderSide(color: AppColors.border, width: 0.7);
+                      return BorderSide(color: AppColors.border, width: 0.7);
                     }),
                     textStyle: WidgetStatePropertyAll(
                       TextStyle(
@@ -69,8 +70,8 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
                     ),
                   ),
                   segments: const [
-                    ButtonSegment(value: false, label: Text('로그인 전')),
-                    ButtonSegment(value: true, label: Text('로그인 후')),
+                    ButtonSegment(value: false, label: AppText('로그인 전')),
+                    ButtonSegment(value: true, label: AppText('로그인 후')),
                   ],
                   selected: {_isLoggedIn},
                   onSelectionChanged: (Set<bool> next) =>

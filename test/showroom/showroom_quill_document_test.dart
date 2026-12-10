@@ -273,7 +273,12 @@ void main() {
     );
 
     final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
-      find.text('안녕', findRichText: true),
+      // 읽기 화면은 단어 안에 보이지 않는 이음표(U+2060)를 넣어 그린다.
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is RichText &&
+            widget.text.toPlainText().replaceAll('\u2060', '') == '안녕',
+      ),
     );
     expect(paragraph.textAlign, TextAlign.center);
     expect(paragraph.size.width, 300);

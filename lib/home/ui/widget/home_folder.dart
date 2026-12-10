@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_agenda.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_todo.dart';
@@ -12,6 +16,7 @@ import 'package:interiorapp_flutter_client/home/presentation/provider/home_agend
 import 'package:interiorapp_flutter_client/home/presentation/provider/home_task_check_provider.dart';
 import 'package:interiorapp_flutter_client/home/presentation/provider/home_todo_provider.dart';
 import 'package:interiorapp_flutter_client/home/ui/widget/home_todo_editor.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 // 내 공간 탭과 같은 카드 문법을 쓴다.
 // 흰 바탕, 모서리 16, 0.7 테두리, 36 아이콘 칸, 14~15 굵은 제목과 12 보조 글.
@@ -59,7 +64,8 @@ String _summary(HomeCollection collection, int done) {
   return rest > 0 ? '$place 외 $rest건' : place;
 }
 
-BoxDecoration _cardLine({Color color = AppColors.surface}) {
+BoxDecoration _cardLine({Color? color}) {
+  color ??= AppColors.surface;
   return BoxDecoration(
     color: color,
     borderRadius: BorderRadius.circular(_radius),
@@ -136,22 +142,21 @@ class HomeFolderCard extends ConsumerWidget {
         homeTaskDone(first, checked);
     final double grow = fontScale.clamp(1.0, 1.3);
     final double front = 132 * grow;
-    // 두 칸 높이가 같도록 뒤 카드 자리는 늘 잡아 둔다.
-    final double height = front + peek * maxBehind;
 
+    // 두 칸 높이가 같도록 뒤 카드 자리는 늘 잡아 둔다.
+    // 글이 길어지면 앞 카드가 늘어나고 뒤 카드도 따라 늘어난다.
     return Semantics(
       button: active,
       label: '${collection.label} ${collection.count}건',
-      child: SizedBox(
-        height: height,
-        child: Stack(
+      child: Stack(
+          fit: StackFit.passthrough,
           children: <Widget>[
             for (int k = behind; k >= 1; k--)
               Positioned(
                 left: 10.0 * k,
                 right: 10.0 * k,
                 top: peek * k,
-                height: front,
+                bottom: peek * (maxBehind - k),
                 child: DecoratedBox(
                   decoration: _cardLine(
                     color: Color.alphaBlend(
@@ -161,11 +166,11 @@ class HomeFolderCard extends ConsumerWidget {
                   ),
                 ),
               ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              height: front,
+            Padding(
+              padding: const EdgeInsets.only(bottom: peek * maxBehind),
+              child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: front),
+              child: IntrinsicHeight(
               child: Material(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(_radius),
@@ -187,10 +192,9 @@ class HomeFolderCard extends ConsumerWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: FitLabel(
+                                child: AppText(
                                 collection.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13 * fontScale,
                                   fontWeight: FontWeight.w700,
@@ -198,8 +202,9 @@ class HomeFolderCard extends ConsumerWidget {
                                   color: AppColors.textPrimary,
                                 ),
                               ),
+                              ),
                             ),
-                            Text(
+                            AppText(
                               '${collection.count}',
                               style: TextStyle(
                                 fontSize: 20 * fontScale,
@@ -212,13 +217,11 @@ class HomeFolderCard extends ConsumerWidget {
                           ],
                         ),
                         const Spacer(),
-                        Text(
+                        AppText(
                           first?.title ??
                               (collection.kind == HomeCollectionKind.task
                                   ? '할 일 없음'
                                   : '일정 없음'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15 * fontScale,
                             fontWeight: FontWeight.w700,
@@ -236,10 +239,8 @@ class HomeFolderCard extends ConsumerWidget {
                         Row(
                           children: <Widget>[
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 _summary(collection, done),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12 * fontScale,
                                   fontWeight: FontWeight.w500,
@@ -248,7 +249,7 @@ class HomeFolderCard extends ConsumerWidget {
                               ),
                             ),
                             if (active)
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
                                 color: AppColors.textSecondary,
                                 size: 18,
@@ -260,10 +261,11 @@ class HomeFolderCard extends ConsumerWidget {
                   ),
                 ),
               ),
+              ),
+              ),
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -388,7 +390,7 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9D9D9),
+                  color: AppColors.handle,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -403,7 +405,7 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        AppText(
                           date,
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -412,7 +414,7 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
                           ),
                         ),
                         const SizedBox(height: 1),
-                        Text(
+                        AppText(
                           '${collection.label} ${collection.count}건',
                           style: TextStyle(
                             fontSize: 18 * fontScale,
@@ -442,7 +444,7 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
                           count: collection.count,
                           fontScale: fontScale,
                         )
-                        : Text(
+                        : AppText(
                           '시공팀이 맡아 진행해요. 눌러서 현장을 볼 수 있어요.',
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -453,9 +455,12 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
               ),
             if (collection.count == 0)
               Expanded(
-                child: _EmptyTasks(
-                  fontScale: fontScale,
-                  onAdd: () => showHomeTodoEditor(context, day: day),
+                child: AppEmptyState(
+                  icon: Icons.edit_note,
+                  title: '이날 적어 둔 할 일이 없어요',
+                  message: '고를 자재, 현장에 가기 전 챙길 일처럼\n잊지 말아야 할 일을 날짜에 적어 두세요.',
+                  actionLabel: '할 일 적기',
+                  onAction: () => showHomeTodoEditor(context, day: day),
                 ),
               )
             else
@@ -464,7 +469,13 @@ class _HomeFolderSheetState extends ConsumerState<HomeFolderSheet>
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                   child: _Spread(
                     animation: _spread,
-                    itemHeight: _cardHeight * fontScale.clamp(1.0, 1.3),
+                    // 글자를 크게 하면 제목과 설명 두 줄이 카드보다 커진다. 그만큼 카드를 키운다.
+                    itemHeight: math.max(
+                      _cardHeight * fontScale.clamp(1.0, 1.3),
+                      MediaQuery.textScalerOf(context).scale(27 * fontScale) *
+                              1.4 +
+                          22,
+                    ),
                     children: <Widget>[
                       for (final HomePiece piece in collection.pieces)
                         _PieceCard(
@@ -523,7 +534,7 @@ class _Progress extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
-                  const ColoredBox(color: AppColors.background),
+                  ColoredBox(color: AppColors.background),
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(end: count == 0 ? 0 : done / count),
                     duration: const Duration(milliseconds: 260),
@@ -532,7 +543,7 @@ class _Progress extends StatelessWidget {
                       return FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: value,
-                        child: const ColoredBox(color: AppColors.accent),
+                        child: ColoredBox(color: AppColors.accent),
                       );
                     },
                   ),
@@ -542,7 +553,7 @@ class _Progress extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
+        AppText(
           '$done / $count 마침',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -576,16 +587,32 @@ class _Spread extends StatelessWidget {
     final int count = children.length;
     if (count == 0) return const SizedBox.shrink();
     final double total = count * itemHeight + (count - 1) * _gap;
-    return SizedBox(
-      height: total,
-      child: AnimatedBuilder(
+    return AnimatedBuilder(
         animation: animation,
         builder: (BuildContext context, Widget? _) {
-          return Stack(
+          // 다 펼친 뒤에는 줄로 놓아, 제목이 여러 줄이면 그 카드가 늘어난다.
+          if (animation.isCompleted) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < count; i++)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: itemHeight),
+                      child: children[i],
+                    ),
+                  ),
+              ],
+            );
+          }
+          return SizedBox(
+            height: total,
+            child: Stack(
             children: <Widget>[for (int i = count - 1; i >= 0; i--) _place(i)],
+          ),
           );
         },
-      ),
     );
   }
 
@@ -608,7 +635,15 @@ class _Spread extends StatelessWidget {
       child: Opacity(
         // 더미에서 보이지 않던 넷째 장부터는 내려오며 나타난다.
         opacity: index <= HomeFolderCard.maxBehind ? 1 : value,
-        child: children[index],
+        // 펼치는 동안에는 늘어난 카드를 잠시 칸에 맞춰 자른다.
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: itemHeight,
+            maxHeight: double.infinity,
+            child: children[index],
+          ),
+        ),
       ),
     );
   }
@@ -653,14 +688,15 @@ class _PieceCard extends StatelessWidget {
         child: Ink(
           decoration: _cardLine(),
           padding: const EdgeInsets.all(8),
-          child: SizedBox.expand(
+          child: SizedBox(
+            width: double.infinity,
             child: Row(
               children: <Widget>[
                 _Thumb(
                   imageUrl: imageUrl,
                   icon:
                       piece.mine
-                          ? Icons.edit_note_rounded
+                          ? Icons.edit_note
                           : homeFolderIcon(piece.kind),
                   ink: ink,
                 ),
@@ -670,10 +706,8 @@ class _PieceCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      AppText(
                         piece.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
                           fontWeight: FontWeight.w700,
@@ -688,10 +722,8 @@ class _PieceCard extends StatelessWidget {
                       ),
                       if (meta.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           meta.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12 * fontScale,
                             fontWeight: FontWeight.w500,
@@ -706,8 +738,8 @@ class _PieceCard extends StatelessWidget {
                 if (tasks)
                   _Check(done: done, settled: piece.settled, onTap: onToggle)
                 else
-                  const Padding(
-                    padding: EdgeInsets.only(right: 4),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
                     child: Icon(
                       Icons.chevron_right,
                       color: AppColors.textSecondary,
@@ -787,7 +819,7 @@ class _Check extends StatelessWidget {
             child: Icon(
               Icons.check_rounded,
               size: 18,
-              color: done ? AppColors.white : AppColors.border,
+              color: done ? AppColors.onPrimary : AppColors.border,
             ),
           ),
         ),
@@ -816,87 +848,18 @@ class _AddButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(Icons.add_rounded, size: 18, color: AppColors.white),
+              Icon(Icons.add_rounded, size: 18, color: AppColors.onPrimary),
               const SizedBox(width: 2),
-              Text(
+              AppText(
                 '추가',
                 style: TextStyle(
                   fontSize: 14 * fontScale,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 이날 적어 둔 할 일이 없을 때.
-class _EmptyTasks extends StatelessWidget {
-  const _EmptyTasks({required this.fontScale, required this.onAdd});
-
-  final double fontScale;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const _IconTile(
-              icon: Icons.edit_note_rounded,
-              ink: AppColors.accent,
-              size: 52,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              '이날 적어 둔 할 일이 없어요',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15 * fontScale,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '고를 자재, 현장에 가기 전 챙길 일처럼\n잊지 말아야 할 일을 날짜에 적어 두세요.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                height: 1.45,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(
-                '할 일 적기',
-                style: TextStyle(
-                  fontSize: 14 * fontScale,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.border),
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/domain/prep_survey.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
@@ -11,7 +13,9 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_reference_pick.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 저장해 둔 상담준비 한 건. 허브에서 열고, 작성 직후에도 같은 화면을 쓴다.
 class PrepDetailScreen extends ConsumerWidget {
@@ -37,10 +41,10 @@ class PrepDetailScreen extends ConsumerWidget {
     if (current == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('상담준비')),
+        appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('상담 준비')),
         body: Center(
-          child: Text(
-            '상담준비를 찾을 수 없어요',
+          child: AppText(
+            '상담 준비를 찾을 수 없어요',
             style: TextStyle(
               fontSize: 16 * fontScale,
               color: AppColors.textPrimary,
@@ -89,8 +93,8 @@ class _PrepDetailScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('상담준비'),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+        title: const AppText('상담 준비'),
         actions: [DetailDeleteAction(onPressed: onDelete)],
       ),
       body: SafeArea(
@@ -118,7 +122,7 @@ class SubmittedConsultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('접수한 내용')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('접수한 내용')),
       body: PrepDetailView(record: record, onEdit: (_) {}, submitted: true),
     );
   }
@@ -236,7 +240,7 @@ class PrepDetailView extends ConsumerWidget {
                 record.secondaryIndustries.isEmpty
                     ? null
                     : _SummaryChips(
-                      label: '함께 하는 업종',
+                      label: '보조 업종',
                       items: record.secondaryIndustries,
                     ),
           ),
@@ -280,7 +284,7 @@ class PrepDetailView extends ConsumerWidget {
               label: '철거 여부',
               value: record.buildingCondition,
             ),
-            right: _SummaryField(label: '스타일', value: record.style),
+            right: _SummaryField(label: '원하는 스타일', value: record.style),
           ),
           _SummaryPair(
             left: _SummaryField(label: '희망 착공', value: record.startTiming),
@@ -336,9 +340,10 @@ class PrepDetailView extends ConsumerWidget {
             ),
         ],
       ),
-      if (!submitted) ...[
+      // 개발 중 날짜 안내를 눌러 보는 버튼. 출시 빌드에는 나오지 않는다.
+      if (kDebugMode && !submitted) ...[
         SizedBox(height: sectionGap * 1.4),
-        Text(
+        AppText(
           '날짜 안내 테스트',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -449,7 +454,7 @@ class _AttachmentPreview extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -458,7 +463,7 @@ class _AttachmentPreview extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            AppText(
               labels.isEmpty ? '없음' : '${labels.length}',
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -478,7 +483,7 @@ class _AttachmentPreview extends StatelessWidget {
               color: AppColors.background,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
+            child: AppText(
               emptyLabel,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -545,7 +550,7 @@ class _PhotoFrame extends StatelessWidget {
         ),
         if (label.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -584,7 +589,7 @@ class _AttachedPhotoBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -633,7 +638,10 @@ class PrepPhotoStrip extends StatelessWidget {
         const double gap = 8;
         final double tile =
             (constraints.maxWidth - gap * (visible - 1)) / visible;
-        final double captionHeight = 4 + 13 * fontScale * 1.3 * 2;
+        final double captionHeight = _ReferenceImageTile.captionHeight(
+          context,
+          fontScale,
+        );
         final double height = tile + (caption ? captionHeight : 0);
         return SizedBox(
           height: height,
@@ -686,7 +694,7 @@ class ShowroomStyleReferenceTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           '참고한 쇼룸',
           style: TextStyle(
             fontSize: 16 * fontScale,
@@ -729,9 +737,9 @@ class ShowroomStyleReferenceTile extends StatelessWidget {
                       left: 14,
                       right: 14,
                       bottom: 12,
-                      child: Text(
+                      child: AppText(
                         reference.title,
-                        maxLines: 2,
+                        maxLines: AppTextFit.nameLines(context),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 22 * fontScale,
@@ -780,7 +788,7 @@ class ShowroomStyleReferenceTile extends StatelessWidget {
                                     horizontal: 8,
                                     vertical: 4,
                                   ),
-                                  child: Text(
+                                  child: AppText(
                                     aspect,
                                     style: TextStyle(
                                       fontSize: 12 * fontScale,
@@ -795,7 +803,7 @@ class ShowroomStyleReferenceTile extends StatelessWidget {
                       ],
                       if (reference.note.trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(
+                        AppText(
                           reference.note.trim(),
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -837,7 +845,11 @@ class _ReferenceImageStrip extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         const double gap = 8;
         final double tile = (constraints.maxWidth - gap * 3) / 4;
-        final double height = tile + (caption ? 40 : 0);
+        final double height =
+            tile +
+            (caption
+                ? _ReferenceImageTile.captionHeight(context, fontScale)
+                : 0);
         return SizedBox(
           height: height,
           child: ListView.separated(
@@ -884,6 +896,12 @@ class _ReferenceImageTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
+  /// 사진 아래 설명 칸 높이. 글자 크기와 줄 수에 따라 늘어난다.
+  static double captionHeight(BuildContext context, double fontScale) {
+    final double line = MediaQuery.textScalerOf(context).scale(11 * fontScale);
+    return 4 + line * 1.3 * AppTextFit.previewLines(context, 2) + 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     final String detail = region.note.trim();
@@ -920,7 +938,7 @@ class _ReferenceImageTile extends StatelessWidget {
                     right: 4,
                     child: GestureDetector(
                       onTap: onDelete,
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           shape: BoxShape.circle,
@@ -942,9 +960,9 @@ class _ReferenceImageTile extends StatelessWidget {
           ),
           if (showCaption) ...[
             const SizedBox(height: 4),
-            Text(
+            AppText(
               detail,
-              maxLines: 2,
+              maxLines: AppTextFit.previewLines(context, 2),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11 * fontScale,
@@ -976,11 +994,11 @@ class _DateTestButton extends StatelessWidget {
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: AppColors.primary),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
       ),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(fontSize: 13 * fontScale, fontWeight: FontWeight.w700),
       ),
@@ -1055,26 +1073,26 @@ class _SummarySection extends StatelessWidget {
                 width: 22,
                 height: 22,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
-                child: Text(
+                child: AppText(
                   '$step',
                   style: TextStyle(
                     fontSize: 12 * fontScale,
                     height: 1,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.white,
+                    color: AppColors.onPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: TextStyle(
-                    fontSize: 17 * fontScale,
+                    fontSize: 18 * fontScale,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
                     color: AppColors.textPrimary,
@@ -1093,7 +1111,7 @@ class _SummarySection extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  child: const Text('수정'),
+                  child: const AppText('수정'),
                 ),
             ],
           ),
@@ -1102,17 +1120,13 @@ class _SummarySection extends StatelessWidget {
         // 맨 아래 회색 안내 줄이 둥근 모서리 밖으로 나가지 않게 자른다.
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border, width: 0.7),
-          ),
+          decoration: appCardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < shown.length; i++) ...[
                 if (i > 0)
-                  const Divider(
+                  Divider(
                     height: 1,
                     thickness: 0.7,
                     indent: 16,
@@ -1127,7 +1141,7 @@ class _SummarySection extends StatelessWidget {
               if (quiet != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-                  child: Text(
+                  child: AppText(
                     quiet,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
@@ -1172,13 +1186,13 @@ class _MissingNote extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text.rich(
+              child: AppText.rich(
                 TextSpan(
                   children: [
                     const TextSpan(text: '상담에서 정해요 · '),
                     TextSpan(
                       text: names.join(', '),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
@@ -1230,7 +1244,7 @@ class _SummaryField extends StatelessWidget with _SummaryItem {
       children: [
         _SummaryLabel(label),
         const SizedBox(height: 4),
-        Text(
+        AppText(
           value.trim().isEmpty ? '-' : value.trim(),
           style: TextStyle(
             fontSize: 16 * fontScale,
@@ -1242,7 +1256,7 @@ class _SummaryField extends StatelessWidget with _SummaryItem {
         ),
         if (sub.trim().isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(
+          AppText(
             sub.trim(),
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -1265,7 +1279,7 @@ class _SummaryLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       text,
       style: TextStyle(
         fontSize: 13 * ResponsiveSize.fontScale(context),
@@ -1337,7 +1351,7 @@ class _SummaryChips extends StatelessWidget {
                     horizontal: 12,
                     vertical: 6,
                   ),
-                  child: Text(
+                  child: AppText(
                     item,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
@@ -1381,7 +1395,7 @@ class _SummaryBudget extends StatelessWidget with _SummaryItem {
       children: [
         const _SummaryLabel('예산'),
         const SizedBox(height: 6),
-        Text(
+        AppText(
           main,
           style: TextStyle(
             fontSize: (undecided ? 17 : 24) * fontScale,
@@ -1393,7 +1407,7 @@ class _SummaryBudget extends StatelessWidget with _SummaryItem {
         ),
         if (showRange) ...[
           const SizedBox(height: 6),
-          Text(
+          AppText(
             '$_range 구간',
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -1436,7 +1450,7 @@ class _SummaryNote extends StatelessWidget with _SummaryItem {
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Text(
+            child: AppText(
               body.trim(),
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -1473,7 +1487,7 @@ class _SummaryFinish extends StatelessWidget with _SummaryItem {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -1488,7 +1502,7 @@ class _SummaryFinish extends StatelessWidget with _SummaryItem {
         ],
         if (note.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
+          AppText(
             note,
             style: TextStyle(
               fontSize: 14 * fontScale,

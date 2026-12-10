@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_spacing.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
@@ -13,6 +16,7 @@ import 'package:interiorapp_flutter_client/core/widget/confirm_glow.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/notification/domain/app_notice.dart';
 import 'package:interiorapp_flutter_client/notification/presentation/notice_inbox_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class NotificationCenterScreen extends ConsumerStatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -66,7 +70,7 @@ class _NotificationCenterScreenState
       backgroundColor: AppColors.background,
       appBar: AppBar(
         toolbarHeight: ResponsiveSize.appBarHeight(context),
-        title: const Text('알림'),
+        title: const AppText('알림'),
         actions: [
           if (currentUnread > 0)
             TextButton(
@@ -74,7 +78,7 @@ class _NotificationCenterScreenState
                   () => ref
                       .read(noticeReadProvider.notifier)
                       .markAll(current.map((AppNotice notice) => notice.id)),
-              child: Text(
+              child: AppText(
                 '모두 읽음',
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -88,7 +92,7 @@ class _NotificationCenterScreenState
           preferredSize: const Size.fromHeight(42),
           child: TabBar(
             controller: _tabs,
-            indicator: const UnderlineTabIndicator(
+            indicator: UnderlineTabIndicator(
               borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
             dividerColor: AppColors.border,
@@ -141,7 +145,11 @@ class _NotificationCenterScreenState
     bool chat = false,
   }) {
     if (notices.isEmpty) {
-      return _EmptyNotices(title: emptyTitle, body: emptyBody);
+      return AppEmptyState(
+        icon: Icons.notifications_none_rounded,
+        title: emptyTitle,
+        message: emptyBody,
+      );
     }
     if (chat) {
       return _ChatList(
@@ -248,7 +256,7 @@ class _ChatList extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 32),
         itemCount: rooms.length,
         separatorBuilder:
-            (BuildContext context, int index) => const Divider(
+            (BuildContext context, int index) => Divider(
               height: 1,
               thickness: 1,
               indent: 76,
@@ -262,16 +270,16 @@ class _ChatList extends StatelessWidget {
             direction: DismissDirection.endToStart,
             onDismissed: (_) => onDelete(room),
             background: const SizedBox.shrink(),
-            secondaryBackground: const ColoredBox(
+            secondaryBackground: ColoredBox(
               color: AppColors.error,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Padding(
-                  padding: EdgeInsets.only(right: 20),
-                  child: Text(
+                  padding: const EdgeInsets.only(right: 20),
+                  child: AppText(
                     '삭제',
                     style: TextStyle(
-                      color: AppColors.white,
+                      color: AppColors.onPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -332,9 +340,9 @@ class _ChatRow extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             name,
-                            maxLines: 1,
+                            maxLines: AppTextFit.nameLines(context),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 16 * fontScale,
@@ -346,7 +354,7 @@ class _ChatRow extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        AppText(
                           _ago(room.sentAt, now),
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -360,9 +368,9 @@ class _ChatRow extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             preview,
-                            maxLines: 1,
+                            maxLines: AppTextFit.previewLines(context),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 14 * fontScale,
@@ -404,16 +412,16 @@ class _ChatAvatar extends StatelessWidget {
       width: 48,
       height: 48,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.primary,
         shape: BoxShape.circle,
       ),
-      child: Text(
+      child: AppText(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
-          color: AppColors.white,
+          color: AppColors.onPrimary,
         ),
       ),
     );
@@ -511,19 +519,19 @@ class _SwipeDelete extends StatelessWidget {
     final Color edge =
         halo
             ? Color.lerp(
-              const Color(0xFFD7DCE3),
+              AppColors.border,
               AppColors.error,
               0.28 + 0.5 * glow,
             )!
-            : const Color(0xFFD7DCE3);
+            : AppColors.border;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         border: Border.all(color: edge),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius - 1),
         child: Stack(
           children: [
             Dismissible(
@@ -531,16 +539,16 @@ class _SwipeDelete extends StatelessWidget {
               direction: DismissDirection.endToStart,
               onDismissed: (_) => onDelete(),
               background: const SizedBox.shrink(),
-              secondaryBackground: const ColoredBox(
+              secondaryBackground: ColoredBox(
                 color: AppColors.error,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
-                    padding: EdgeInsets.only(right: 20),
-                    child: Text(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: AppText(
                       '삭제',
                       style: TextStyle(
-                        color: AppColors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -594,13 +602,11 @@ class _NoticeLine extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(kind.icon, size: 18, color: kind.color),
+                  Icon(kind.icon, size: 18, color: AppColors.tone(kind.color)),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       kind.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15 * fontScale,
                         fontWeight: FontWeight.w700,
@@ -610,7 +616,7 @@ class _NoticeLine extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  AppText(
                     _ago(notice.sentAt, now),
                     style: TextStyle(
                       fontSize: 12 * fontScale,
@@ -629,9 +635,9 @@ class _NoticeLine extends StatelessWidget {
                       child:
                           detail.isEmpty
                               ? const SizedBox.shrink()
-                              : Text(
+                              : AppText(
                                 detail,
-                                maxLines: 2,
+                                maxLines: AppTextFit.previewLines(context, 2),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13 * fontScale,
@@ -693,17 +699,17 @@ class _UnreadMark extends StatelessWidget {
       width: 18,
       height: 18,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.error,
         shape: BoxShape.circle,
       ),
-      child: const Text(
+      child: AppText(
         'N',
         style: TextStyle(
           fontSize: 10,
           height: 1,
           fontWeight: FontWeight.w800,
-          color: AppColors.white,
+          color: AppColors.onPrimary,
         ),
       ),
     );
@@ -768,54 +774,13 @@ class _MessageCount extends StatelessWidget {
         color: AppColors.error,
         borderRadius: BorderRadius.circular(9),
       ),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           fontSize: 11 * fontScale,
           fontWeight: FontWeight.w700,
           height: 1.1,
-          color: AppColors.white,
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyNotices extends StatelessWidget {
-  const _EmptyNotices({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final double fontScale = ResponsiveSize.fontScale(context);
-    return Center(
-      child: Padding(
-        padding: ResponsiveSize.textInset(context),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 16 * fontScale,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                height: 1.45,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+          color: AppColors.onPrimary,
         ),
       ),
     );

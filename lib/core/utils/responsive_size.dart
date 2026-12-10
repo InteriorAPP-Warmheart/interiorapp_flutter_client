@@ -199,7 +199,16 @@ class ResponsiveSize {
   }
 
   /// 폰트 스케일 팩터. 화면이 커져도 글자가 두 배로 커지지 않게 제한한다.
+  ///
+  /// [AppFontScaleScope] 아래에서는 이미 글자 전체에 배율이 걸려 있으므로 1을 준다.
+  /// 그래야 공통 버튼 같은 위젯이 배율을 두 번 받지 않는다.
   static double fontScale(BuildContext context) {
+    if (AppFontScaleScope.applied(context)) return 1;
+    return windowFontScale(context);
+  }
+
+  /// 화면 폭만 보고 정한 배율. 이미 적용했는지는 따지지 않는다.
+  static double windowFontScale(BuildContext context) {
     final AppWindow window = AppWindow.of(context);
     if (window.isExpanded) return 1.08;
     if (window.isMedium) return 1.0;
@@ -212,4 +221,20 @@ class ResponsiveSize {
     final double cardWidth = (width * 0.62).clamp(180.0, 320.0);
     return Size(cardWidth, cardWidth * 1.25);
   }
+}
+
+/// 아래 글자 전체에 화면 배율을 이미 건 구역.
+///
+/// 쇼룸처럼 글자 크기를 고정으로 적고 구역 전체의 글자 배율을 바꾸는 화면이 쓴다.
+/// 이 아래에서 [ResponsiveSize.fontScale]은 1이다.
+class AppFontScaleScope extends InheritedWidget {
+  const AppFontScaleScope({super.key, required super.child});
+
+  static bool applied(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<AppFontScaleScope>() !=
+        null;
+  }
+
+  @override
+  bool updateShouldNotify(covariant AppFontScaleScope oldWidget) => false;
 }

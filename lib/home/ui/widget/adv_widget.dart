@@ -1,9 +1,11 @@
 // == 광고 위젯 ==
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 홈 상단 슬라이드 한 장. 설명이 있으면 사진 아래에 올린다.
 class AdvSlide {
@@ -234,9 +236,9 @@ class _SlideCaption extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (slide.title.isNotEmpty)
-                Text(
+                AppText(
                   slide.title,
-                  maxLines: 1,
+                  maxLines: AppTextFit.previewLines(context),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 18 * fontScale,
@@ -248,9 +250,9 @@ class _SlideCaption extends StatelessWidget {
                 ),
               if (slide.body.isNotEmpty) ...[
                 if (slide.title.isNotEmpty) const SizedBox(height: 4),
-                Text(
+                AppText(
                   slide.body,
-                  maxLines: 2,
+                  maxLines: AppTextFit.previewLines(context, 2),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13 * fontScale,

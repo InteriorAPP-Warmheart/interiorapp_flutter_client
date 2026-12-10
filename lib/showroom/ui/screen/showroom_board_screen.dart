@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_spacing.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
@@ -28,6 +31,7 @@ import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_membe
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_space_header.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_zone_compare.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 스토리를 생략하지 않고, 같은 데이터를 구역별로 펼쳐 보여 준다.
 class ShowroomBoardScreen extends ConsumerStatefulWidget {
@@ -144,7 +148,8 @@ class _ShowroomBoardScreenState extends ConsumerState<ShowroomBoardScreen> {
                     }
                     Navigator.of(context).pop();
                   },
-                  icon: const Icon(Icons.arrow_back),
+                  // 기기에 맞는 뒤로가기 화살표를 쓴다.
+                  icon: Icon(Icons.adaptive.arrow_back),
                 ),
                 actions: <Widget>[
                   if (canEdit)
@@ -181,7 +186,7 @@ class _ShowroomBoardScreenState extends ConsumerState<ShowroomBoardScreen> {
                   );
                 }
                 if (storyAsync.hasError) {
-                  return const Center(child: Text('이야기를 불러오지 못했어요'));
+                  return const Center(child: AppText('이야기를 불러오지 못했어요'));
                 }
                 return const SizedBox.shrink();
               }(),
@@ -317,9 +322,9 @@ class _Board extends StatelessWidget {
           if (facts.isNotEmpty || showroomHasCostDetail(cost)) ...[
             story.blocks.isEmpty
                 ? const _SectionTitle('이 공간')
-                : const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 2, 16, 10),
-                  child: Text(
+                : Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                  child: AppText(
                     '이 공간',
                     style: TextStyle(
                       fontSize: 13,
@@ -525,7 +530,7 @@ class _BoardScaffoldState extends State<_BoardScaffold> {
                     icon: Icons.support_agent_outlined,
                     label: '이 스타일로 상담받기',
                     backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
+                    foregroundColor: AppColors.onPrimary,
                     right: 20,
                     bottom: showroomReadingDockClearance(context) + 14,
                     onPressed: () => widget.onPicking(true),
@@ -596,9 +601,9 @@ class _ReferenceBoard extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        Text(
+        AppText(
           story.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.4,
@@ -607,9 +612,9 @@ class _ReferenceBoard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        AppText(
           '${story.themeName} · ${story.userName}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -617,9 +622,9 @@ class _ReferenceBoard extends StatelessWidget {
         ),
         if (facts.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
+          AppText(
             facts.join(' · '),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               height: 1.4,
@@ -676,9 +681,9 @@ class _ReferenceLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
+      child: AppText(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -720,11 +725,11 @@ class _ReferencePhoto extends StatelessWidget {
         ),
         if (caption.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
+          AppText(
             caption,
-            maxLines: 2,
+            maxLines: AppTextFit.previewLines(context, 2),
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               height: 1.35,
@@ -752,9 +757,9 @@ class _ReferencePair extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (zone.isNotEmpty) ...[
-          Text(
+          AppText(
             zone,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -880,29 +885,29 @@ class _GuideBlock extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 28,
-                  child: Text(
+                  child: AppText(
                     '${i + 1}'.padLeft(2, '0'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       height: 1.5,
-                      color: Color(0xFF9A9A9A),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
                 Expanded(
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
                         left: BorderSide(color: storyInk, width: 2),
                       ),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 14),
-                      child: Text(
+                      child: AppText(
                         filled[i],
-                        style: const TextStyle(
-                          fontSize: 17,
+                        style: TextStyle(
+                          fontSize: 18,
                           fontWeight: FontWeight.w600,
                           height: 1.5,
                           letterSpacing: -0.3,
@@ -929,9 +934,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 28, 16, 10),
-      child: Text(
+      child: AppText(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
@@ -950,13 +955,9 @@ class _Surface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE7E1D8)),
-      ),
+      decoration: appCardDecoration,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: Padding(padding: const EdgeInsets.all(16), child: child),
       ),
     );

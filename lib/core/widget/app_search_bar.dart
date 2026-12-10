@@ -46,7 +46,7 @@ class AppSearchBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border, width: 0.7),
+          border: Border.all(color: AppColors.border),
         ),
         child: ValueListenableBuilder<TextEditingValue>(
           valueListenable: textController,
@@ -77,7 +77,7 @@ class AppSearchBar extends StatelessWidget {
                   children: [
                     if (hasText)
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.cancel,
                           color: AppColors.textSecondary,
                           size: 18,
@@ -95,7 +95,7 @@ class AppSearchBar extends StatelessWidget {
                       ),
                     // === Search Button ===
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.search,
                         color: AppColors.primary,
                         size: 18,

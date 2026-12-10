@@ -1,7 +1,10 @@
+import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 카카오 우편번호 검색. 키 없이 도로명 주소를 고른다.
 class KakaoAddressSearchScreen extends StatefulWidget {
@@ -45,8 +48,8 @@ class _KakaoAddressSearchScreenState extends State<KakaoAddressSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
-      appBar: AppBar(title: const Text('주소 검색')),
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('주소 검색')),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),

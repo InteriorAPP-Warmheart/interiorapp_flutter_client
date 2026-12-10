@@ -33,14 +33,15 @@ class _CareScreenState extends State<_CareScreen> {
     final EdgeInsets padding = ResponsiveSize.textInset(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('A/S')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('A/S')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'care-request',
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 2,
         onPressed: () => _key.currentState?.openRequest(),
-        label: Text(
+        icon: const Icon(Icons.chat_bubble_outline, size: 20),
+        label: AppText(
           'A/S 문의',
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -155,7 +156,7 @@ class _CareStageState extends State<_CareStage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           active ? '보증이 남아 있어요' : '보증이 끝났어요',
           style: TextStyle(
             fontSize: 22 * fontScale,
@@ -166,7 +167,7 @@ class _CareStageState extends State<_CareStage> {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        AppText(
           '구매한 1년 A/S예요. 준공일부터 1년 동안 유지돼요.',
           style: TextStyle(
             fontSize: 14 * fontScale,
@@ -183,7 +184,7 @@ class _CareStageState extends State<_CareStage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   active ? '남은 기간' : '종료',
                   style: TextStyle(
                     fontSize: 13 * fontScale,
@@ -192,7 +193,7 @@ class _CareStageState extends State<_CareStage> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   active ? '$leftDays일' : _careDate(_careEnd),
                   style: TextStyle(
                     fontSize: 32 * fontScale,
@@ -210,11 +211,11 @@ class _CareStageState extends State<_CareStage> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        const ColoredBox(color: AppColors.background),
+                        ColoredBox(color: AppColors.background),
                         FractionallySizedBox(
                           alignment: Alignment.centerLeft,
                           widthFactor: used.clamp(0, 1),
-                          child: const ColoredBox(color: AppColors.primary),
+                          child: ColoredBox(color: AppColors.primary),
                         ),
                       ],
                     ),
@@ -223,7 +224,7 @@ class _CareStageState extends State<_CareStage> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(
+                    AppText(
                       _careDate(_careStart),
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -232,7 +233,7 @@ class _CareStageState extends State<_CareStage> {
                       ),
                     ),
                     const Spacer(),
-                    Text(
+                    AppText(
                       _careDate(_careEnd),
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -243,15 +244,15 @@ class _CareStageState extends State<_CareStage> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Divider(height: 1, thickness: 1, color: AppColors.border),
+                Divider(height: 1, thickness: 1, color: AppColors.border),
                 _CareLine(label: '상품', value: '1년 A/S', fontScale: fontScale),
-                const Divider(height: 1, thickness: 1, color: AppColors.border),
+                Divider(height: 1, thickness: 1, color: AppColors.border),
                 _CareLine(
                   label: '시작',
                   value: _careDate(_careStart),
                   fontScale: fontScale,
                 ),
-                const Divider(height: 1, thickness: 1, color: AppColors.border),
+                Divider(height: 1, thickness: 1, color: AppColors.border),
                 _CareLine(
                   label: '종료',
                   value: _careDate(_careEnd),
@@ -263,9 +264,9 @@ class _CareStageState extends State<_CareStage> {
         ),
         if (_cases.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('남긴 기록', style: _recordLabel(fontScale)),
+          AppText('남긴 기록', style: _recordLabel(fontScale)),
           const SizedBox(height: 4),
-          Text(
+          AppText(
             '최신 기록부터 보여요. 누르면 그 내용을 볼 수 있어요.',
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -321,7 +322,7 @@ class _CareLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -331,7 +332,7 @@ class _CareLine extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: AppText(
               value,
               textAlign: TextAlign.right,
               style: TextStyle(
@@ -356,7 +357,7 @@ class _CareHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       title,
       style: TextStyle(
         fontSize: 13 * fontScale,
@@ -387,7 +388,7 @@ class _CareFact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 12 * fontScale,
@@ -396,7 +397,7 @@ class _CareFact extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          AppText(
             value,
             style: TextStyle(
               fontSize: 16 * fontScale,
@@ -434,7 +435,7 @@ class _CareNote extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 12 * fontScale,
@@ -443,7 +444,7 @@ class _CareNote extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            AppText(
               value,
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -611,16 +612,16 @@ class _CareSummaryRow extends StatelessWidget {
                   ),
                   child:
                       done
-                          ? const Icon(
+                          ? Icon(
                             Icons.check,
                             size: 10,
-                            color: AppColors.white,
+                            color: AppColors.onPrimary,
                           )
                           : Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppColors.white,
+                            decoration: BoxDecoration(
+                              color: AppColors.onPrimary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -637,10 +638,8 @@ class _CareSummaryRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               item.text,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 16 * fontScale,
                                 height: 1.35,
@@ -657,7 +656,7 @@ class _CareSummaryRow extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         when,
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -694,7 +693,7 @@ class _CareStatusChip extends StatelessWidget {
         color: tone.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Text(
+      child: AppText(
         _careStepLabel(step),
         style: TextStyle(
           fontSize: 12 * fontScale,
@@ -744,7 +743,7 @@ class _CareCaseSheetState extends State<_CareCaseSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: AppColors.handle,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -797,7 +796,7 @@ class _CareCaseCard extends StatelessWidget {
               child: _CareStatusChip(step: item.step, fontScale: fontScale),
             ),
             const SizedBox(height: 10),
-            Text(
+            AppText(
               item.text,
               style: TextStyle(
                 fontSize: 18 * fontScale,
@@ -946,17 +945,17 @@ class _CareTimelineRow extends StatelessWidget {
               ),
               child:
                   done
-                      ? const Icon(
+                      ? Icon(
                         Icons.check,
                         size: 10,
-                        color: AppColors.white,
+                        color: AppColors.onPrimary,
                       )
                       : current
                       ? Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.white,
+                        decoration: BoxDecoration(
+                          color: AppColors.onPrimary,
                           shape: BoxShape.circle,
                         ),
                       )
@@ -972,7 +971,7 @@ class _CareTimelineRow extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             _careStepLabel(step),
                             style: TextStyle(
                               fontSize: (current ? 15 : 14) * fontScale,
@@ -982,7 +981,7 @@ class _CareTimelineRow extends StatelessWidget {
                           ),
                         ),
                         if (at != null)
-                          Text(
+                          AppText(
                             _careClock(at),
                             style: TextStyle(
                               fontSize: 12 * fontScale,
@@ -994,7 +993,7 @@ class _CareTimelineRow extends StatelessWidget {
                     ),
                     if (reached) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      AppText(
                         _careStepNote(step),
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -1201,14 +1200,14 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: AppColors.handle,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Text(
+                  child: AppText(
                     '희망 시간',
                     style: TextStyle(
                       fontSize: 18 * fontScale,
@@ -1225,7 +1224,7 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                     children: [
                       for (var slot = 0; slot < slotCount; slot++)
                         Center(
-                          child: Text(
+                          child: AppText(
                             _careMinuteText(slot * 30),
                             style: TextStyle(
                               fontSize: 20 * fontScale,
@@ -1344,13 +1343,13 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: AppColors.handle,
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  AppText(
                     'A/S 남기기',
                     style: TextStyle(
                       fontSize: 18 * fontScale,
@@ -1359,7 +1358,7 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     widget.enabled
                         ? '증상과 위치를 적고, 사진을 붙여 주세요.'
                         : '보증이 끝나서 새 A/S는 받을 수 없어요.',
@@ -1423,7 +1422,7 @@ class _CareRequestSheetState extends State<_CareRequestSheet> {
                               onTap: _pickTime,
                             ),
                             const SizedBox(height: 18),
-                            Text(
+                            AppText(
                               '주차와 문 여는 법은 선택이에요. 적어 두면 기사가 더 쉽게 찾아요.\n문여는 법은 고객님께서 자리를 비우셔도 방문할 수 있도록 안내하는 내용이에요.',
                               style: TextStyle(
                                 fontSize: 13 * fontScale,
@@ -1496,7 +1495,7 @@ class _CarePickRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 12 * fontScale,
@@ -1505,7 +1504,7 @@ class _CarePickRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppText(
                 value,
                 style: TextStyle(
                   fontSize: 16 * fontScale,
@@ -1541,7 +1540,7 @@ class _CareOptionalField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: 13 * fontScale,
@@ -1560,26 +1559,7 @@ class _CareOptionalField extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontSize: 15 * fontScale,
-              height: 1.45,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
-            ),
-            filled: true,
-            fillColor: AppColors.background,
-            contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-          ),
+          decoration: appInputDecoration(context, hint: hint, fontSize: 15),
         ),
       ],
     );

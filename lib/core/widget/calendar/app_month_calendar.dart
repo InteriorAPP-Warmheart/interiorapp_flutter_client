@@ -3,6 +3,7 @@ import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_span.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 한 달 달력. 날짜를 고르거나, [spans]로 여러 날에 걸친 띠를 그린다.
 class AppMonthCalendar extends StatelessWidget {
@@ -97,7 +98,7 @@ class _WeekdayHeader extends StatelessWidget {
       children: [
         for (int i = 0; i < appCalendarWeekdays.length; i++)
           Expanded(
-            child: Text(
+            child: AppText(
               appCalendarWeekdays[i],
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -122,7 +123,7 @@ class _WeekdayHeader extends StatelessWidget {
     return SizedBox(
       height: 36 * fontScale,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.background,
           border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
@@ -184,7 +185,7 @@ class _WeekRow extends StatelessWidget {
       maxLanes: maxSpanLanes,
     );
     final double barHeight = 15 * fontScale;
-    final double barGap = 2;
+    const double barGap = 2;
     final int lanes = layout.laneCount;
     final double bandHeight =
         lanes == 0 ? 0 : lanes * barHeight + (lanes - 1) * barGap;
@@ -274,7 +275,7 @@ class _WeekRow extends StatelessWidget {
                               width: colWidth,
                               top: layout.laneCount * (barHeight + barGap),
                               height: barHeight,
-                              child: Text(
+                              child: AppText(
                                 '+${layout.hiddenByColumn[col]}',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -330,7 +331,7 @@ BoxDecoration _cellBorder({
   required _GridEdge edge,
 }) {
   if (!showDayGrid || !inMonth) return const BoxDecoration();
-  const BorderSide side = BorderSide(color: AppColors.border);
+  final BorderSide side = BorderSide(color: AppColors.border);
   return BoxDecoration(
     border: Border(
       left: side,
@@ -454,7 +455,7 @@ class _ScheduleWeek extends StatelessWidget {
                       width: columnWidth,
                       top: dateHeight + bandHeight - bandPad,
                       height: bandPad,
-                      child: Text(
+                      child: AppText(
                         '+${layout.hiddenByColumn[column]}',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -490,13 +491,13 @@ class _ScheduleDayColumn extends StatelessWidget {
   final bool drawRight;
   final bool drawBottom;
 
-  static const BorderSide _line = BorderSide(color: AppColors.border);
+  static BorderSide get _line => BorderSide(color: AppColors.border);
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: inMonth ? AppColors.surface : const Color(0xFFF7F8FA),
+        color: inMonth ? AppColors.surface : AppColors.fill,
         border: Border(
           right: drawRight ? _line : BorderSide.none,
           bottom: drawBottom ? _line : BorderSide.none,
@@ -507,7 +508,7 @@ class _ScheduleDayColumn extends StatelessWidget {
           SizedBox(
             height: dateHeight,
             child: DecoratedBox(
-              decoration: const BoxDecoration(border: Border(bottom: _line)),
+              decoration: BoxDecoration(border: Border(bottom: _line)),
               child: _ScheduleDate(
                 day: day,
                 inMonth: inMonth,
@@ -550,18 +551,18 @@ class _ScheduleDate extends StatelessWidget {
         alignment: Alignment.center,
         decoration:
             today
-                ? const BoxDecoration(
+                ? BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,
                 )
                 : null,
-        child: Text(
+        child: AppText(
           '${day.day}',
           style: TextStyle(
             fontSize: 13 * fontScale,
             height: 1,
             fontWeight: today ? FontWeight.w700 : FontWeight.w600,
-            color: today ? AppColors.white : color,
+            color: today ? AppColors.onPrimary : color,
           ),
         ),
       ),
@@ -615,7 +616,7 @@ class _DayCell extends StatelessWidget {
 
     final Color numberColor =
         endpoint
-            ? AppColors.white
+            ? AppColors.onPrimary
             : _numberColor(
               day,
               inMonth: inMonth,
@@ -629,7 +630,7 @@ class _DayCell extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           if (inRange && !endpoint)
-            const Positioned.fill(child: ColoredBox(color: Color(0x140B1F38))),
+            Positioned.fill(child: ColoredBox(color: AppColors.primary.withValues(alpha: 0.08))),
           Container(
             width: 32 * fontScale,
             height: 32 * fontScale,
@@ -642,7 +643,7 @@ class _DayCell extends StatelessWidget {
                       ? Border.all(color: AppColors.primary, width: 1)
                       : null,
             ),
-            child: Text(
+            child: AppText(
               '${day.day}',
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -687,10 +688,10 @@ class _SpanBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 막대 색은 화면 모드와 상관없이 정해진 색이라, 글자도 고정색에서 고른다.
+    final Color bar = AppColors.tone(piece.span.color);
     final Color label =
-        piece.span.color.computeLuminance() > 0.55
-            ? AppColors.textPrimary
-            : AppColors.white;
+        bar.computeLuminance() > 0.55 ? AppColors.brand : AppColors.white;
     final BorderRadius radius = BorderRadius.horizontal(
       left: Radius.circular(piece.continuesBefore ? 3 : 7 * fontScale),
       right: Radius.circular(piece.continuesAfter ? 3 : 7 * fontScale),
@@ -699,14 +700,14 @@ class _SpanBar extends StatelessWidget {
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: piece.span.color,
+          color: bar,
           borderRadius: radius,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Align(
             alignment: Alignment.center,
-            child: Text(
+            child: AppText(
               piece.span.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

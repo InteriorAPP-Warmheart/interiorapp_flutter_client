@@ -17,13 +17,13 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=12',
       likeCount: 32,
       favoriteStatus: false,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '전문직 사무실',
         area: '22평',
         budget: '2,000만원',
         period: '2주',
       ),
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '2,000만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '1,900만원'),
@@ -42,27 +42,27 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=32',
       likeCount: 48,
       favoriteStatus: false,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '카페',
         area: '70평',
         budget: '1억 4,000만원',
         period: '7개월',
       ),
       comparisons: <ShowroomBeforeAfter>[
-        ShowroomBeforeAfter(
+        const ShowroomBeforeAfter(
           zone: '외관',
           beforeUrl: '$_ddonga/ddonga_front_b.webp',
           afterUrl: '$_ddonga/ddonga_front_a.webp',
           caption: '외관',
         ),
-        ShowroomBeforeAfter(
+        const ShowroomBeforeAfter(
           zone: '2층 계단',
           beforeUrl: '$_ddonga/ddonga_2f_b.webp',
           afterUrl: '$_ddonga/ddonga_2f_a.webp',
           caption: '2층 계단',
         ),
       ],
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '1억 4,000만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '7,000만원'),
@@ -81,13 +81,13 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=1',
       likeCount: 128,
       favoriteStatus: false,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '횟집',
         area: '32평',
         budget: '8,400만원',
         period: '6주',
       ),
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '8,400만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '4,800만원'),
@@ -101,21 +101,21 @@ class ShowroomStoryApi {
             '안녕하세요! 동탄에서 횟집을 하고 있어요.\n\n'
             '홀이랑 주방, 입구를 한 번에 손봤는데, 사진으로 전후가 제일 잘 보여서 그 순서로 올려 볼게요.',
         pairs: <_LegacyPair>[
-          _LegacyPair(
+          const _LegacyPair(
             'hall',
             '홀',
             'assets/images/showroom/16.jpg',
             'assets/images/showroom/01.jpg',
             '홀은 수조를 가운데 두고 객석을 둘렀어요. 자리가 좁아 보여도 수조랑 손님 사이는 두 사람이 스칠 폭을 남겼습니다.',
           ),
-          _LegacyPair(
+          const _LegacyPair(
             'kitchen',
             '주방',
             'assets/images/showroom/17.jpg',
             'assets/images/showroom/06.jpg',
             '주방은 작업대랑 선어 진열을 같이 봤어요. 조명은 색이 탁해지지 않게 4000K 아래로 맞췄습니다.',
           ),
-          _LegacyPair(
+          const _LegacyPair(
             'front',
             '입구',
             'assets/images/showroom/15.jpg',
@@ -135,13 +135,13 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=2',
       likeCount: 1239,
       favoriteStatus: true,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '베이커리',
         area: '18평',
         budget: '5,200만원',
         period: '4주',
       ),
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '5,200만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '2,900만원'),
@@ -155,7 +155,7 @@ class ShowroomStoryApi {
             '안녕하세요! 봉담에서 빵집을 운영하고 있어요.\n\n'
             '계산대에서 보이는 진열대가 제일 많이 바뀌어서, 그 전후부터 보여 드릴게요.',
         pairs: <_LegacyPair>[
-          _LegacyPair(
+          const _LegacyPair(
             'counter',
             '진열대',
             'assets/images/showroom/05.jpg',
@@ -177,13 +177,13 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=3',
       likeCount: 342,
       favoriteStatus: true,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '엔터테인먼트',
         area: '45평',
         budget: '1억 2,000만원',
         period: '8주',
       ),
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '1억 2,000만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '6,600만원'),
@@ -197,7 +197,7 @@ class ShowroomStoryApi {
             '안녕하세요! 인천에서 야간에 운영하는 공간입니다.\n\n'
             '좌석 열이 어떻게 바뀌었는지가 핵심이라, 전후 사진으로 먼저 보여 드릴게요.',
         pairs: <_LegacyPair>[
-          _LegacyPair(
+          const _LegacyPair(
             'seats',
             '좌석',
             'assets/images/showroom/15.jpg',
@@ -219,13 +219,13 @@ class ShowroomStoryApi {
       userProfileUrl: 'https://i.pravatar.cc/100?img=4',
       likeCount: 477,
       favoriteStatus: false,
-      situation: ShowroomSituation(
+      situation: const ShowroomSituation(
         industry: '고깃집',
         area: '28평',
         budget: '7,600만원',
         period: '5주',
       ),
-      cost: ShowroomCost(
+      cost: const ShowroomCost(
         total: '7,600만원',
         lines: <ShowroomCostLine>[
           ShowroomCostLine(name: '자재비', amount: '4,200만원'),
@@ -239,7 +239,7 @@ class ShowroomStoryApi {
             '안녕하세요! 동탄역 쪽에서 고깃집을 하고 있어요.\n\n'
             '테이블이랑 후드가 어떻게 정리됐는지, 전후부터 보시면 감이 오실 거예요.',
         pairs: <_LegacyPair>[
-          _LegacyPair(
+          const _LegacyPair(
             'hall',
             '홀',
             'assets/images/showroom/09.jpg',

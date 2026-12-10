@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.da
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공간 상세 맨 위 표지. 카드와 같은 사진을 쓰고, 업종 이름을 얹는다.
 class IndustryCover extends StatelessWidget {
@@ -56,7 +57,7 @@ class IndustryCover extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '업종',
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -66,12 +67,10 @@ class IndustryCover extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        AppText(
                           industry,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 28 * fontScale,
+                            fontSize: 26 * fontScale,
                             height: 1.15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.white,
@@ -119,15 +118,15 @@ SliverAppBar industryCoverBar(
         footer: footer,
       ),
     ),
-    bottom: const PreferredSize(
-      preferredSize: Size.fromHeight(24),
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(24),
       child: SizedBox(
         height: 24,
         width: double.infinity,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
         ),
       ),

@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/site_photo_days.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 갤러리 또는 현장 사진에서 이미지 주소 하나를 고른다.
 Future<String?> pickWriteImage(
@@ -49,14 +51,14 @@ Future<List<String>> pickWriteImages(
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.handle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 12),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text(
+                title: const AppText(
                   '갤러리에서 첨부',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
@@ -65,11 +67,11 @@ Future<List<String>> pickWriteImages(
               ListTile(
                 enabled: photos.isNotEmpty,
                 leading: const Icon(Icons.apartment_outlined),
-                title: const Text(
+                title: const AppText(
                   '현장사진 불러오기',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text(
+                subtitle: AppText(
                   photos.isEmpty
                       ? '이 공간에 공개된 현장 사진이 없어요'
                       : multiple
@@ -171,13 +173,13 @@ class _SitePhotoSheetState extends State<_SitePhotoSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.handle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            AppText(
               '현장 사진',
               style: TextStyle(
                 fontSize: 18,
@@ -186,11 +188,11 @@ class _SitePhotoSheetState extends State<_SitePhotoSheet> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            AppText(
               widget.multiple
                   ? '날짜를 넘기고 공정을 고른 뒤, 넣을 사진을 여러 장 고르세요.'
                   : '날짜를 넘기고 공정을 고른 뒤, 넣을 사진을 눌러 주세요.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
                 color: AppColors.textSecondary,
@@ -209,33 +211,17 @@ class _SitePhotoSheetState extends State<_SitePhotoSheet> {
             ),
             if (widget.multiple) ...[
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed:
-                      _selected.isEmpty
-                          ? null
-                          : () => Navigator.of(
-                            context,
-                          ).pop(List<String>.of(_selected)),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    disabledBackgroundColor: const Color(0xFFE5E7EB),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
+              AppButton(
+                label:
                     _selected.isEmpty
                         ? '사진을 골라 주세요'
                         : '${_selected.length}장 넣기',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+                onPressed:
+                    _selected.isEmpty
+                        ? null
+                        : () => Navigator.of(
+                          context,
+                        ).pop(List<String>.of(_selected)),
               ),
             ],
           ],
@@ -284,15 +270,15 @@ Future<int?> pickPyeong(BuildContext context, {required int current}) {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.handle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AppText(
                     '평수',
                     style: TextStyle(
                       fontSize: 18,
@@ -310,7 +296,7 @@ Future<int?> pickPyeong(BuildContext context, {required int current}) {
                   children: [
                     for (var n = 1; n <= 1000; n++)
                       Center(
-                        child: Text(
+                        child: AppText(
                           '$n',
                           style: const TextStyle(
                             fontSize: 20,
@@ -323,22 +309,9 @@ Future<int?> pickPyeong(BuildContext context, {required int current}) {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(selected),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      '선택',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                child: AppButton(
+                  label: '선택',
+                  onPressed: () => Navigator.of(context).pop(selected),
                 ),
               ),
             ],
@@ -386,14 +359,14 @@ class _IndustrySheetState extends State<_IndustrySheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: AppColors.handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: AppText(
               '업종',
               style: TextStyle(
                 fontSize: 18,
@@ -404,13 +377,13 @@ class _IndustrySheetState extends State<_IndustrySheet> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Text(
+            child: AppText(
               ready
                   ? (_groupName.isEmpty
                       ? _selected
                       : '$_groupName · $_selected')
                   : '영역 안에서 하나를 고른 뒤 확인해요',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
                 color: AppColors.textSecondary,
@@ -434,24 +407,10 @@ class _IndustrySheetState extends State<_IndustrySheet> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed:
-                      ready ? () => Navigator.of(context).pop(_selected) : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    disabledBackgroundColor: const Color(0xFFE4E6EA),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    '확인',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
+              child: AppButton(
+                label: '확인',
+                onPressed:
+                    ready ? () => Navigator.of(context).pop(_selected) : null,
               ),
             ),
           ),
@@ -493,16 +452,16 @@ class _IndustryGroup extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
             ),
-            child: Text(
+            child: AppText(
               category.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: AppColors.onPrimary,
               ),
             ),
           ),
@@ -541,19 +500,19 @@ class _ChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
+      color: selected ? AppColors.primary : AppColors.fill,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: selected ? AppColors.white : AppColors.textPrimary,
+              color: selected ? AppColors.onPrimary : AppColors.textPrimary,
             ),
           ),
         ),

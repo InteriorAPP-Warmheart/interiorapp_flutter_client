@@ -51,7 +51,7 @@ class _StageProgressBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
+              AppText(
                 labels[current],
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -60,7 +60,7 @@ class _StageProgressBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 '${current + 1}/${labels.length}',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -69,7 +69,7 @@ class _StageProgressBar extends StatelessWidget {
                 ),
               ),
               const Icon(
-                Icons.chevron_right_rounded,
+                Icons.chevron_right,
                 size: 20,
                 color: AppColors.white,
               ),
@@ -187,7 +187,7 @@ class _TimelineRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: TextStyle(
                   fontSize: 16 * fontScale,
@@ -201,7 +201,7 @@ class _TimelineRow extends StatelessWidget {
               ),
             ),
             if (viewing && !current) ...[
-              Text(
+              AppText(
                 '보는 중',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -211,7 +211,7 @@ class _TimelineRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
             ],
-            Text(
+            AppText(
               status,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -220,8 +220,8 @@ class _TimelineRow extends StatelessWidget {
               ),
             ),
             if (onTap != null)
-              const Icon(
-                Icons.chevron_right_rounded,
+              Icon(
+                Icons.chevron_right,
                 size: 20,
                 color: AppColors.textSecondary,
               )
@@ -243,7 +243,7 @@ class _TimelineDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (done) {
-      return const DecoratedBox(
+      return DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.primary,
           shape: BoxShape.circle,
@@ -251,7 +251,7 @@ class _TimelineDot extends StatelessWidget {
         child: SizedBox(
           width: 20,
           height: 20,
-          child: Icon(Icons.check_rounded, size: 14, color: AppColors.white),
+          child: Icon(Icons.check_rounded, size: 14, color: AppColors.onPrimary),
         ),
       );
     }
@@ -268,13 +268,13 @@ class _TimelineDot extends StatelessWidget {
       ),
       child:
           current
-              ? const Center(
+              ? Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: AppColors.onPrimary,
                     shape: BoxShape.circle,
                   ),
-                  child: SizedBox(width: 6, height: 6),
+                  child: const SizedBox(width: 6, height: 6),
                 ),
               )
               : null,
@@ -304,10 +304,10 @@ class _PastStageBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.history_rounded, size: 18, color: AppColors.primary),
+          Icon(Icons.history_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               '지난 단계인 $label 기록을 보고 있어요',
               maxLines: 2,
               style: TextStyle(
@@ -320,7 +320,7 @@ class _PastStageBanner extends StatelessWidget {
           ),
           TextButton(
             onPressed: onBack,
-            child: Text(
+            child: AppText(
               '현재 단계로',
               style: TextStyle(
                 fontSize: 14 * fontScale,

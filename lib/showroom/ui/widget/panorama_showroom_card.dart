@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/hot_showroom_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 카드 안 사진 높이. 글 영역과 나누기 위해 사진만의 비율로 잡는다.
 double showroomCardImageHeight(BuildContext context, {bool compact = false}) {
@@ -66,7 +69,7 @@ class _HotShowroomCardListState extends ConsumerState<HotShowroomCardList> {
     if (items.isEmpty) {
       return const SizedBox(
         height: 160,
-        child: Center(child: Text('표시할 항목이 없어요')),
+        child: Center(child: AppText('표시할 항목이 없어요')),
       );
     }
 
@@ -303,13 +306,13 @@ class ShowroomPostCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: dense ? 6 : 12),
-                  SizedBox(
-                    height: titleHeight,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: titleHeight),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: AppText(
                         title,
-                        maxLines: 1,
+                        maxLines: AppTextFit.nameLines(context),
                         overflow: TextOverflow.ellipsis,
                         style: titleStyle,
                       ),
@@ -317,8 +320,8 @@ class ShowroomPostCard extends StatelessWidget {
                   ),
                   SizedBox(height: dense ? 4 : 8),
                   if (dense) ...[
-                    SizedBox(
-                      height: 18,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 18),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -328,10 +331,8 @@ class ShowroomPostCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               '$userName · $likeLabel',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
                           ),
@@ -341,16 +342,16 @@ class ShowroomPostCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Text(
+                      child: AppText(
                         themeName,
-                        maxLines: 1,
+                        maxLines: AppTextFit.nameLines(context),
                         overflow: TextOverflow.ellipsis,
                         style: styleLabel,
                       ),
                     ),
                   ] else
-                    SizedBox(
-                      height: metaHeight,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: metaHeight),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -360,19 +361,17 @@ class ShowroomPostCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               '$userName  ·  좋아요 $likeLabel',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
                           ),
                           const SizedBox(width: 12),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 112),
-                            child: Text(
+                            child: AppText(
                               themeName,
-                              maxLines: 1,
+                              maxLines: AppTextFit.nameLines(context),
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.right,
                               style: styleLabel,
@@ -452,7 +451,7 @@ class _HeartButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Icon(
         favorite ? Icons.favorite : Icons.favorite_border,
-        color: favorite ? const Color(0xFFFF4D6A) : Colors.white,
+        color: favorite ? AppColors.like : Colors.white,
         size: dense ? 18 : 24,
         shadows: const [
           Shadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 1)),

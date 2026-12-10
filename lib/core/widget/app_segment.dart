@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 세그먼트 막대와 페이지가 같이 쓰는 위치.
 /// 페이지 값은 0부터 칸 수 - 1까지, 드래그와 탭 애니메이션이 같은 값을 움직인다.
@@ -146,23 +148,30 @@ class AppSegmentBar extends StatelessWidget {
     this.height = 36,
     this.fontSize = 13,
     this.expand = true,
-    this.trackColor = AppColors.background,
-    this.thumbColor = AppColors.surface,
-    this.selectedColor = AppColors.textPrimary,
-    this.unselectedColor = AppColors.textSecondary,
+    Color? trackColor,
+    Color? thumbColor,
+    Color? selectedColor,
+    Color? unselectedColor,
     this.borderColor,
     this.radius,
-  });
+  }) : _unselectedColor = unselectedColor,
+       _selectedColor = selectedColor,
+       _thumbColor = thumbColor,
+       _trackColor = trackColor;
 
   final AppSegmentController controller;
   final List<String> labels;
   final double height;
   final double fontSize;
   final bool expand;
-  final Color trackColor;
-  final Color thumbColor;
-  final Color selectedColor;
-  final Color unselectedColor;
+  final Color? _trackColor;
+  Color get trackColor => _trackColor ?? AppColors.background;
+  final Color? _thumbColor;
+  Color get thumbColor => _thumbColor ?? AppColors.surface;
+  final Color? _selectedColor;
+  Color get selectedColor => _selectedColor ?? AppColors.textPrimary;
+  final Color? _unselectedColor;
+  Color get unselectedColor => _unselectedColor ?? AppColors.textSecondary;
   final Color? borderColor;
 
   /// 트랙 모서리. 없으면 높이의 절반이라 알약 모양이 된다.
@@ -171,7 +180,7 @@ class AppSegmentBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(labels.length == controller.length);
-    final double inset = 3;
+    const double inset = 3;
     final double requestedRadius = this.radius ?? height / 2;
     final double radius = requestedRadius.clamp(0, height / 2).toDouble();
     return AnimatedBuilder(
@@ -218,10 +227,10 @@ class AppSegmentBar extends StatelessWidget {
                               onTap: () => controller.animateTo(i),
                               behavior: HitTestBehavior.opaque,
                               child: Center(
-                                child: Text(
+                                child: FitLabel(
+                                  alignment: Alignment.center,
+                                  child: AppText(
                                   labels[i],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: fontSize,
@@ -235,6 +244,7 @@ class AppSegmentBar extends StatelessWidget {
                                       (1 - (page - i).abs()).clamp(0, 1),
                                     ),
                                   ),
+                                ),
                                 ),
                               ),
                             ),

@@ -190,11 +190,11 @@ void main() {
     // 고치기: 날짜를 내일로 옮기면 오늘 묶음에서 빠진다
     await tester.tap(find.text('타일 색 알려 주기'));
     await tester.pumpAndSettle();
-    expect(find.text('할 일 고치기'), findsOneWidget);
+    expect(find.text('할 일 수정'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '타일 색 정하기');
     await tester.tap(find.text('내일'));
     await tester.pump();
-    await tester.tap(find.text('고치기'));
+    await tester.tap(find.text('수정'));
     await tester.pumpAndSettle();
     expect(find.text('이날 적어 둔 할 일이 없어요'), findsOneWidget);
 

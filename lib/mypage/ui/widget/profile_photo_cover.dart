@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 프로필 사진. 화면 너비의 5:4로 두고, 변경은 사진 위의 버튼으로만 한다.
 class ProfilePhotoCover extends StatelessWidget {
@@ -37,7 +38,7 @@ class ProfilePhotoCover extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (url == null)
-                const ColoredBox(color: AppColors.primary)
+                const ColoredBox(color: AppColors.brand)
               else
                 AppNetworkImage(url: url),
               if (url == null)
@@ -100,7 +101,7 @@ class _PhotoChangeButton extends StatelessWidget {
                 color: AppColors.white,
               ),
               const SizedBox(width: 6),
-              Text(
+              AppText(
                 '사진 변경',
                 style: TextStyle(
                   fontSize: 12 * fontScale,

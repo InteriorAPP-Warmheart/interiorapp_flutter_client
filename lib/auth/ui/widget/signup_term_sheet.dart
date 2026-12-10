@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 가입 약관 한 건. 본문은 확정 전 초안이다.
 class SignupTerm {
@@ -77,7 +78,7 @@ Future<void> showSignupTermSheet(BuildContext context, String key) {
     title: term.title,
     size: AppBottomSheetSize.expanded,
     child: SingleChildScrollView(
-      child: Text(
+      child: AppText(
         term.paragraphs.join('\n\n'),
         style: TextStyle(
           fontSize: 14 * fontScale,

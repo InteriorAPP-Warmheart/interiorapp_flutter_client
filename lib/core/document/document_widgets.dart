@@ -4,18 +4,19 @@ import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 형식마다 다른 색. 목록에서 파일 종류를 한눈에 구분한다.
 Color documentFormatColor(DocumentFormat format) {
   switch (format) {
     case DocumentFormat.pdf:
-      return const Color(0xFFC2453D);
+      return AppColors.tone(const Color(0xFFC2453D));
     case DocumentFormat.excel:
-      return const Color(0xFF1E7A46);
+      return AppColors.tone(const Color(0xFF1E7A46));
     case DocumentFormat.word:
-      return const Color(0xFF2B5CB8);
+      return AppColors.tone(const Color(0xFF2B5CB8));
     case DocumentFormat.hwp:
-      return const Color(0xFF1F8FB8);
+      return AppColors.tone(const Color(0xFF1F8FB8));
     case DocumentFormat.other:
       return AppColors.textSecondary;
   }
@@ -46,7 +47,7 @@ class DocumentFormatBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        child: Text(
+        child: AppText(
           format.label,
           style: TextStyle(
             fontSize: 11 * fontScale,
@@ -119,7 +120,7 @@ class DocumentPageStrip extends StatelessWidget {
                               horizontal: 6,
                               vertical: 2,
                             ),
-                            child: Text(
+                            child: AppText(
                               '${i + 1}',
                               style: TextStyle(
                                 fontSize: 11 * fontScale,
@@ -198,15 +199,15 @@ class _DocumentPageViewerState extends State<DocumentPageViewer> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF14171C),
-      appBar: AppBar(
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
         backgroundColor: const Color(0xFF14171C),
         foregroundColor: AppColors.white,
-        title: Text(widget.title),
+        title: AppText(widget.title),
         actions: [
           if (openOriginal != null)
             TextButton(
               onPressed: openOriginal,
-              child: Text(
+              child: AppText(
                 '원본',
                 style: TextStyle(
                   fontSize: 15 * fontScale,
@@ -249,7 +250,7 @@ class _DocumentPageViewerState extends State<DocumentPageViewer> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (caption.isNotEmpty)
-                    Text(
+                    AppText(
                       caption,
                       style: TextStyle(
                         fontSize: 15 * fontScale,
@@ -258,7 +259,7 @@ class _DocumentPageViewerState extends State<DocumentPageViewer> {
                       ),
                     ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     '${_index + 1} / ${pages.length}',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -414,7 +415,7 @@ Future<void> openOriginalFile(
   final Uri? uri = Uri.tryParse(url.trim());
   if (url.trim().isEmpty || uri == null) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('$fileName 원본을 아직 받지 못했어요')),
+      SnackBar(content: AppText('$fileName 원본을 아직 받지 못했어요')),
     );
     return;
   }
@@ -424,7 +425,7 @@ Future<void> openOriginalFile(
   );
   if (!opened) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('$fileName 원본을 열 수 있는 앱이 없어요')),
+      SnackBar(content: AppText('$fileName 원본을 열 수 있는 앱이 없어요')),
     );
   }
 }

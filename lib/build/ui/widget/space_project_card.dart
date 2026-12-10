@@ -5,6 +5,8 @@ import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.da
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SpaceProjectCard extends StatelessWidget {
   const SpaceProjectCard({
@@ -37,7 +39,7 @@ class SpaceProjectCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border, width: 0.7),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,9 +69,9 @@ class SpaceProjectCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Spacer(),
-                          Text(
+                          AppText(
                             project.placeName,
-                            maxLines: 2,
+                            maxLines: AppTextFit.nameLines(context),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.white,
@@ -79,10 +81,8 @@ class SpaceProjectCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          AppText(
                             project.statusLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: const Color(0xF2FFFFFF),
                               fontSize: 14 * fontScale,
@@ -129,7 +129,7 @@ class _NextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(
+        AppText(
           '다음 할 일',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -139,10 +139,8 @@ class _NextAction extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: AppText(
             action,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15 * fontScale,
               fontWeight: FontWeight.w700,
@@ -151,7 +149,7 @@ class _NextAction extends StatelessWidget {
             ),
           ),
         ),
-        const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+        Icon(Icons.chevron_right, color: AppColors.textSecondary),
       ],
     );
   }
@@ -178,7 +176,7 @@ class _ScheduleStrip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const ColoredBox(color: AppColors.border, child: SizedBox(width: 1)),
+          ColoredBox(color: AppColors.border, child: const SizedBox(width: 1)),
           const SizedBox(width: 12),
           Expanded(
             child: _ProcessCell(
@@ -211,7 +209,7 @@ class _ProcessCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -221,10 +219,8 @@ class _ProcessCell extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: AppText(
             trade,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15 * fontScale,
               fontWeight: FontWeight.w700,

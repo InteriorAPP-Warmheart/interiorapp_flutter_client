@@ -3,6 +3,7 @@ import 'package:interiorapp_flutter_client/build/domain/prep_budget_guide.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 마지막 단계에서 보여주는 예산 가늠. 저장을 막지 않는다.
 class PrepBudgetReadingCard extends StatelessWidget {
@@ -36,7 +37,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               '예산 가늠',
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -45,7 +46,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               reading.headline,
               style: TextStyle(
                 fontSize: 20 * fontScale,
@@ -56,7 +57,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
             ),
             if (reading.basisCaption.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 reading.basisCaption,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -67,7 +68,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 8),
-            Text(
+            AppText(
               reading.body,
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -101,7 +102,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
             ],
             if (reading.expensiveLabels.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text(
+              AppText(
                 '평당을 올린 항목  ${reading.expensiveLabels.join(', ')}',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -112,7 +113,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
             ],
             if (reading.hasNumbers) ...[
               const SizedBox(height: 14),
-              Text(
+              AppText(
                 '이 평당 기준은 업종, 환경, 상황에 맞춰 서버에서 온 금액이에요. 비싼 마감을 고르면 그 기준에서 올라갑니다.',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -125,7 +126,7 @@ class PrepBudgetReadingCard extends StatelessWidget {
               const SizedBox(height: 12),
               GestureDetector(
                 onTap: onEditBudget,
-                child: Text(
+                child: AppText(
                   '예산·평수 수정',
                   style: TextStyle(
                     fontSize: 13 * fontScale,
@@ -167,12 +168,12 @@ class _WonFigure extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               label,
               style: TextStyle(fontSize: 12 * fontScale, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 6),
-            Text(
+            AppText(
               PrepBudgetGuide.formatWon(perPyeong),
               style: TextStyle(
                 fontSize: 16 * fontScale,
@@ -181,7 +182,7 @@ class _WonFigure extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            AppText(
               '약 ${PrepBudgetGuide.formatWon(total)}',
               style: TextStyle(fontSize: 12 * fontScale, color: AppColors.textSecondary),
             ),
@@ -215,7 +216,7 @@ class PrepBudgetSaveDialog extends StatelessWidget {
               PrepBudgetReadingCard(reading: reading, fontScale: fontScale),
               const SizedBox(height: 12),
               AppButton(
-                label: '상담준비 저장',
+                label: '상담 준비 저장',
                 onPressed: () => Navigator.of(context).pop(true),
               ),
               const SizedBox(height: 8),

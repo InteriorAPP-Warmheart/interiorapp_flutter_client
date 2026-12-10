@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/filter_entity.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/filter_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/filter_bottomsheet.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class QuickFilterBar extends ConsumerWidget {
   const QuickFilterBar({super.key});
 
-  static const Color ink = AppColors.textPrimary;
-  static const Color mute = AppColors.textSecondary;
-  static const Color faint = AppColors.textSecondary;
-  static const Color paper = AppColors.surface;
+  static Color get ink => AppColors.textPrimary;
+  static Color get mute => AppColors.textSecondary;
+  static Color get faint => AppColors.textSecondary;
+  static Color get paper => AppColors.surface;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,7 +105,8 @@ class _FilterCell extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text.rich(
+                child: FitLabel(
+                  child: AppText.rich(
                   TextSpan(
                     children: [
                       TextSpan(
@@ -114,7 +117,7 @@ class _FilterCell extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                           color:
                               selected
-                                  ? const Color(0xB3FFFFFF)
+                                  ? AppColors.onPrimary.withValues(alpha: 0.7)
                                   : AppColors.textSecondary,
                         ),
                       ),
@@ -126,20 +129,19 @@ class _FilterCell extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color:
                               selected
-                                  ? AppColors.white
+                                  ? AppColors.onPrimary
                                   : AppColors.textPrimary,
                         ),
                       ),
                     ],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                ),
                 ),
               ),
               Icon(
-                Icons.keyboard_arrow_down_rounded,
+                Icons.keyboard_arrow_down,
                 size: 14,
-                color: selected ? AppColors.white : AppColors.textSecondary,
+                color: selected ? AppColors.onPrimary : AppColors.textSecondary,
               ),
             ],
           ),
@@ -163,12 +165,12 @@ class _ResetIconButton extends StatelessWidget {
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
-          child: const SizedBox(
+          child: SizedBox(
             width: 36,
             height: 36,
             child: Icon(

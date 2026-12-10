@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/build/ui/widget/quote_money_summary.d
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 한 공종의 세부 항목. 항목이 많으면 시트 안에서 내려 본다.
 void showEstimateTradeSheet(BuildContext context, EstimateTrade trade) {
@@ -113,13 +114,13 @@ class _EstimateReaderScreenState extends State<EstimateReaderScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('견적가이드'),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+        title: const AppText('견적가이드'),
         actions: [
           if (file != null && file.fileName.isNotEmpty)
             TextButton(
               onPressed: () => openOriginalDocument(context, file),
-              child: Text(
+              child: AppText(
                 '원본',
                 style: TextStyle(
                   fontSize: 15 * fontScale,
@@ -243,7 +244,7 @@ class _EstimateCover extends StatelessWidget {
     final EstimateSheet sheet = quote.sheet;
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.brand,
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: Padding(
@@ -254,10 +255,8 @@ class _EstimateCover extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     quote.documentTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
                       fontWeight: FontWeight.w700,
@@ -266,7 +265,7 @@ class _EstimateCover extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                AppText(
                   quote.statusLabel,
                   style: TextStyle(
                     fontSize: 12 * fontScale,
@@ -278,7 +277,7 @@ class _EstimateCover extends StatelessWidget {
             ),
             if (quote.company.isNotEmpty) ...[
               const SizedBox(height: 2),
-              Text(
+              AppText(
                 quote.company,
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -335,12 +334,12 @@ class _TradeChip extends StatelessWidget {
               color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 14 * fontScale,
               fontWeight: FontWeight.w700,
-              color: selected ? AppColors.white : AppColors.textPrimary,
+              color: selected ? AppColors.onPrimary : AppColors.textPrimary,
             ),
           ),
         ),
@@ -379,7 +378,7 @@ class _TradeTotals extends StatelessWidget {
             children: [
               for (var i = 0; i < trades.length; i++) ...[
                 if (i > 0)
-                  const Divider(
+                  Divider(
                     height: 1,
                     thickness: 1,
                     color: AppColors.border,
@@ -415,7 +414,7 @@ class _TradeTotals extends StatelessWidget {
                   fontScale: fontScale,
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, thickness: 1, color: AppColors.border),
+                Divider(height: 1, thickness: 1, color: AppColors.border),
                 const SizedBox(height: 12),
                 _SumRow(
                   label: '공사비',
@@ -429,7 +428,7 @@ class _TradeTotals extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        AppText(
           '공사비는 원가대로 쓰고, 회사는 원가의 ${(sheet.profitRate * 100).round()}%만 기업이윤으로 받아요.',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -465,7 +464,7 @@ class _SumRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: (strong ? 16 : 15) * fontScale,
@@ -474,7 +473,7 @@ class _SumRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
+        AppText(
           note,
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -487,7 +486,7 @@ class _SumRow extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
-            child: Text(
+            child: AppText(
               wonText(value),
               softWrap: false,
               style: TextStyle(
@@ -532,25 +531,23 @@ class _TradeTotalRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
                     children: [
-                      Expanded(
-                        child: Text(
-                          trade.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16 * fontScale,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                empty
-                                    ? AppColors.textSecondary
-                                    : AppColors.textPrimary,
-                          ),
+                      AppText(
+                        trade.name,
+                        style: TextStyle(
+                          fontSize: 16 * fontScale,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              empty
+                                  ? AppColors.textSecondary
+                                  : AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
+                      AppText(
                         empty ? '항목 없음' : wonText(trade.total),
                         style: TextStyle(
                           fontSize: (empty ? 14 : 17) * fontScale,
@@ -574,7 +571,7 @@ class _TradeTotalRow extends StatelessWidget {
                     ),
                     if (share.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         '원가의 $share',
                         style: TextStyle(
                           fontSize: 12 * fontScale,
@@ -589,7 +586,7 @@ class _TradeTotalRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -610,7 +607,7 @@ class _TradeDetail extends StatelessWidget {
       return _WhiteCard(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Text(
+          child: AppText(
             '이번 견적에 넣은 ${trade.name} 항목이 없어요.',
             style: TextStyle(
               fontSize: 15 * fontScale,
@@ -666,7 +663,7 @@ class _LineTable extends StatelessWidget {
             children: [
               for (var i = 0; i < trade.lines.length; i++) ...[
                 if (i > 0)
-                  const Divider(
+                  Divider(
                     height: 1,
                     thickness: 1,
                     indent: 16,
@@ -679,7 +676,7 @@ class _LineTable extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        AppText(
           '노무비는 항목마다 나누지 않고 ${trade.name} 전체로 계산해요.',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -716,8 +713,8 @@ class _ListHeading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Row(
         children: [
-          Expanded(child: Text(left, style: style)),
-          Text(right, style: style),
+          Expanded(child: AppText(left, style: style)),
+          AppText(right, style: style),
         ],
       ),
     );
@@ -781,7 +778,7 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         line.name,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
@@ -792,7 +789,7 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
                       ),
                       if (meta.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           meta,
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -806,7 +803,7 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
+                AppText(
                   material == null ? '—' : wonText(material),
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -825,7 +822,7 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text(
+                  AppText(
                     _open ? '자재 접기' : '자재 ${line.materials.length}개 보기',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -834,7 +831,7 @@ class _EstimateLineTileState extends State<_EstimateLineTile> {
                     ),
                   ),
                   Icon(
-                    _open ? Icons.expand_less : Icons.expand_more,
+                    _open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                     size: 18 * fontScale,
                     color: AppColors.accent,
                   ),
@@ -904,7 +901,7 @@ class _MaterialRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 item.name,
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -915,7 +912,7 @@ class _MaterialRow extends StatelessWidget {
               ),
               if (meta.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   meta,
                   style: TextStyle(
                     fontSize: 12 * fontScale,
@@ -929,7 +926,7 @@ class _MaterialRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(
+        AppText(
           wonText(item.amount),
           style: TextStyle(
             fontSize: 14 * fontScale,

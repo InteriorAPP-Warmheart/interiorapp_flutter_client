@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/auth/ui/widget/checkbox_section.dart';
 import 'package:interiorapp_flutter_client/auth/presentation/provider/signup_provider.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SignupScreen extends ConsumerWidget {
   const SignupScreen({super.key});
@@ -19,14 +21,14 @@ class SignupScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('회원가입')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('회원가입')),
       body: SingleChildScrollView(
         child: Padding(
           padding: screenPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 'XXX 이용을 위해\n필요해요',
                 style: TextStyle(
                   fontSize: 26 * fontScale,
@@ -42,7 +44,7 @@ class SignupScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  AppText(
                     '닉네임',
                     style: TextStyle(
                       fontSize: 16 * fontScale,
@@ -66,19 +68,19 @@ class SignupScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.refresh, size: 16),
                         SizedBox(width: 4),
-                        Text('랜덤 생성'),
+                        AppText('랜덤 생성'),
                       ],
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 4),
-              Text(
+              const SizedBox(height: 4),
+              AppText(
                 '나만의 닉네임을 설정하고 싶다면 새로 입력해주세요',
                 style: TextStyle(
                   fontSize: 12 * fontScale,
@@ -93,83 +95,43 @@ class SignupScreen extends ConsumerWidget {
                     (value) => ref
                         .read(signupFormProvider.notifier)
                         .updateNickname(value),
-                decoration: InputDecoration(
-                  hintText: '닉네임',
-                  hintStyle: TextStyle(
-                    fontSize: 15 * fontScale,
-                    color: AppColors.textSecondary,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  suffixIcon: signupForm.nickname.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: '닉네임 지우기',
-                          onPressed: () {
-                            ref
-                                .read(signupFormProvider.notifier)
-                                .updateNickname('');
-                          },
-                          icon: const Icon(Icons.cancel_rounded, size: 20),
-                          color: AppColors.textSecondary,
-                        ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border, width: 0.7),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border, width: 0.7),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
-                  ),
+                decoration: appInputDecoration(
+                  context,
+                  hint: '닉네임',
+                  tone: AppInputTone.outlined,
+                  suffixIcon:
+                      signupForm.nickname.isEmpty
+                          ? null
+                          : IconButton(
+                            tooltip: '닉네임 지우기',
+                            onPressed: () {
+                              ref
+                                  .read(signupFormProvider.notifier)
+                                  .updateNickname('');
+                            },
+                            icon: const Icon(Icons.cancel_rounded, size: 20),
+                            color: AppColors.textSecondary,
+                          ),
                 ),
               ),
               SizedBox(height: ResponsiveSize.subGap(context)),
 
               // 중복 확인 버튼
-              OutlinedButton(
+              AppButton(
+                label:
+                    signupForm.isNicknameDuplicateChecked
+                        ? '사용할 수 있는 닉네임이에요'
+                        : '중복 확인',
+                variant: AppButtonVariant.secondary,
                 onPressed:
                     signupForm.nickname.isNotEmpty
                         ? () => _checkNicknameDuplicate(ref)
                         : null,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  disabledForegroundColor: AppColors.textSecondary,
-                  backgroundColor: AppColors.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  minimumSize: const Size(double.infinity, 52),
-                  side: BorderSide(
-                    color: signupForm.nickname.isNotEmpty
-                        ? AppColors.primary
-                        : AppColors.border,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '중복 확인',
-                      style: TextStyle(
-                        fontSize: 16 * fontScale,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (signupForm.isNicknameDuplicateChecked) ...[
-                      const SizedBox(width: 8),
-                      const Icon(Icons.check, color: AppColors.primary, size: 20),
-                    ],
-                  ],
-                ),
               ),
               SizedBox(height: ResponsiveSize.sectionGap(context)),
 
               // 약관 동의 섹션
-              CheckboxSection(),
+              const CheckboxSection(),
               SizedBox(height: ResponsiveSize.sectionGap(context)),
               SizedBox(height: ResponsiveSize.sectionGap(context)),
               SizedBox(height: ResponsiveSize.sectionGap(context)),
@@ -193,7 +155,7 @@ class SignupScreen extends ConsumerWidget {
     // // 스낵바 표시
     // ScaffoldMessenger.of(ref.context).showSnackBar(
     //   SnackBar(
-    //     content: Text('새로운 닉네임이 생성되었습니다'),
+    //     content: AppText('새로운 닉네임이 생성되었습니다'),
     //     backgroundColor: Color(0xFF34C759),
     //     duration: Duration(seconds: 1),
     // ),
@@ -208,10 +170,7 @@ class SignupScreen extends ConsumerWidget {
 
     // 스낵바 표시
     ScaffoldMessenger.of(ref.context).showSnackBar(
-      SnackBar(
-        content: Text('사용 가능한 닉네임입니다'),
-        backgroundColor: AppColors.primary,
-      ),
+      const SnackBar(content: AppText('사용할 수 있는 닉네임이에요')),
     );
   }
 
@@ -224,10 +183,7 @@ class SignupScreen extends ConsumerWidget {
 
     // 임시 성공 처리
     ScaffoldMessenger.of(ref.context).showSnackBar(
-      SnackBar(
-        content: Text('회원가입이 완료되었습니다'),
-        backgroundColor: AppColors.primary,
-      ),
+      const SnackBar(content: AppText('회원가입을 마쳤어요')),
     );
   }
 }

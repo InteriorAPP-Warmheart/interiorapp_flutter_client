@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_month_calendar.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_range_calendar.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 한 달을 넘기며 날짜 하나를 고른다.
 Future<DateTime?> showAppCalendarDialog({
@@ -127,7 +128,7 @@ class _SingleDateDialogState extends State<_SingleDateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          AppText(
             widget.title,
             style: TextStyle(
               fontSize: 18 * fontScale,
@@ -148,7 +149,7 @@ class _SingleDateDialogState extends State<_SingleDateDialog> {
                 color: AppColors.textPrimary,
               ),
               Expanded(
-                child: Text(
+                child: AppText(
                   '${_month.year}년 ${_month.month}월',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -227,7 +228,7 @@ class _RangeDateDialogState extends State<_RangeDateDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          AppText(
             widget.title,
             style: TextStyle(
               fontSize: 18 * fontScale,
@@ -238,7 +239,7 @@ class _RangeDateDialogState extends State<_RangeDateDialog> {
           ),
           const SizedBox(height: 8),
           start == null || end == null
-              ? Text(
+              ? AppText(
                 '시작 날짜를 누르고, 이어서 끝나는 날짜를 누르세요.',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -300,7 +301,7 @@ class _SelectedRange extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: Text(
+          child: AppText(
             sameDay ? _dayLabel(start, withYear: true) : _spanLabel(start, end),
             style: TextStyle(
               fontSize: 16 * fontScale,
@@ -312,7 +313,7 @@ class _SelectedRange extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(
+        AppText(
           length,
           style: TextStyle(
             fontSize: 14 * fontScale,

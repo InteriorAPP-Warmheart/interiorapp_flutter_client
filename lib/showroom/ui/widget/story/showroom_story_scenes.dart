@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/vm/showroom_write_vm.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_ratio.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
-const Color storyInk = Color(0xFF111111);
+Color get storyInk => AppColors.textPrimary;
 
 /// 글 화면 배경. 카페 게시글처럼 본문은 흰 바탕이다.
-const Color showroomPaper = Color(0xFFFFFFFF);
+Color get showroomPaper => AppColors.surface;
 
 /// 본문. 카페 글은 먹색에 가깝고, 자간을 줄이지 않는다.
-const Color showroomInk = Color(0xFF000000);
+Color get showroomInk => AppColors.textPrimary;
 
 /// 캡션, 항목 이름. 네이버 본문 보조색.
-const Color showroomMuted = Color(0xFF767676);
+Color get showroomMuted => AppColors.textSecondary;
 
 /// 구분선. 정보 칸에서만 쓴다.
-const Color showroomFigureLine = Color(0xFFEBEBEB);
-const Color showroomChip = Color(0xFFF2F4F6);
-const Color storyPaper = Color(0xFFF6F3EE);
+Color get showroomFigureLine => AppColors.border;
+Color get showroomChip => AppColors.fill;
+Color get storyPaper => AppColors.paper;
 
 /// 글이 올라오는 데 쓰는 진행 구간.
 const double storyRiseSpan = 0.28;
@@ -105,7 +107,7 @@ class StoryPhotoFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final EdgeInsets view = MediaQuery.paddingOf(context);
     return ColoredBox(
-      color: storyInk,
+      color: const Color(0xFF111111),
       child: Padding(
         padding: EdgeInsets.fromLTRB(0, view.top + 64, 0, view.bottom + 12),
         child: ShowroomPhotoRatio(
@@ -219,7 +221,7 @@ class _StoryCompareStripState extends State<StoryCompareStrip> {
                           child: Icon(
                             Icons.swap_horiz,
                             size: 20,
-                            color: storyInk,
+                            color: Color(0xFF111111),
                           ),
                         ),
                       ),
@@ -230,7 +232,7 @@ class _StoryCompareStripState extends State<StoryCompareStrip> {
                       bottom: 14,
                       child: Row(
                         children: [
-                          Text(
+                          AppText(
                             '시공 전',
                             style: TextStyle(
                               color: Colors.white,
@@ -242,7 +244,7 @@ class _StoryCompareStripState extends State<StoryCompareStrip> {
                             ),
                           ),
                           Spacer(),
-                          Text(
+                          AppText(
                             '시공 후',
                             style: TextStyle(
                               color: Colors.white,
@@ -278,13 +280,13 @@ class StoryKicker extends StatelessWidget {
     final double top = MediaQuery.paddingOf(context).top + 72;
     return Padding(
       padding: EdgeInsets.fromLTRB(28, top, 28, 0),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.4,
-          color: onDark ? const Color(0xCCFFFFFF) : const Color(0xFF8A8A8A),
+          color: onDark ? const Color(0xCCFFFFFF) : AppColors.textSecondary,
         ),
       ),
     );
@@ -328,7 +330,7 @@ class _StoryScrollCueState extends State<StoryScrollCue>
         child: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            AppText(
               '아래로 스크롤',
               style: TextStyle(
                 color: Colors.white,
@@ -379,7 +381,7 @@ class StoryHeroScene extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (space.isNotEmpty)
-                  Text(
+                  AppText(
                     space,
                     style: const TextStyle(
                       color: Color(0xE6FFFFFF),
@@ -389,7 +391,7 @@ class StoryHeroScene extends StatelessWidget {
                     ),
                   ),
                 if (space.isNotEmpty) const SizedBox(height: 8),
-                Text(
+                AppText(
                   story.title,
                   style: const TextStyle(
                     color: Colors.white,
@@ -455,18 +457,18 @@ class StorySituationScene extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               facts[i].$1,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF8A8A8A),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            AppText(
                               facts[i].$2,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.6,
@@ -481,12 +483,12 @@ class StorySituationScene extends StatelessWidget {
                                   case final String reading
                                   when reading.isNotEmpty) ...[
                                 const SizedBox(height: 6),
-                                Text(
+                                AppText(
                                   reading,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF8A8A8A),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -567,7 +569,7 @@ class _StoryBeforeAfterSceneState extends State<StoryBeforeAfterScene> {
                     child: SizedBox(
                       width: 36,
                       height: 36,
-                      child: Icon(Icons.swap_horiz, size: 20, color: storyInk),
+                      child: Icon(Icons.swap_horiz, size: 20, color: Color(0xFF111111)),
                     ),
                   ),
                 ),
@@ -577,7 +579,7 @@ class _StoryBeforeAfterSceneState extends State<StoryBeforeAfterScene> {
                   bottom: 14,
                   child: Row(
                     children: [
-                      Text(
+                      AppText(
                         '시공 전',
                         style: TextStyle(
                           color: Colors.white,
@@ -589,7 +591,7 @@ class _StoryBeforeAfterSceneState extends State<StoryBeforeAfterScene> {
                         ),
                       ),
                       Spacer(),
-                      Text(
+                      AppText(
                         '시공 후',
                         style: TextStyle(
                           color: Colors.white,
@@ -623,7 +625,7 @@ class StoryCostScene extends StatelessWidget {
     final String total = cost.total.trim();
     final String reading = CostFormattingViewModel.wonReading(total);
     return ColoredBox(
-      color: storyInk,
+      color: const Color(0xFF111111),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -644,7 +646,7 @@ class StoryCostScene extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const AppText(
                               '예산',
                               style: TextStyle(
                                 fontSize: 13,
@@ -653,7 +655,7 @@ class StoryCostScene extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            AppText(
                               total,
                               style: const TextStyle(
                                 color: Colors.white,
@@ -665,7 +667,7 @@ class StoryCostScene extends StatelessWidget {
                             ),
                             if (reading.isNotEmpty) ...[
                               const SizedBox(height: 6),
-                              Text(
+                              AppText(
                                 reading,
                                 style: const TextStyle(
                                   color: Color(0xFFB5B5B5),
@@ -687,7 +689,7 @@ class StoryCostScene extends StatelessWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 cost.lines[i].name,
                                 style: const TextStyle(
                                   color: Color(0xFFD0D0D0),
@@ -699,7 +701,7 @@ class StoryCostScene extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(
+                                AppText(
                                   cost.lines[i].amount,
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -713,7 +715,7 @@ class StoryCostScene extends StatelessWidget {
                                     case final String reading
                                     when reading.isNotEmpty) ...[
                                   const SizedBox(height: 2),
-                                  Text(
+                                  AppText(
                                     reading,
                                     style: const TextStyle(
                                       color: Color(0xFFB5B5B5),
@@ -769,9 +771,9 @@ class StoryGuideScene extends StatelessWidget {
                       start: 0.2 + i * 0.2,
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 22),
-                        child: Text(
+                        child: AppText(
                           lines[i],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
                             height: 1.35,

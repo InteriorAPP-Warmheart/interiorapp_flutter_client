@@ -10,6 +10,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_agenda.dart';
 import 'package:interiorapp_flutter_client/home/presentation/provider/home_agenda_provider.dart';
 import 'package:interiorapp_flutter_client/home/ui/widget/home_folder.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 광고 아래. 날짜에 맞춰 현장의 공정과 내가 할 일.
 class HomeSpaceDashboard extends StatelessWidget {
@@ -44,10 +45,12 @@ class _DutyBoardState extends ConsumerState<_DutyBoard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // 좁은 화면에서 글자를 키우면 날짜 칸이 다음 줄로 내려간다.
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
           children: <Widget>[
             for (var i = 0; i < agenda.days.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 4),
               _DayTab(
                 label: homeAgendaDayLabel(agenda.days[i], agenda.today),
                 count: agenda.countOn(agenda.days[i]),
@@ -59,8 +62,10 @@ class _DutyBoardState extends ConsumerState<_DutyBoard> {
           ],
         ),
         SizedBox(height: ResponsiveSize.subGap(context)),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // 글이 길어 한 칸이 늘어나면 옆 칸도 같은 높이로 맞춘다.
+        IntrinsicHeight(
+          child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (var i = 0; i < collections.length; i++) ...<Widget>[
               if (i > 0) const SizedBox(width: 8),
@@ -78,6 +83,7 @@ class _DutyBoardState extends ConsumerState<_DutyBoard> {
               ),
             ],
           ],
+        ),
         ),
       ],
     );
@@ -140,9 +146,9 @@ class _DayTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = selected ? AppColors.white : AppColors.textPrimary;
+    final Color ink = selected ? AppColors.onPrimary : AppColors.textPrimary;
     final Color countInk =
-        selected ? AppColors.white.withValues(alpha: 0.78) : AppColors.accent;
+        selected ? AppColors.onPrimary.withValues(alpha: 0.78) : AppColors.accent;
     return Material(
       color: selected ? AppColors.primary : const Color(0x00000000),
       borderRadius: BorderRadius.circular(999),
@@ -154,7 +160,7 @@ class _DayTab extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -164,7 +170,7 @@ class _DayTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 '$count',
                 style: TextStyle(
                   fontSize: 13 * fontScale,

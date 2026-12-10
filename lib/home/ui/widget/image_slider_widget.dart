@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/home/data/model/recommend_build_model.dart';
@@ -8,6 +9,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/hot_sh
 import 'package:interiorapp_flutter_client/home/presentation/provider/recommend_build_provider.dart';
 import 'package:interiorapp_flutter_client/home/ui/widget/image_slider_section.dart';
 import 'package:intl/intl.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 const BoxDecoration _photoScrim = BoxDecoration(
   gradient: LinearGradient(
@@ -153,19 +155,21 @@ class ImageSliderWidget {
               bottom: 0,
               child: Row(
                 children: [
-                  Expanded(child: SizedBox()),
+                  const Expanded(child: SizedBox()),
                   IconButton(
                     onPressed: () {
                       ref
                           .read(hotShowroomSliderVm.notifier)
                           .toggleFavoriteByIndex(item.id);
                     },
+                    // 쇼룸과 같은 하트를 쓴다. 찜하면 같은 색으로 채운다.
                     icon: Icon(
                       item.favoriteStatus
-                          ? Icons.bookmark
-                          : Icons.bookmark_border,
-                      color: Colors.white,
-                      size: 30,
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      color:
+                          item.favoriteStatus ? AppColors.like : Colors.white,
+                      size: 24,
                     ),
                   ),
                 ],
@@ -181,15 +185,15 @@ class ImageSliderWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: AppColors.fill,
                 borderRadius: BorderRadius.circular(6),
               ),
               constraints: const BoxConstraints(maxWidth: 220, minHeight: 20),
-              child: Text(
+              child: AppText(
                 item.themeName,
-                maxLines: 1,
+                maxLines: AppTextFit.nameLines(context),
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -208,11 +212,11 @@ class ImageSliderWidget {
                 const SizedBox(width: 6),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 120),
-                  child: Text(
+                  child: AppText(
                     item.userName,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -227,7 +231,7 @@ class ImageSliderWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const Text(
+                AppText(
                   '좋아요',
                   style: TextStyle(
                     fontSize: 12,
@@ -236,11 +240,9 @@ class ImageSliderWidget {
                   ),
                 ),
                 const SizedBox(width: 2),
-                Text(
+                AppText(
                   item.likeCount > 999 ? '999+' : item.likeCount.toString(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -280,19 +282,21 @@ class ImageSliderWidget {
               bottom: 0,
               child: Row(
                 children: [
-                  Expanded(child: SizedBox()),
+                  const Expanded(child: SizedBox()),
                   IconButton(
                     onPressed: () {
                       ref
                           .read(recommendBuildVm.notifier)
                           .toggleFavoriteByIndex(item.id);
                     },
+                    // 쇼룸과 같은 하트를 쓴다. 찜하면 같은 색으로 채운다.
                     icon: Icon(
                       item.favoriteStatus
-                          ? Icons.bookmark
-                          : Icons.bookmark_border,
-                      color: Colors.white,
-                      size: 30,
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      color:
+                          item.favoriteStatus ? AppColors.like : Colors.white,
+                      size: 24,
                     ),
                   ),
                 ],
@@ -309,29 +313,28 @@ class ImageSliderWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
+                Expanded(
+                  child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 4,
                   ),
-                  child: Text(
+                  child: AppText(
                     item.companyName,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  ),
                 ),
-                const Spacer(),
-                const Icon(Icons.star, color: AppColors.accent, size: 12),
+                Icon(Icons.star, color: AppColors.accent, size: 12),
                 const SizedBox(width: 2),
-                Text(
+                AppText(
                   item.rating.toString(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textPrimary,
@@ -339,22 +342,18 @@ class ImageSliderWidget {
                 ),
               ],
             ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Flexible(
-                  child: Text(
+                AppText(
                     item.buildAddress,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                ),
-                const SizedBox(
+                SizedBox(
                   height: 12,
                   child: VerticalDivider(
                     width: 10,
@@ -362,19 +361,15 @@ class ImageSliderWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                Flexible(
-                  child: Text(
+                AppText(
                     '시공기간 ${_formatBuildPeriod(item.buildPeriod)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                ),
-                const SizedBox(
+                SizedBox(
                   height: 12,
                   child: VerticalDivider(
                     width: 10,
@@ -382,18 +377,14 @@ class ImageSliderWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                Flexible(
-                  child: Text(
+                AppText(
                     '가격 약 ${_formatKrw(item.buildCost)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                ),
               ],
             ),
           ],

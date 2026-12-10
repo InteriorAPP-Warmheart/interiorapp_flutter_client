@@ -3,6 +3,8 @@ import 'package:interiorapp_flutter_client/build/domain/entity/construction_prog
 import 'package:interiorapp_flutter_client/build/domain/entity/site_photo_record.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SitePhotoStatusLabel extends StatelessWidget {
   const SitePhotoStatusLabel({
@@ -27,16 +29,16 @@ class SitePhotoStatusLabel extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             onPhoto
-                ? AppColors.white
+                ? AppColors.surface
                 : done
-                ? const Color(0x14687A5E)
+                ? AppColors.accent.withValues(alpha: 0.08)
                 : AppColors.surface,
         borderRadius: BorderRadius.circular(99),
         border: onPhoto || !done ? Border.all(color: AppColors.border) : null,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(
+        child: AppText(
           status.label,
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -71,7 +73,7 @@ class SitePhotoPreviewCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -92,7 +94,7 @@ class SitePhotoPreviewCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         record.placeLabel,
                         style: TextStyle(
                           fontSize: 16 * fontScale,
@@ -104,7 +106,7 @@ class SitePhotoPreviewCard extends StatelessWidget {
                       ),
                       if (record.detailLabel.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           record.detailLabel,
                           style: TextStyle(
                             fontSize: 14 * fontScale,
@@ -115,7 +117,7 @@ class SitePhotoPreviewCard extends StatelessWidget {
                       ],
                       if (showDate && record.takenOn.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           record.takenOn,
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -126,9 +128,9 @@ class SitePhotoPreviewCard extends StatelessWidget {
                       ],
                       if (record.note.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        AppText(
                           record.note,
-                          maxLines: 2,
+                          maxLines: AppTextFit.previewLines(context, 2),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13 * fontScale,

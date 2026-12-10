@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
@@ -9,6 +10,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/showro
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_board_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_feed_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 인기 쇼룸. 대표 사진 한 장을 가로로 넘긴다.
 class PopularShowroomCardList extends ConsumerWidget {
@@ -23,7 +25,7 @@ class PopularShowroomCardList extends ConsumerWidget {
         .toList(growable: false);
     if (items.isEmpty) {
       return const ShowroomFontScale(
-        child: SizedBox(height: 160, child: Center(child: Text('표시할 항목이 없어요'))),
+        child: SizedBox(height: 160, child: Center(child: AppText('표시할 항목이 없어요'))),
       );
     }
 
@@ -112,7 +114,7 @@ class _LookbookCard extends StatelessWidget {
                   item.favoriteStatus ? Icons.favorite : Icons.favorite_border,
                   color:
                       item.favoriteStatus
-                          ? const Color(0xFFFF4D6A)
+                          ? AppColors.like
                           : AppColors.white,
                   size: 24,
                   shadows: const [
@@ -132,9 +134,9 @@ class _LookbookCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     item.themeName,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12,
@@ -144,9 +146,9 @@ class _LookbookCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     item.title,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 18,
@@ -168,9 +170,9 @@ class _LookbookCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           item.userName,
-                          maxLines: 1,
+                          maxLines: AppTextFit.nameLines(context),
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 12,
@@ -184,7 +186,7 @@ class _LookbookCard extends StatelessWidget {
                       _LookbookCount(icon: Icons.favorite, label: likeLabel),
                       const SizedBox(width: 10),
                       _LookbookCount(
-                        icon: Icons.mode_comment,
+                        icon: Icons.mode_comment_outlined,
                         label: commentLabel,
                       ),
                       const SizedBox(width: 10),
@@ -217,7 +219,7 @@ class _LookbookCount extends StatelessWidget {
       children: [
         Icon(icon, size: 13, color: const Color(0xCCFFFFFF)),
         const SizedBox(width: 3),
-        Text(
+        AppText(
           label,
           maxLines: 1,
           softWrap: false,

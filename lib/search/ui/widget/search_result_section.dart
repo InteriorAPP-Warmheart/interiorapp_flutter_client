@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/search/data/model/search_result_model.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 enum SearchResultLayout { gallery, singleThumbnail, storeGrid }
 
@@ -50,12 +54,24 @@ class SearchResultSection extends StatelessWidget {
           crossAxisCount: gridCrossAxisCount,
           mainAxisSpacing: gridSpacing,
           crossAxisSpacing: gridSpacing,
-          mainAxisExtent: ResponsiveSize.cardHeight(
+          mainAxisExtent: math.max(
+            ResponsiveSize.cardHeight(
             context,
             columns: gridCrossAxisCount,
             horizontalGap: gridSpacing,
             horizontalPadding: gridHorizontalPadding,
             aspectRatio: 3 / 4,
+          ),
+            _StoreGridTile.extent(
+              context,
+              ResponsiveSize.cardHeight(
+                context,
+                columns: gridCrossAxisCount,
+                horizontalGap: gridSpacing,
+                horizontalPadding: gridHorizontalPadding,
+                aspectRatio: 1,
+              ),
+            ),
           ),
         ),
         itemCount: items.length,
@@ -149,8 +165,8 @@ class _SearchResultListTile extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   // 3 columns with two gaps of 6px each
-                  final double gap = 6;
-                  final double totalGaps = gap * 2;
+                  const double gap = 6;
+                  const double totalGaps = gap * 2;
                   final double itemWidth =
                       (constraints.maxWidth - totalGaps) / 3;
                   return Row(
@@ -174,7 +190,7 @@ class _SearchResultListTile extends StatelessWidget {
                                   )
                                   : ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
-                                    child: const ColoredBox(
+                                    child: ColoredBox(
                                       color: AppColors.imagePlaceholder,
                                     ),
                                   ),
@@ -199,7 +215,7 @@ class _SearchResultListTile extends StatelessWidget {
                               : Container(
                                 color: AppColors.imagePlaceholder,
                                 alignment: Alignment.center,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.image_not_supported,
                                   color: AppColors.textSecondary,
                                 ),
@@ -215,14 +231,14 @@ class _SearchResultListTile extends StatelessWidget {
                           text: item.title!,
                           searchQuery: searchQuery,
                           style: titleStyle,
-                          maxLines: 1,
+                          maxLines: AppTextFit.nameLines(context),
                         ),
                         const SizedBox(height: 2),
                         _HighlightText(
                           text: item.contentSnippet!,
                           searchQuery: searchQuery,
                           style: bodyStyle,
-                          maxLines: 1,
+                          maxLines: AppTextFit.previewLines(context),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -230,9 +246,10 @@ class _SearchResultListTile extends StatelessWidget {
                             _PublisherAvatar(url: item.publisherAvatarUrl),
                             const SizedBox(width: 8),
                             Flexible(
-                              child: Text(
+                              child: AppText(
                                 item.publisherNickname!,
                                 style: nameStyle,
+                                maxLines: AppTextFit.nameLines(context),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -250,14 +267,14 @@ class _SearchResultListTile extends StatelessWidget {
                 text: item.title!,
                 searchQuery: searchQuery,
                 style: titleStyle,
-                maxLines: 1,
+                maxLines: AppTextFit.nameLines(context),
               ),
               const SizedBox(height: 3),
               _HighlightText(
                 text: item.contentSnippet!,
                 searchQuery: searchQuery,
                 style: bodyStyle,
-                maxLines: 1,
+                maxLines: AppTextFit.previewLines(context),
               ),
               const SizedBox(height: 6),
               Row(
@@ -265,9 +282,10 @@ class _SearchResultListTile extends StatelessWidget {
                   _PublisherAvatar(url: item.publisherAvatarUrl),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(
+                    child: AppText(
                       item.publisherNickname!,
                       style: nameStyle,
+                      maxLines: AppTextFit.nameLines(context),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -293,7 +311,7 @@ class _PublisherAvatar extends StatelessWidget {
       backgroundColor: AppColors.primary.withValues(alpha: 0.08),
       backgroundImage: url == null ? null : NetworkImage(url!),
       child: url == null
-          ? const Icon(Icons.person, size: 14, color: AppColors.primary)
+          ? Icon(Icons.person, size: 14, color: AppColors.primary)
           : null,
     );
   }
@@ -319,7 +337,7 @@ class _ImageTile extends StatelessWidget {
               Container(
                 color: const Color(0xE60B1F38),
                 alignment: Alignment.center,
-                child: Text(
+                child: AppText(
                   overlayText!,
                   style: const TextStyle(
                     color: AppColors.white,
@@ -346,6 +364,16 @@ class _StoreGridTile extends StatelessWidget {
   final void Function(SearchResultModel item)? onTap;
   final String? searchQuery;
 
+  /// 정사각 사진 아래 이름과 설명이 늘어난 줄 수만큼 칸을 잡는다.
+  static double extent(BuildContext context, double imageSide) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    return imageSide +
+        10 +
+        scaler.scale(14 * fontScale) * 1.4 * AppTextFit.nameLines(context) +
+        scaler.scale(12 * fontScale) * 1.4 * AppTextFit.previewLines(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
@@ -365,7 +393,7 @@ class _StoreGridTile extends StatelessWidget {
                       : Container(
                         color: AppColors.imagePlaceholder,
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.image_not_supported,
                           color: AppColors.textSecondary,
                         ),
@@ -373,14 +401,14 @@ class _StoreGridTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             item.publisherNickname!,
             style: TextStyle(
               fontSize: 14 * fontScale,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
-            maxLines: 1,
+            maxLines: AppTextFit.nameLines(context),
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
@@ -391,7 +419,7 @@ class _StoreGridTile extends StatelessWidget {
               fontSize: 12 * fontScale,
               color: AppColors.textSecondary,
             ),
-            maxLines: 1,
+            maxLines: AppTextFit.previewLines(context),
           ),
         ],
       ),
@@ -417,7 +445,7 @@ class _HighlightText extends StatelessWidget {
   Widget build(BuildContext context) {
     // 검색어가 없거나 비어있으면 일반 Text 반환
     if (searchQuery == null || searchQuery!.trim().isEmpty) {
-      return Text(
+      return AppText(
         text,
         style: style,
         maxLines: maxLines,
@@ -441,7 +469,7 @@ class _HighlightText extends StatelessWidget {
     }
     
     if (!hasMatch) {
-      return Text(
+      return AppText(
         text,
         style: style,
         maxLines: maxLines,
@@ -454,8 +482,8 @@ class _HighlightText extends StatelessWidget {
       backgroundColor: AppColors.primary.withValues(alpha: 0.12),
       fontWeight: FontWeight.w700,
       color: AppColors.primary,
-    ) ?? const TextStyle(
-      backgroundColor: Color(0x1F0B1F38),
+    ) ?? TextStyle(
+      backgroundColor: AppColors.primary.withValues(alpha: 0.12),
       fontWeight: FontWeight.w700,
       color: AppColors.primary,
     );

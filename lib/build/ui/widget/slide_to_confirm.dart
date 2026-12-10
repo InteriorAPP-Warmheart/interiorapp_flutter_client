@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 잠금 해제처럼 밀어 끝을 넘기면 [onCompleted]를 부른다.
 /// 거절되면 손잡이가 처음으로 돌아온다.
@@ -92,15 +94,16 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                         0,
                         1,
                       ),
-                      child: Text(
+                      child: FitLabel(
+                        alignment: Alignment.center,
+                        child: AppText(
                         widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.white,
+                          color: AppColors.onPrimary,
                         ),
+                      ),
                       ),
                     ),
                   ),
@@ -118,7 +121,7 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                     onHorizontalDragEnd: (_) => _finish(max),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        color: AppColors.onPrimary,
                         shape: BoxShape.circle,
                         boxShadow: const [
                           BoxShadow(

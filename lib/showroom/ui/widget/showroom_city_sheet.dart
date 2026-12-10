@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_city_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 Future<String?> showShowroomCitySheet(BuildContext context, {String? current}) {
   return showModalBottomSheet<String>(
@@ -64,15 +65,15 @@ class _ShowroomCitySheetState extends State<_ShowroomCitySheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.border,
+              color: AppColors.handle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
+              child: AppText(
                 '어디를 볼까요?',
                 style: TextStyle(
                   fontSize: 18,
@@ -92,7 +93,7 @@ class _ShowroomCitySheetState extends State<_ShowroomCitySheet> {
                 hintText: '시·도 이름',
                 isDense: true,
                 filled: true,
-                fillColor: const Color(0xFFF4F5F7),
+                fillColor: AppColors.fill,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -104,8 +105,8 @@ class _ShowroomCitySheetState extends State<_ShowroomCitySheet> {
           Expanded(
             child:
                 groups.isEmpty
-                    ? const Center(
-                      child: Text(
+                    ? Center(
+                      child: AppText(
                         '해당하는 시가 없어요',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
@@ -167,22 +168,22 @@ class _RegionHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               children: [
-                Text(
+                AppText(
                   name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
-                    color: AppColors.white,
+                    color: AppColors.onPrimary,
                   ),
                 ),
                 const Spacer(),
-                Text(
+                AppText(
                   '$count',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.white.withValues(alpha: 0.8),
+                    color: AppColors.onPrimary.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -210,7 +211,7 @@ class _CityTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 8),
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
             left: BorderSide(color: AppColors.primary, width: 4),
           ),
@@ -224,7 +225,7 @@ class _CityTile extends StatelessWidget {
             dense: true,
             visualDensity: VisualDensity.compact,
             contentPadding: const EdgeInsets.only(left: 16, right: 12),
-            title: Text(
+            title: AppText(
               city,
               style: TextStyle(
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -233,7 +234,7 @@ class _CityTile extends StatelessWidget {
             ),
             trailing:
                 selected
-                    ? const Icon(
+                    ? Icon(
                       Icons.check,
                       color: AppColors.primary,
                       size: 20,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_ratio.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 시공 전 사진 위로 시공 후가 쓸리듯 넘어갔다가, 다시 전으로 돌아온다.
 class ShowroomWipeCompare extends StatefulWidget {
@@ -179,11 +181,11 @@ class _FigureFooter extends StatelessWidget {
               : Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       caption,
-                      maxLines: 2,
+                      maxLines: AppTextFit.previewLines(context, 2),
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.4,
                         fontWeight: FontWeight.w400,
@@ -221,7 +223,7 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (url.isEmpty) return const ColoredBox(color: AppColors.imagePlaceholder);
+    if (url.isEmpty) return ColoredBox(color: AppColors.imagePlaceholder);
     return ColoredBox(
       color: AppColors.imagePlaceholder,
       child: AppNetworkImage(url: url, fit: BoxFit.contain),
@@ -247,7 +249,7 @@ class ShowroomCompareBadge extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          child: Text(
+          child: AppText(
             label,
             style: const TextStyle(
               color: Colors.white,
@@ -352,7 +354,7 @@ class _ToggleSide extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Center(
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 12,

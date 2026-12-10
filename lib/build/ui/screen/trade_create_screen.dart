@@ -10,6 +10,8 @@ import 'package:interiorapp_flutter_client/build/presentation/provider/build_pro
 import 'package:interiorapp_flutter_client/build/ui/screen/trade_detail_screen.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 입지 선정에서 저장해 두는 곳. 성공 여부를 묻거나 점수를 만들지 않는다.
 class TradeCreateScreen extends ConsumerStatefulWidget {
@@ -53,11 +55,17 @@ class _TradeCreateScreenState extends ConsumerState<TradeCreateScreen> {
   String _coverPhoto = '';
   String? _error;
 
+  /// 화면을 열었을 때의 내용. 바뀐 것이 있는지 볼 때 견준다.
+  late String _opened;
+
   @override
   void initState() {
     super.initState();
     final TradeCandidate? initial = widget.initial;
-    if (initial == null) return;
+    if (initial == null) {
+      _opened = _signature();
+      return;
+    }
     _id = initial.id;
     _name.text = initial.name;
     _address.text = initial.address;
@@ -86,6 +94,7 @@ class _TradeCreateScreenState extends ConsumerState<TradeCreateScreen> {
       _industry = TradeChoices.industryOther;
       _industryNote.text = initial.industry;
     }
+    _opened = _signature();
   }
 
   @override
@@ -154,7 +163,7 @@ class _TradeCreateScreenState extends ConsumerState<TradeCreateScreen> {
       if (_parking == null) return '주차를 골라 주세요';
       if (_sameIndustry == null) return '같은 업종이 얼마나 있는지 골라 주세요';
       if (_timeBand == null) return '붐비는 시간대를 골라 주세요';
-      if (_visitor == null) return '주로 누가 오는지 골라 주세요';
+      if (_visitor == null) return '주로 누가 지나는지 골라 주세요';
     }
     return null;
   }
@@ -171,7 +180,65 @@ class _TradeCreateScreenState extends ConsumerState<TradeCreateScreen> {
       });
       return;
     }
+    _leaveForm();
+  }
+
+  /// 적은 내용이 있으면 나가기 전에 한 번 묻는다. 상담준비, 쇼룸 글쓰기와 같다.
+  Future<void> _leaveForm() async {
+    if (!_isDirty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final bool? leave = await showAppDialog<bool>(
+      context: context,
+      title: '작성을 그만할까요?',
+      message: '지금 나가면 적은 내용이 저장되지 않아요.',
+      actions:
+          (BuildContext dialogContext) => [
+            AppButton(
+              label: '계속 작성',
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+            ),
+            AppButton(
+              label: '나가기',
+              variant: AppButtonVariant.secondary,
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+            ),
+          ],
+    );
+    if (leave != true || !mounted) return;
     Navigator.of(context).pop();
+  }
+
+  /// 화면을 연 뒤로 바꾼 내용이 있는지.
+  bool get _isDirty => _signature() != _opened;
+
+  String _signature() {
+    return <Object?>[
+      _name.text,
+      _industry,
+      _industryNote.text,
+      _address.text,
+      _detailAddress.text,
+      _area.text,
+      _areaUnknown,
+      _landmark.text,
+      _nearbyTrades.text,
+      _deposit.text,
+      _rent.text,
+      _maintenance.text,
+      _premium.text,
+      _reason.text,
+      _access,
+      _transit,
+      _parking,
+      _sameIndustry,
+      _timeBand,
+      _visitor,
+      _rentUnknown,
+      _interiorNotes.join(','),
+      _coverPhoto,
+    ].join('\u0001');
   }
 
   void _next() {
@@ -221,19 +288,17 @@ class _TradeCreateScreenState extends ConsumerState<TradeCreateScreen> {
     final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return PopScope(
-      canPop: _saved || _step == 0,
+      // 적은 내용이 있을 수 있으니 뒤로가기는 늘 [_back]을 거친다.
+      canPop: _saved,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop || _saved) return;
-        setState(() {
-          _step -= 1;
-          _error = null;
-        });
+        _back();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          title: Text(
+        appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+          title: AppText(
             _saved
                 ? '저장한 입지'
                 : widget.initial == null
@@ -626,10 +691,10 @@ class _ErrorLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
-            const Icon(Icons.error_outline, size: 18, color: AppColors.error),
+            Icon(Icons.error_outline, size: 18, color: AppColors.error),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: AppText(
                 text,
                 style: TextStyle(
                   fontSize: 14 * fontScale,

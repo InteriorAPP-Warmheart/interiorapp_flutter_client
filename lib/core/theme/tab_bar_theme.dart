@@ -41,7 +41,7 @@ class AppTabBarTheme {
     ],
   );
 
-  static Color get selectedColor => AppColors.white;
+  static Color get selectedColor => AppColors.onPrimary;
   static Color get unselectedColor => AppColors.textSecondary;
 
   static Decoration get indicator => const _SelectedTabPill();

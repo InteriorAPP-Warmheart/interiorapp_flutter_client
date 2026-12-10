@@ -185,27 +185,27 @@ class _CallNotice extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     label,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xB3FFFFFF),
+                      color: AppColors.onPrimary.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AppText(
                     title,
                     style: TextStyle(
-                      fontSize: 17 * fontScale,
+                      fontSize: 18 * fontScale,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  AppText(
                     phone.trim().isEmpty
                         ? '계정에 등록된 번호로 연락드려요. 마이페이지에서 번호를 확인해 주세요.'
                         : '계정에 등록된 번호로 연락드려요 · ${_phoneText(phone)}',
@@ -213,7 +213,7 @@ class _CallNotice extends StatelessWidget {
                       fontSize: 14 * fontScale,
                       height: 1.45,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xCCFFFFFF),
+                      color: AppColors.onPrimary.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -302,17 +302,17 @@ class _PhoneMark extends StatelessWidget {
             opacity: (1 - ring) * 0.4,
             child: Transform.scale(
               scale: 0.7 + ring * 0.55,
-              child: const DecoratedBox(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                 ),
-                child: SizedBox.square(dimension: 52),
+                child: const SizedBox.square(dimension: 52),
               ),
             ),
           ),
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.accent,
               shape: BoxShape.circle,
             ),
@@ -320,9 +320,9 @@ class _PhoneMark extends StatelessWidget {
               dimension: 44,
               child: Transform.rotate(
                 angle: angle,
-                child: const Icon(
+                child: Icon(
                   Icons.phone_outlined,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                   size: 22,
                 ),
               ),

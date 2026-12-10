@@ -11,6 +11,7 @@ import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_dia
 import 'package:interiorapp_flutter_client/home/domain/home_agenda.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_todo.dart';
 import 'package:interiorapp_flutter_client/home/presentation/provider/home_todo_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 할 일을 적거나 고친다. [todo]가 없으면 [day]에 새로 적는다.
 Future<void> showHomeTodoEditor(
@@ -130,14 +131,14 @@ class _HomeTodoEditorState extends ConsumerState<HomeTodoEditor> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD9D9D9),
+                      color: AppColors.handle,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  _editing ? '할 일 고치기' : '할 일 적기',
+                AppText(
+                  _editing ? '할 일 수정' : '할 일 적기',
                   style: TextStyle(
                     fontSize: 18 * fontScale,
                     fontWeight: FontWeight.w700,
@@ -219,7 +220,7 @@ class _HomeTodoEditorState extends ConsumerState<HomeTodoEditor> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: Text(
+                          child: AppText(
                             '지우기',
                             style: TextStyle(
                               fontSize: 15 * fontScale,
@@ -232,7 +233,7 @@ class _HomeTodoEditorState extends ConsumerState<HomeTodoEditor> {
                     ],
                     Expanded(
                       child: AppButton(
-                        label: _editing ? '고치기' : '적어 두기',
+                        label: _editing ? '수정' : '적어 두기',
                         onPressed: _valid ? _save : null,
                       ),
                     ),
@@ -262,7 +263,7 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       text,
       style: TextStyle(
         fontSize: 13 * fontScale,

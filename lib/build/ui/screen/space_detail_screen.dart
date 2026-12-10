@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
@@ -7,6 +8,7 @@ import 'package:interiorapp_flutter_client/build/presentation/vm/space_board_vm.
 import 'package:interiorapp_flutter_client/build/ui/widget/project_progress_view.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SpaceDetailScreen extends ConsumerWidget {
   const SpaceDetailScreen({super.key, required this.projectId});
@@ -22,8 +24,8 @@ class SpaceDetailScreen extends ConsumerWidget {
         ref.watch(myPageUserVmProvider.select((user) => user?.phone)) ?? '';
     if (project == null) {
       return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text('현장을 찾지 못했어요')),
+        appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), ),
+        body: const Center(child: AppText('현장을 찾지 못했어요')),
       );
     }
 

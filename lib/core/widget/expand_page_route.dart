@@ -1,6 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 
 /// 카드를 누르면 그 카드 자리에서 화면이 커지며 열린다. 닫을 때는 카드 자리로 돌아간다.
 ///
@@ -11,9 +12,10 @@ void openExpandedPage(
   BuildContext context,
   WidgetBuilder page, {
   Widget? cover,
-  Color background = Colors.white,
+  Color? background,
   double radius = 16,
 }) {
+  background ??= AppColors.surface;
   final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
   final Rect? source = _cardRectInNavigator(context, navigator);
   navigator.push<void>(

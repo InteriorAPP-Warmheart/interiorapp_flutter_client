@@ -10,6 +10,7 @@ import 'package:interiorapp_flutter_client/build/ui/screen/space_detail_screen.d
 import 'package:interiorapp_flutter_client/build/ui/widget/ongoing_space_pager.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/space_cover_editor.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/fill_or_scroll.dart';
 import 'package:interiorapp_flutter_client/core/widget/consult_button.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/theme/tab_bar_theme.dart';
@@ -17,10 +18,12 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/adaptive_frame.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 내공간 탭. 공간이 있으면 그 공간을 이미지 히어로로 보여 주고,
-/// 아무것도 없으면 상담으로 들어오는 시작 화면을 보여 준다. 세로 스크롤은 없다.
+/// 아무것도 없으면 상담으로 들어오는 시작 화면을 보여 준다. 세로가 충분하면 스크롤은 없다.
 class BuildScreen extends ConsumerWidget {
   const BuildScreen({super.key});
 
@@ -92,7 +95,8 @@ class BuildScreen extends ConsumerWidget {
           padding.right,
           bottomGap,
         ),
-        child: content,
+        // 한 화면에 맞춘 배치다. 세로가 모자란 기기(플립 바깥 화면, 가로 모드)에서는 스크롤한다.
+        child: FillOrScroll(minHeight: 600, child: content),
       ),
     );
   }
@@ -140,10 +144,8 @@ class _SpaceDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        AppText(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 22 * fontScale,
             fontWeight: FontWeight.w700,
@@ -191,17 +193,25 @@ class _FinishedStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppWindow window = AppWindow.of(context);
-    final double stripHeight =
+    final double baseHeight =
         window.isExpanded
             ? 136
             : window.isMedium
             ? 120
             : 104;
+    // 이름이 여러 줄로 늘어나도 사진 아래에 다 들어가게 줄 높이를 키운다.
+    final double nameHeight =
+        MediaQuery.textScalerOf(context).scale(14 * fontScale) *
+            1.3 *
+            AppTextFit.nameLines(context) +
+        48;
+    final double stripHeight =
+        nameHeight > baseHeight ? nameHeight : baseHeight;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        AppText(
           '마친 공간',
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -273,7 +283,7 @@ class _NewSpaceBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.7),
+        border: Border.all(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(6),
@@ -294,7 +304,7 @@ class _NewSpaceBar extends StatelessWidget {
                             color: AppColors.primary.withValues(alpha: 0.07),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 36,
                             height: 36,
                             child: Icon(
@@ -310,10 +320,8 @@ class _NewSpaceBar extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppText(
                                 '상담 전 준비',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
                                   fontWeight: FontWeight.w700,
@@ -322,10 +330,8 @@ class _NewSpaceBar extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              AppText(
                                 caption,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12 * fontScale,
                                   fontWeight: FontWeight.w500,
@@ -335,7 +341,7 @@ class _NewSpaceBar extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
                           color: AppColors.textSecondary,
                           size: 18,
@@ -404,7 +410,7 @@ class _StartHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
+                AppText(
                   '이제, 당신의 공간을\n시작할 차례예요',
                   style: TextStyle(
                     fontSize: 26 * fontScale,
@@ -415,7 +421,7 @@ class _StartHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                AppText(
                   '매장, 사무실, 어떤 공간이든 상담부터 함께해요.',
                   style: TextStyle(
                     fontSize: 14 * fontScale,
@@ -444,10 +450,8 @@ class _StartHero extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
-                            child: Text(
+                            child: AppText(
                               hasPrep ? '새 공간 준비 이어서 보기' : '상담 준비 · 입지 선정 보기',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13 * fontScale,
                                 fontWeight: FontWeight.w600,

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_logo.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -59,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.brand,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,7 +83,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 40),
-                  child: Text(
+                  child: AppText(
                     '간단하고 맛있는 인테리어',
                     textAlign: TextAlign.center,
                     style: TextStyle(

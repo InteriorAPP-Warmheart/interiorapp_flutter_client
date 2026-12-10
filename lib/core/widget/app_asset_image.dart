@@ -16,8 +16,8 @@ class AppAssetImage extends StatelessWidget {
     this.gaplessPlayback = false,
     this.excludeFromSemantics = false,
     this.semanticLabel,
-    this.placeholderColor = AppColors.imagePlaceholder,
-  });
+    Color? placeholderColor,
+  }) : _placeholderColor = placeholderColor;
 
   final String asset;
   final double? width;
@@ -30,7 +30,8 @@ class AppAssetImage extends StatelessWidget {
   final bool gaplessPlayback;
   final bool excludeFromSemantics;
   final String? semanticLabel;
-  final Color placeholderColor;
+  final Color? _placeholderColor;
+  Color get placeholderColor => _placeholderColor ?? AppColors.imagePlaceholder;
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +68,11 @@ class AppAssetImage extends StatelessWidget {
 class MissingAssetPlaceholder extends StatelessWidget {
   const MissingAssetPlaceholder({
     super.key,
-    this.color = AppColors.imagePlaceholder,
-  });
+    Color? color,
+  }) : _color = color;
 
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.imagePlaceholder;
 
   @override
   Widget build(BuildContext context) {

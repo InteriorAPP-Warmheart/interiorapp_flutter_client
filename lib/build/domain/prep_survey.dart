@@ -262,11 +262,11 @@ abstract final class PrepSurvey {
 
   static const PrepQuestion period = PrepQuestion(
     id: 'period',
-    title: '희망공사기간',
+    title: '희망 공사기간',
     help: '공사가 진행됨에 따라 인건비가 늘어나요. 희망하는 공사의 진행 기간을 골라 주세요. 상담을 통해 기간은 달라질 수 있어요.',
     choices: ['1개월 이내', '1개월', '2개월', PrepLabels.periodUndecided],
     required: true,
-    emptyMessage: '희망공사기간을 골라 주세요',
+    emptyMessage: '희망 공사기간을 골라 주세요',
   );
 
   static const PrepQuestion detailsIntro = PrepQuestion(

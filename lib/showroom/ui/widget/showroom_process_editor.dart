@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 본문에 넣는 현장 기록. 공정, 내용, 사진, 순서를 이 카드 안에서 고친다.
 class ShowroomProcessCard extends StatelessWidget {
@@ -45,9 +47,9 @@ class ShowroomProcessCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F1F3),
+        color: AppColors.fill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD5D8DE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 2, 4, 10),
@@ -56,7 +58,7 @@ class ShowroomProcessCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Text(
+                AppText(
                   '현장 기록',
                   style: TextStyle(
                     fontSize: 12,
@@ -77,9 +79,9 @@ class ShowroomProcessCard extends StatelessWidget {
                 ),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.only(right: 6),
-              child: Text(
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: AppText(
                 '위에서 아래로 공사가 이어져요. 손잡이를 끌어 순서를 바꿔요.',
                 style: TextStyle(
                   fontSize: 12,
@@ -99,7 +101,7 @@ class ShowroomProcessCard extends StatelessWidget {
                     minimumSize: const Size(0, 32),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
+                  child: const AppText(
                     '기록에서 불러오기',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
@@ -367,8 +369,8 @@ class _ProcessEditorState extends State<_ProcessEditor> {
                 children: [
                   ReorderableDragStartListener(
                     index: index,
-                    child: const Padding(
-                      padding: EdgeInsets.only(top: 22, right: 2),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 22, right: 2),
                       child: Icon(
                         Icons.drag_handle,
                         size: 20,
@@ -424,7 +426,7 @@ class _ProcessEditorState extends State<_ProcessEditor> {
             child: InkWell(
               onTap: _add,
               borderRadius: BorderRadius.circular(12),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 44,
                 height: 44,
                 child: Icon(Icons.add, color: AppColors.textPrimary),
@@ -458,7 +460,7 @@ class _ProcessPhotoWell extends StatelessWidget {
             child:
                 filled
                     ? AppNetworkImage(url: url)
-                    : const Icon(
+                    : Icon(
                       Icons.add_photo_alternate_outlined,
                       size: 20,
                       color: AppColors.textSecondary,
@@ -486,37 +488,16 @@ class _ProcessField extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      decoration: InputDecoration(
-        isDense: true,
-        hintText: hint,
-        hintStyle: const TextStyle(
-          fontSize: 13,
-          color: Color(0xFFB0B6BE),
-          fontWeight: FontWeight.w500,
-        ),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primary),
-        ),
+      decoration: appInputDecoration(
+        context,
+        hint: hint,
+        tone: AppInputTone.outlined,
+        fontSize: 14,
       ),
     );
   }

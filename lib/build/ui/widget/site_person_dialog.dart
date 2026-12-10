@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dar
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 void showSiteSupervisorDialog(BuildContext context, SiteSupervisor person) {
   showDialog<void>(
@@ -82,7 +83,7 @@ class SitePersonAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0x140B1F38),
+        color: AppColors.primary.withValues(alpha: 0.08),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -95,7 +96,7 @@ class SitePersonAvatar extends StatelessWidget {
                     size: size * 0.42,
                     color: AppColors.primary,
                   )
-                  : Text(
+                  : AppText(
                     initial,
                     style: TextStyle(
                       fontSize: size * 0.36 * fontScale,
@@ -166,7 +167,7 @@ class _PersonDialog extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 32,
                           height: 32,
                           child: Icon(
@@ -186,7 +187,7 @@ class _PersonDialog extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  AppText(
                     name,
                     style: TextStyle(
                       fontSize: 20 * fontScale,
@@ -198,7 +199,7 @@ class _PersonDialog extends StatelessWidget {
                   ),
                   if (bio.trim().isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(
+                    AppText(
                       bio.trim(),
                       style: TextStyle(
                         fontSize: 14 * fontScale,
@@ -209,7 +210,7 @@ class _PersonDialog extends StatelessWidget {
                   ],
                   if (shown.isNotEmpty) ...[
                     const SizedBox(height: 14),
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.border,
@@ -242,20 +243,20 @@ class _DialogPortrait extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 4 / 5,
       child: ColoredBox(
-        color: const Color(0x140B1F38),
+        color: AppColors.primary.withValues(alpha: 0.08),
         child:
             imageUrl.isEmpty
                 ? Center(
                   child:
                       initial.isEmpty
-                          ? const Icon(
+                          ? Icon(
                             Icons.person_outline,
                             size: 42,
                             color: AppColors.primary,
                           )
-                          : Text(
+                          : AppText(
                             initial,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 40,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -290,7 +291,7 @@ class _FactLine extends StatelessWidget {
       children: [
         SizedBox(
           width: 52,
-          child: Text(
+          child: AppText(
             fact.label,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -302,7 +303,7 @@ class _FactLine extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
+          child: AppText(
             fact.value.trim(),
             style: TextStyle(
               fontSize: 15 * fontScale,

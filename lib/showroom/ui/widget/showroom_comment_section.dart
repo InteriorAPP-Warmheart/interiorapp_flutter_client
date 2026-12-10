@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
@@ -11,6 +14,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/showro
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_member_screen.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gallery.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 표지처럼 댓글 수를 알아야 하는 머리글.
 typedef ShowroomBoardHeader =
@@ -185,7 +189,7 @@ class _ShowroomBoardWithCommentsState
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('${comment.name}님의 댓글을 신고했어요')));
+    ).showSnackBar(SnackBar(content: AppText('${comment.name}님의 댓글을 신고했어요')));
   }
 
   void _openAll() {
@@ -270,7 +274,7 @@ class _ShowroomBoardWithCommentsState
                     children: [
                       ...widget.leading,
                       const SizedBox(height: 20),
-                      const Divider(
+                      Divider(
                         height: 1,
                         thickness: 1,
                         color: AppColors.border,
@@ -283,9 +287,9 @@ class _ShowroomBoardWithCommentsState
                           children: [
                             Row(
                               children: [
-                                Text(
+                                AppText(
                                   '댓글 $_total',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.3,
@@ -297,7 +301,7 @@ class _ShowroomBoardWithCommentsState
                                   GestureDetector(
                                     onTap: _openAll,
                                     behavior: HitTestBehavior.opaque,
-                                    child: const Text(
+                                    child: AppText(
                                       '모두 보기',
                                       style: TextStyle(
                                         fontSize: 14,
@@ -312,7 +316,7 @@ class _ShowroomBoardWithCommentsState
                             if (!_ready)
                               const SizedBox.shrink()
                             else if (_comments.isEmpty)
-                              const Text(
+                              AppText(
                                 '첫 댓글을 남겨 주세요',
                                 style: TextStyle(
                                   fontSize: 15,
@@ -376,19 +380,19 @@ const double _dockIconLike = 22;
 const double _dockIconComment = 20;
 const double _dockScrollSlot = 44;
 
-const TextStyle _dockLikeStyle = TextStyle(
+TextStyle get _dockLikeStyle => TextStyle(
   fontSize: 13,
   fontWeight: FontWeight.w700,
   color: AppColors.textPrimary,
 );
 
-const TextStyle _dockLabelStyle = TextStyle(
+TextStyle get _dockLabelStyle => TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w700,
   color: AppColors.textPrimary,
 );
 
-const TextStyle _dockCountStyle = TextStyle(
+TextStyle get _dockCountStyle => TextStyle(
   fontSize: 13,
   fontWeight: FontWeight.w600,
   color: AppColors.textSecondary,
@@ -463,7 +467,7 @@ BoxDecoration showroomReadingDockDecoration(double height, {double? radius}) {
   return BoxDecoration(
     color: AppColors.background,
     borderRadius: BorderRadius.circular(radius ?? height / 2),
-    border: Border.all(color: const Color(0xFFD3D8E0)),
+    border: Border.all(color: AppColors.border),
     boxShadow: const [
       BoxShadow(color: Color(0x2A0B1F38), blurRadius: 22, offset: Offset(0, 8)),
       BoxShadow(color: Color(0x140B1F38), blurRadius: 3, offset: Offset(0, 1)),
@@ -560,7 +564,7 @@ class _AllCommentsSheetState extends State<_AllCommentsSheet> {
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: AppColors.border,
+            color: AppColors.handle,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -568,9 +572,9 @@ class _AllCommentsSheetState extends State<_AllCommentsSheet> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: AppText(
               '댓글 ${widget.total}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
@@ -711,9 +715,9 @@ class _ShowroomCommentCard extends StatelessWidget {
                   children: [
                     Container(width: 24, height: 1, color: AppColors.border),
                     const SizedBox(width: 10),
-                    Text(
+                    AppText(
                       expanded ? '답글 숨기기' : '답글 ${comment.replies.length}개 보기',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -786,9 +790,9 @@ class _ShowroomCommentRow extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => _openProfile(context),
                       behavior: HitTestBehavior.opaque,
-                      child: Text(
+                      child: AppText(
                         comment.name,
-                        maxLines: 1,
+                        maxLines: AppTextFit.nameLines(context),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: nameSize,
@@ -807,18 +811,18 @@ class _ShowroomCommentRow extends StatelessWidget {
                           color: AppColors.primary,
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 5,
                             vertical: 2,
                           ),
-                          child: Text(
+                          child: AppText(
                             '글쓴이',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               height: 1.1,
-                              color: AppColors.white,
+                              color: AppColors.onPrimary,
                             ),
                           ),
                         ),
@@ -839,7 +843,7 @@ class _ShowroomCommentRow extends StatelessWidget {
                 ),
               if (comment.body.isNotEmpty || comment.replyToName != null) ...[
                 if (comment.emoticon != null) const SizedBox(height: 8),
-                Text.rich(
+                AppText.rich(
                   TextSpan(
                     children: [
                       if (comment.replyToName != null)
@@ -874,9 +878,9 @@ class _ShowroomCommentRow extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Text(
+                  AppText(
                     _ago(comment.createdAt),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textSecondary,
@@ -886,7 +890,7 @@ class _ShowroomCommentRow extends StatelessWidget {
                   GestureDetector(
                     onTap: onReply,
                     behavior: HitTestBehavior.opaque,
-                    child: const Text(
+                    child: AppText(
                       '답글',
                       style: TextStyle(
                         fontSize: 12,
@@ -903,8 +907,8 @@ class _ShowroomCommentRow extends StatelessWidget {
         GestureDetector(
           onTap: onReport,
           behavior: HitTestBehavior.opaque,
-          child: const Padding(
-            padding: EdgeInsets.only(left: 12, top: 1),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12, top: 1),
             child: Icon(
               Icons.more_horiz,
               size: 18,
@@ -938,8 +942,8 @@ class _ReadingDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color heart = Color(0xFFFF4D6A);
-    final double height = showroomReadingDockHeight;
+    const Color heart = AppColors.like;
+    const double height = showroomReadingDockHeight;
     final TextStyle base = DefaultTextStyle.of(context).style;
     final ({double like, double comment, double width}) slots = _dockSlots(
       likes: likes,
@@ -975,7 +979,7 @@ class _ReadingDock extends StatelessWidget {
                             ),
                             if (likes.isNotEmpty) ...[
                               const SizedBox(width: 6),
-                              Text(
+                              AppText(
                                 likes,
                                 style: _dockStyle(_dockLikeStyle, base),
                               ),
@@ -987,25 +991,29 @@ class _ReadingDock extends StatelessWidget {
                       _DockTap(
                         width: slots.comment,
                         onTap: onOpenComments,
-                        child: Row(
+                        // 칸 폭이 정해져 있다. 글자가 커서 안 들어가면 잘리지 않게 통째로 줄인다.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.mode_comment_outlined,
                               size: _dockIconComment,
                               color: AppColors.textPrimary,
                             ),
                             const SizedBox(width: 6),
-                            Text(
+                            AppText(
                               '댓글',
                               style: _dockStyle(_dockLabelStyle, base),
                             ),
                             const SizedBox(width: 6),
-                            Text(
+                            AppText(
                               '$commentCount',
                               style: _dockStyle(_dockCountStyle, base),
                             ),
                           ],
+                        ),
                         ),
                       ),
                       const _DockDivider(),
@@ -1052,7 +1060,7 @@ class _DockDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 1,
       height: 18,
       child: ColoredBox(color: AppColors.border),
@@ -1150,7 +1158,7 @@ class _ComposerBarState extends State<_ComposerBar> {
     final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final double bottom =
         keyboard > 0 ? 12 : showroomReadingDockBottom(context);
-    final double radius = showroomReadingDockHeight / 2;
+    const double radius = showroomReadingDockHeight / 2;
     return Padding(
       padding: EdgeInsets.fromLTRB(0, 8, 0, bottom),
       child: Align(
@@ -1168,9 +1176,9 @@ class _ComposerBarState extends State<_ComposerBar> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             '$replyName님에게 답글',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
@@ -1180,7 +1188,7 @@ class _ComposerBarState extends State<_ComposerBar> {
                         GestureDetector(
                           onTap: widget.onCancelReply,
                           behavior: HitTestBehavior.opaque,
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
                             size: 16,
                             color: AppColors.textSecondary,
@@ -1261,10 +1269,10 @@ class _ComposerBarState extends State<_ComposerBar> {
                                           color: AppColors.surface,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: const Color(0xFFD3D8E0),
+                                            color: AppColors.border,
                                           ),
                                         ),
-                                        child: const SizedBox(
+                                        child: SizedBox(
                                           width: 22,
                                           height: 22,
                                           child: Icon(
@@ -1312,7 +1320,7 @@ class _ComposerBarState extends State<_ComposerBar> {
                                     minLines: 1,
                                     maxLines: 4,
                                     textAlignVertical: TextAlignVertical.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       height: 1.3,
                                       color: AppColors.textPrimary,
@@ -1323,7 +1331,7 @@ class _ComposerBarState extends State<_ComposerBar> {
                                           replyName == null
                                               ? '댓글을 남겨 주세요'
                                               : '답글을 남겨 주세요',
-                                      hintStyle: const TextStyle(
+                                      hintStyle: TextStyle(
                                         fontSize: 14,
                                         height: 1.3,
                                         color: AppColors.textSecondary,
@@ -1361,14 +1369,12 @@ class _ComposerBarState extends State<_ComposerBar> {
                                           backgroundColor:
                                               ready
                                                   ? AppColors.primary
-                                                  : const Color(0xFFE3E6EB),
+                                                  : AppColors.border,
                                           foregroundColor:
                                               ready
-                                                  ? AppColors.white
+                                                  ? AppColors.onPrimary
                                                   : AppColors.textSecondary,
-                                          disabledBackgroundColor: const Color(
-                                            0xFFE3E6EB,
-                                          ),
+                                          disabledBackgroundColor: AppColors.border,
                                           disabledForegroundColor:
                                               AppColors.textSecondary,
                                           shape: const CircleBorder(),
@@ -1445,15 +1451,15 @@ class _ReportSheetState extends State<_ReportSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: AppColors.handle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              AppText(
                 '${widget.name}님의 댓글 신고',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
@@ -1481,14 +1487,14 @@ class _ReportSheetState extends State<_ReportSheet> {
                             horizontal: 12,
                             vertical: 8,
                           ),
-                          child: Text(
+                          child: AppText(
                             reason,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color:
                                   _selected == reason
-                                      ? AppColors.white
+                                      ? AppColors.onPrimary
                                       : AppColors.textPrimary,
                             ),
                           ),
@@ -1503,24 +1509,20 @@ class _ReportSheetState extends State<_ReportSheet> {
                 minLines: 3,
                 maxLines: 5,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.4,
                   color: AppColors.textPrimary,
                 ),
-                decoration: InputDecoration(
-                  hintText: '신고 이유를 적어 주세요',
-                  hintStyle: const TextStyle(color: AppColors.textSecondary),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
+                decoration: appInputDecoration(
+                  context,
+                  hint: '신고 이유를 적어 주세요',
+                  fontSize: 14,
                 ),
               ),
               const SizedBox(height: 12),
-              FilledButton(
+              AppButton(
+                label: '신고하기',
                 onPressed:
                     _canSend
                         ? () => Navigator.pop(
@@ -1528,19 +1530,6 @@ class _ReportSheetState extends State<_ReportSheet> {
                           _ReportDraft(_selected!, _detail.text.trim()),
                         )
                         : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  disabledBackgroundColor: AppColors.border,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  '신고하기',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
               ),
             ],
           ),

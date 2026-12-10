@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/editor/rich_text_document.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 export 'rich_text_document.dart';
 
@@ -443,8 +444,8 @@ class _RichTextFieldsState extends State<RichTextFields> {
                 ),
                 decoration: InputDecoration.collapsed(
                   hintText: _controller.text.isEmpty ? '이 칸에 적을 내용' : null,
-                  hintStyle: const TextStyle(
-                    color: Color(0xFFB0B6BE),
+                  hintStyle: TextStyle(
+                    color: AppColors.hint,
                     fontWeight: FontWeight.w500,
                     height: 1.45,
                   ),
@@ -457,9 +458,9 @@ class _RichTextFieldsState extends State<RichTextFields> {
     );
     if (widget.plain) return fields;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Color(0xFFF7F8FA),
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+      decoration: BoxDecoration(
+        color: AppColors.fill,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -491,7 +492,7 @@ class RichTextView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final RichTextParagraph paragraph in visible)
-            Text.rich(
+            AppText.rich(
               TextSpan(
                 children: [
                   for (final RichTextRun run in paragraph.runs)
@@ -556,7 +557,7 @@ class RichTextToolbar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           Listener(
             behavior: HitTestBehavior.translucent,
             onPointerDown: (_) => retainFocus?.call(),
@@ -569,17 +570,17 @@ class RichTextToolbar extends StatelessWidget {
                   _ToolButton(
                     selected: size == RichTextSize.small,
                     onTap: () => onSize(RichTextSize.small),
-                    child: const Text('가', style: TextStyle(fontSize: 13)),
+                    child: const AppText('가', style: TextStyle(fontSize: 13)),
                   ),
                   _ToolButton(
                     selected: size == RichTextSize.medium,
                     onTap: () => onSize(RichTextSize.medium),
-                    child: const Text('가', style: TextStyle(fontSize: 16)),
+                    child: const AppText('가', style: TextStyle(fontSize: 16)),
                   ),
                   _ToolButton(
                     selected: size == RichTextSize.large,
                     onTap: () => onSize(RichTextSize.large),
-                    child: const Text('가', style: TextStyle(fontSize: 18)),
+                    child: const AppText('가', style: TextStyle(fontSize: 18)),
                   ),
                   _ToolButton(
                     selected: bold,
@@ -646,7 +647,7 @@ class RichTextToolbar extends StatelessWidget {
                           width: 36,
                           height: 36,
                           child: Center(
-                            child: Text(
+                            child: AppText(
                               emoji,
                               style: const TextStyle(fontSize: 20),
                             ),
@@ -680,7 +681,7 @@ class _ToolButton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Material(
-          color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
+          color: selected ? AppColors.primary : AppColors.fill,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             onTap: onTap,
@@ -690,13 +691,13 @@ class _ToolButton extends StatelessWidget {
               height: 36,
               child: IconTheme(
                 data: IconThemeData(
-                  color: selected ? AppColors.white : AppColors.textPrimary,
+                  color: selected ? AppColors.onPrimary : AppColors.textPrimary,
                 ),
                 child: DefaultTextStyle(
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.white : AppColors.textPrimary,
+                    color: selected ? AppColors.onPrimary : AppColors.textPrimary,
                   ),
                   child: Center(child: child),
                 ),

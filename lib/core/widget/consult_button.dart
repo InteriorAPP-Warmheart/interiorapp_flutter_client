@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 홈의 상담받기 버튼을 펼친 모양 그대로 둔 버튼. 남색 둥근 막대에 그림자, 같은 글자를 쓴다.
 class ConsultButton extends StatelessWidget {
@@ -24,8 +26,8 @@ class ConsultButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color background = onImage ? AppColors.white : AppColors.primary;
-    final Color foreground = onImage ? AppColors.primary : AppColors.white;
+    final Color background = onImage ? AppColors.surface : AppColors.primary;
+    final Color foreground = onImage ? AppColors.primary : AppColors.onPrimary;
 
     return SizedBox(
       height: height,
@@ -51,17 +53,18 @@ class ConsultButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
+                  child: FitLabel(
+                    alignment: Alignment.center,
+                    child: AppText(
                     label,
-                    maxLines: 1,
                     softWrap: false,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Pretendard',
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: foreground,
                     ),
+                  ),
                   ),
                 ),
               ],
