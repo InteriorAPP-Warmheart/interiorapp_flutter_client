@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/filter_chip_widget.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/filter_entity.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공간 형태 필터 위젯 (주거/상업 공간 선택 및 하위 카테고리)
 class SpaceTypeFilterWidget extends StatelessWidget {
@@ -101,7 +102,7 @@ class SpaceTypeFilterWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Center(
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               color: isSelected ? AppColors.primary : AppColors.textPrimary,
@@ -123,7 +124,7 @@ class SpaceTypeFilterWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           title,
           style: TextStyle(
             fontSize: fontSize ?? 16,
@@ -131,7 +132,7 @@ class SpaceTypeFilterWidget extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ),
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,

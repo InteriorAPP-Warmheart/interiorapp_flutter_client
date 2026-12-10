@@ -22,7 +22,7 @@ class _SignalBar extends StatelessWidget {
     final bool strong = tone == _SignalTone.strong;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: strong ? AppColors.primary : const Color(0xFFE7EBE4),
+        color: strong ? AppColors.primary : AppColors.sage,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Padding(
@@ -32,36 +32,32 @@ class _SignalBar extends StatelessWidget {
             Icon(
               icon,
               size: 22,
-              color: strong ? AppColors.white : AppColors.accent,
+              color: strong ? AppColors.onPrimary : AppColors.accent,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
                       fontWeight: FontWeight.w700,
                       height: 1.3,
-                      color: strong ? AppColors.white : AppColors.textPrimary,
+                      color: strong ? AppColors.onPrimary : AppColors.textPrimary,
                     ),
                   ),
                   if (note.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       note,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13 * fontScale,
                         height: 1.35,
                         color:
                             strong
-                                ? const Color(0xD9FFFFFF)
+                                ? AppColors.onPrimary.withValues(alpha: 0.85)
                                 : AppColors.textSecondary,
                       ),
                     ),
@@ -76,11 +72,7 @@ class _SignalBar extends StatelessWidget {
   }
 }
 
-const BoxDecoration _card = BoxDecoration(
-  color: AppColors.surface,
-  borderRadius: BorderRadius.all(Radius.circular(16)),
-  border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
-);
+BoxDecoration get _card => appCardDecoration;
 
 /// 내용이 화면에 다 들어가면 당겨도 움직이지 않는다. 넘칠 때만 스크롤한다.
 class _ScrollOnlyWhenNeeded extends ScrollPhysics {
@@ -143,7 +135,7 @@ class _StageHeader extends StatelessWidget {
           _Pill(text: badge, fontScale: fontScale),
           const SizedBox(height: 10),
         ],
-        Text(
+        AppText(
           title,
           style: TextStyle(
             fontSize: 22 * fontScale,
@@ -155,7 +147,7 @@ class _StageHeader extends StatelessWidget {
         ),
         if (note.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
+          AppText(
             note,
             style: TextStyle(
               fontSize: 15 * fontScale,
@@ -175,12 +167,13 @@ class _Pill extends StatelessWidget {
   const _Pill({
     required this.text,
     required this.fontScale,
-    this.color = AppColors.accent,
-  });
+    Color? color,
+  }) : _color = color;
 
   final String text;
   final double fontScale;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.accent;
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +184,7 @@ class _Pill extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Text(
+        child: AppText(
           text,
           style: TextStyle(
             fontSize: 13 * fontScale,
@@ -226,7 +219,7 @@ class _Section extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(title, style: _sectionTitle(fontScale))),
+            Expanded(child: AppText(title, style: _sectionTitle(fontScale))),
             if (trailing != null) trailing!,
           ],
         ),
@@ -253,7 +246,7 @@ class _Card extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
@@ -312,9 +305,9 @@ class _InfoRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: labelStyle),
+                  AppText(label, style: labelStyle),
                   const SizedBox(height: 4),
-                  Text(value, style: valueStyle),
+                  AppText(value, style: valueStyle),
                 ],
               ),
             ),
@@ -328,13 +321,11 @@ class _InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (leading != null) leading,
-          Text(label, style: labelStyle),
+          AppText(label, style: labelStyle),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(
+            child: AppText(
               value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
               style: valueStyle,
             ),
@@ -367,7 +358,7 @@ class _InfoList extends StatelessWidget {
               children: [
                 for (var i = 0; i < rows.length; i++) ...[
                   if (i > 0)
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.border,
@@ -378,7 +369,7 @@ class _InfoList extends StatelessWidget {
             ),
           ),
           if (footer != null) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             footer!,
           ],
         ],
@@ -408,7 +399,7 @@ class _LinkRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: TextStyle(
                   fontSize: 15 * fontScale,
@@ -417,7 +408,7 @@ class _LinkRow extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right, size: 20, color: AppColors.primary),
+            Icon(Icons.chevron_right, size: 20, color: AppColors.primary),
           ],
         ),
       ),
@@ -491,10 +482,8 @@ class _StepRail extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    AppText(
                       labels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13 * fontScale,

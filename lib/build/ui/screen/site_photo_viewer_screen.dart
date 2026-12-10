@@ -5,6 +5,7 @@ import 'package:interiorapp_flutter_client/build/ui/widget/site_photo_record_til
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 void openSitePhotoViewer(
   BuildContext context,
@@ -99,18 +100,18 @@ class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               record.detailLabel.isEmpty
                   ? record.placeLabel
                   : '${record.placeLabel} · ${record.detailLabel}',
               style: TextStyle(
-                fontSize: 17 * fontScale,
+                fontSize: 18 * fontScale,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
                 color: AppColors.textPrimary,
               ),
             ),
-            Text(
+            AppText(
               record.count > 1
                   ? '${record.takenOn} · ${_index + 1} / ${record.count}'
                   : record.takenOn,
@@ -143,7 +144,7 @@ class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
             ),
           ),
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
@@ -180,7 +181,7 @@ class _SitePhotoViewerScreenState extends State<SitePhotoViewerScreen> {
                         left: inset.left,
                         right: inset.right,
                       ),
-                      child: Text(
+                      child: AppText(
                         record.note,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
@@ -382,7 +383,7 @@ class _DateCell extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          Text(
+          AppText(
             record.takenOn,
             style: TextStyle(
               fontSize: 15 * fontScale,
@@ -400,7 +401,7 @@ class _DateCell extends StatelessWidget {
                       ? null
                       : Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(
+                        child: AppText(
                           caption!,
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -421,7 +422,7 @@ class _DateCell extends StatelessWidget {
                   showTally
                       ? Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(
+                        child: AppText(
                           '${photoIndex + 1}장째',
                           style: TextStyle(
                             fontSize: 12 * fontScale,

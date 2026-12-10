@@ -41,32 +41,32 @@ class _PlanTalk extends StatelessWidget {
             ),
           ),
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     '결론',
                     style: TextStyle(
                       fontSize: 12 * fontScale,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xB3FFFFFF),
+                      color: AppColors.onPrimary.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AppText(
                     decision.conclusion,
                     style: TextStyle(
-                      fontSize: 17 * fontScale,
+                      fontSize: 18 * fontScale,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ],
@@ -103,13 +103,13 @@ class _PlanBubble extends StatelessWidget {
         width: 36,
         height: 36,
         child: Center(
-          child: Text(
+          child: AppText(
             mark,
             style: TextStyle(
               fontSize: 13 * fontScale,
               height: 1,
               fontWeight: FontWeight.w700,
-              color: AppColors.white,
+              color: AppColors.onPrimary,
             ),
           ),
         ),
@@ -119,7 +119,7 @@ class _PlanBubble extends StatelessWidget {
       crossAxisAlignment:
           mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           name,
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -131,7 +131,7 @@ class _PlanBubble extends StatelessWidget {
         const SizedBox(height: 6),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: mine ? const Color(0xFFE7EBE4) : AppColors.surface,
+            color: mine ? AppColors.sage : AppColors.surface,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(mine ? 18 : 6),
               topRight: Radius.circular(mine ? 6 : 18),
@@ -142,7 +142,7 @@ class _PlanBubble extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Text(
+            child: AppText(
               body,
               style: TextStyle(
                 fontSize: 15 * fontScale,

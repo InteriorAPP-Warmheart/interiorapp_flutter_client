@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/auth/presentation/provider/signup_pro
 import 'package:interiorapp_flutter_client/auth/ui/widget/signup_term_sheet.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class CheckboxSection extends ConsumerWidget {
   const CheckboxSection({super.key});
@@ -120,8 +121,8 @@ class CheckboxSection extends ConsumerWidget {
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
           activeColor: AppColors.primary,
-          checkColor: AppColors.white,
-          side: const BorderSide(color: AppColors.textPrimary, width: 1.6),
+          checkColor: AppColors.onPrimary,
+          side: BorderSide(color: AppColors.textPrimary, width: 1.6),
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -130,7 +131,7 @@ class CheckboxSection extends ConsumerWidget {
             onTap: isTitle ? onChanged : onOpen,
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text.rich(
+              child: AppText.rich(
                 TextSpan(
                   children: [
                     TextSpan(text: title, style: titleStyle),

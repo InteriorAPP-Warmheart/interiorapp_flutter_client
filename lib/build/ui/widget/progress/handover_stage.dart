@@ -304,7 +304,7 @@ class _HandoverStageState extends State<_HandoverStage> {
                 done: _allClear,
                 fontScale: fontScale,
               ),
-              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              Divider(height: 1, thickness: 1, color: AppColors.border),
               _PartyRow(
                 title: '업체 확인',
                 note: _companyConfirmed ? '업체 확인을 마쳤어요' : '업체가 시공 상태를 확인해요',
@@ -363,7 +363,7 @@ class _HandoverStageState extends State<_HandoverStage> {
               children: [
                 for (var i = 0; i < rounds.length; i++) ...[
                   if (i > 0)
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.border,
@@ -389,9 +389,14 @@ class _HandoverStageState extends State<_HandoverStage> {
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
+            // 금액이 길거나 글자가 크면 한 줄에 안 들어간다. 그때는 금액이 아래 줄로 내려간다.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
               children: [
-                Text(
+                AppText(
                   '공사비 전체',
                   style: TextStyle(
                     fontSize: 14 * fontScale,
@@ -399,8 +404,7 @@ class _HandoverStageState extends State<_HandoverStage> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const Spacer(),
-                Text(
+                AppText(
                   '${formatWon(total)}원',
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -474,7 +478,7 @@ class _HandoverArchive extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (covers.isEmpty)
-          Text(
+          AppText(
             '완성된 구역 사진이 아직 없어요.',
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -575,9 +579,9 @@ class _ArchivePhoto extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       area,
-                      maxLines: 1,
+                      maxLines: AppTextFit.nameLines(context),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15 * fontScale,
@@ -586,7 +590,7 @@ class _ArchivePhoto extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       '${zone.donePhotoCount}장',
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -639,7 +643,7 @@ class _ArchiveLink extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         title,
                         style: TextStyle(
                           fontSize: 16 * fontScale,
@@ -651,7 +655,7 @@ class _ArchiveLink extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      AppText(
                         note,
                         style: TextStyle(
                           fontSize: 13 * fontScale,
@@ -664,7 +668,7 @@ class _ArchiveLink extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.chevron_right,
                   size: 20,
                   color: AppColors.textSecondary,
@@ -788,7 +792,7 @@ class _ZoneCard extends StatelessWidget {
                         height: 64,
                         child:
                             zone.imageUrl.isEmpty
-                                ? const ColoredBox(
+                                ? ColoredBox(
                                   color: AppColors.imagePlaceholder,
                                 )
                                 : AppNetworkImage(url: zone.imageUrl),
@@ -799,10 +803,10 @@ class _ZoneCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          AppText(
                             zone.area,
                             style: TextStyle(
-                              fontSize: 17 * fontScale,
+                              fontSize: 18 * fontScale,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
@@ -827,7 +831,7 @@ class _ZoneCard extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      open ? Icons.expand_less : Icons.expand_more,
+                      open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                       color: AppColors.textSecondary,
                     ),
                   ],
@@ -836,7 +840,7 @@ class _ZoneCard extends StatelessWidget {
             ),
           ),
           if (open) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
               child: Column(
@@ -983,7 +987,7 @@ class _ChoiceRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -1056,7 +1060,7 @@ class _ChoiceChip extends StatelessWidget {
               width: selected ? 1.5 : 1,
             ),
           ),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 15 * fontScale,
@@ -1114,13 +1118,13 @@ class _InspectResult extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline,
                 size: 20,
                 color: AppColors.error,
               ),
               const SizedBox(width: 8),
-              Text(
+              AppText(
                 '다시 볼 곳이 있어요',
                 style: TextStyle(
                   fontSize: 16 * fontScale,
@@ -1131,7 +1135,7 @@ class _InspectResult extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          AppText(
             '업체가 보고 고친 뒤 다시 점검해요.',
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -1156,7 +1160,7 @@ class _InspectResult extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         text,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
@@ -1212,10 +1216,10 @@ class _PartyRow extends StatelessWidget {
               ),
               child:
                   done
-                      ? const Icon(
+                      ? Icon(
                         Icons.check,
                         size: 16,
-                        color: AppColors.white,
+                        color: AppColors.onPrimary,
                       )
                       : null,
             ),
@@ -1224,7 +1228,7 @@ class _PartyRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     title,
                     style: TextStyle(
                       fontSize: 16 * fontScale,
@@ -1233,7 +1237,7 @@ class _PartyRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  AppText(
                     note,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
@@ -1292,25 +1296,7 @@ class _IssueFields extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
             ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(
-                fontSize: 14 * fontScale,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
-              ),
-              filled: true,
-              fillColor: AppColors.background,
-              contentPadding: const EdgeInsets.all(12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-            ),
+            decoration: appInputDecoration(context, hint: hint, fontSize: 14),
           ),
           if (enabled) ...[
             const SizedBox(height: 8),
@@ -1319,7 +1305,7 @@ class _IssueFields extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onAddPhotos,
                 icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: const Text('사진 고르기'),
+                label: const AppText('사진 고르기'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   textStyle: TextStyle(
@@ -1335,7 +1321,7 @@ class _IssueFields extends StatelessWidget {
           ],
           if (issue.photos.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
+            AppText(
               '사진을 누르면 키워서 표시와 메모를 남길 수 있어요',
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -1402,12 +1388,12 @@ class _SettleRound extends StatelessWidget {
             ),
             child:
                 done
-                    ? const Icon(Icons.check, size: 16, color: AppColors.white)
+                    ? Icon(Icons.check, size: 16, color: AppColors.onPrimary)
                     : current
                     ? Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.accent,
                         shape: BoxShape.circle,
                       ),
@@ -1419,7 +1405,7 @@ class _SettleRound extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   name,
                   style: TextStyle(
                     fontSize: (current ? 16 : 15) * fontScale,
@@ -1428,7 +1414,7 @@ class _SettleRound extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   when,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
@@ -1442,7 +1428,7 @@ class _SettleRound extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
+              AppText(
                 '$percent%',
                 style: TextStyle(
                   fontSize: 12 * fontScale,
@@ -1451,7 +1437,7 @@ class _SettleRound extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
+              AppText(
                 amount == null ? '금액 확인 중' : '${formatWon(amount!)}원',
                 style: TextStyle(
                   fontSize: (current ? 16 : 14) * fontScale,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 펼친 버튼을 바깥에서 접을 때 쓴다.
 class ExpandingActionController {
@@ -19,8 +21,8 @@ class ExpandingActionButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.controller,
-    this.backgroundColor = AppColors.primary,
-    this.foregroundColor = AppColors.white,
+    Color? backgroundColor,
+    Color? foregroundColor,
     this.iconSize = 22,
     this.collapsedSize = 56,
     this.right = 16,
@@ -30,14 +32,17 @@ class ExpandingActionButton extends StatefulWidget {
       fontSize: 15,
       fontWeight: FontWeight.w700,
     ),
-  });
+  }) : _foregroundColor = foregroundColor,
+       _backgroundColor = backgroundColor;
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
   final ExpandingActionController? controller;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? _backgroundColor;
+  Color get backgroundColor => _backgroundColor ?? AppColors.primary;
+  final Color? _foregroundColor;
+  Color get foregroundColor => _foregroundColor ?? AppColors.onPrimary;
   final double iconSize;
   final double collapsedSize;
   final double right;
@@ -182,7 +187,10 @@ class _ExpandingActionButtonState extends State<ExpandingActionButton>
                         clipBehavior: Clip.antiAlias,
                         children: [
                           Positioned.fill(
-                            child: Align(
+                            // 펼친 폭으로 라벨 칸을 고정해, 펼치는 동안 글자가 같이 줄었다 커지지 않게 한다.
+                            child: OverflowBox(
+                              minWidth: _expanded,
+                              maxWidth: _expanded,
                               alignment: Alignment.center,
                               child: Transform.translate(
                                 filterQuality: FilterQuality.medium,
@@ -198,14 +206,15 @@ class _ExpandingActionButtonState extends State<ExpandingActionButton>
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                     ),
-                                    child: Text(
+                                    child: FitLabel(
+                                      alignment: Alignment.center,
+                                      child: AppText(
                                       widget.label,
-                                      maxLines: 1,
                                       softWrap: false,
-                                      overflow: TextOverflow.ellipsis,
                                       style: widget.textStyle.copyWith(
                                         color: foreground,
                                       ),
+                                    ),
                                     ),
                                   ),
                                 ),

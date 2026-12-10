@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/filter_entity.dart';
@@ -7,13 +9,14 @@ import 'package:interiorapp_flutter_client/core/industry/industry_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/quick_filter_catalog.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/filter_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/filter_chip_widget.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class FilterBottomSheet extends ConsumerWidget {
   const FilterBottomSheet({super.key});
 
-  static const Color _ink = AppColors.textPrimary;
-  static const Color _line = AppColors.border;
-  static const Color _mute = AppColors.textSecondary;
+  static Color get _ink => AppColors.textPrimary;
+  static Color get _line => AppColors.border;
+  static Color get _mute => AppColors.textSecondary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +35,7 @@ class FilterBottomSheet extends ConsumerWidget {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: _line,
+              color: AppColors.handle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -40,8 +43,8 @@ class FilterBottomSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
             child: Row(
               children: [
-                const Expanded(
-                  child: Text(
+                Expanded(
+                  child: AppText(
                     '필터',
                     style: TextStyle(
                       fontSize: 20,
@@ -52,7 +55,7 @@ class FilterBottomSheet extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
+                  child: AppText(
                     '닫기',
                     style: TextStyle(color: _ink, fontWeight: FontWeight.w600),
                   ),
@@ -65,7 +68,7 @@ class FilterBottomSheet extends ConsumerWidget {
             child: _FilterCategoryBar(category: category),
           ),
           Expanded(child: _buildFilterContent(ref, filterState, category)),
-          const Divider(height: 1, color: _line),
+          Divider(height: 1, color: _line),
           Padding(
             padding: EdgeInsets.fromLTRB(
               20,
@@ -83,7 +86,7 @@ class FilterBottomSheet extends ConsumerWidget {
                           .read(filteredShowroomListProvider.notifier)
                           .fetchFiltered();
                     },
-                    child: const Text(
+                    child: AppText(
                       '초기화',
                       style: TextStyle(
                         fontSize: 16,
@@ -96,28 +99,14 @@ class FilterBottomSheet extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: FilledButton(
+                  child: AppButton(
+                    label: '적용하기',
                     onPressed: () {
                       ref
                           .read(filteredShowroomListProvider.notifier)
                           .fetchFiltered();
                       Navigator.pop(context);
                     },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      '적용하기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -218,9 +207,9 @@ class FilterBottomSheet extends ConsumerWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 category.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: _ink,
@@ -230,9 +219,9 @@ class FilterBottomSheet extends ConsumerWidget {
                             if (detailCount > 0)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
-                                child: Text(
+                                child: AppText(
                                   '$detailCount',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: _ink,
@@ -240,9 +229,9 @@ class FilterBottomSheet extends ConsumerWidget {
                                 ),
                               )
                             else if (majorSelected)
-                              const Padding(
-                                padding: EdgeInsets.only(right: 8),
-                                child: Text(
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: AppText(
                                   '전체',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -253,8 +242,8 @@ class FilterBottomSheet extends ConsumerWidget {
                               ),
                             Icon(
                               expanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
                               color: _ink,
                             ),
                           ],
@@ -262,7 +251,7 @@ class FilterBottomSheet extends ConsumerWidget {
                       ),
                     ),
                     if (expanded) ...[
-                      const Divider(height: 1, color: _line),
+                      Divider(height: 1, color: _line),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                         child: Align(
@@ -373,9 +362,9 @@ class FilterBottomSheet extends ConsumerWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             option.label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: _ink,
@@ -529,7 +518,7 @@ class _FilterCategoryBarState extends ConsumerState<_FilterCategoryBar>
       radius: 10,
       trackColor: AppColors.surface,
       thumbColor: AppColors.primary,
-      selectedColor: AppColors.white,
+      selectedColor: AppColors.onPrimary,
       unselectedColor: AppColors.textSecondary,
       borderColor: AppColors.border,
     );
@@ -549,9 +538,9 @@ class _QuestionHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             question,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: FilterBottomSheet._ink,
@@ -559,9 +548,9 @@ class _QuestionHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          AppText(
             helper,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: FilterBottomSheet._mute,
               height: 1.4,
@@ -587,7 +576,7 @@ class _StyleMoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
@@ -618,16 +607,16 @@ class _StyleMoodTile extends StatelessWidget {
                     ),
                   ),
                   if (selected)
-                    const Positioned(
+                    Positioned(
                       top: 8,
                       right: 8,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           shape: BoxShape.circle,
                         ),
                         child: Padding(
-                          padding: EdgeInsets.all(2),
+                          padding: const EdgeInsets.all(2),
                           child: Icon(
                             Icons.check_rounded,
                             size: 16,
@@ -644,22 +633,22 @@ class _StyleMoodTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  FitLabel(
+                    child: AppText(
                     card.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: FilterBottomSheet._ink,
                     ),
                   ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     card.subtitle,
-                    maxLines: 2,
+                    maxLines: AppTextFit.previewLines(context, 2),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       height: 1.35,
                       color: FilterBottomSheet._mute,

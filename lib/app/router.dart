@@ -19,6 +19,7 @@ import 'package:interiorapp_flutter_client/home/ui/screen/wapll_intro_screen.dar
 import 'package:interiorapp_flutter_client/notification/ui/notification_center_screen.dart';
 import 'package:interiorapp_flutter_client/search/ui/screen/combine_search_result_screen.dart';
 import 'package:interiorapp_flutter_client/search/ui/screen/combine_search_screen.dart';
+import 'package:interiorapp_flutter_client/mypage/ui/screen/app_settings_screen.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/screen/content_history_screen.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/screen/mypage_screen.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/screen/profile_screen.dart';
@@ -101,7 +102,7 @@ class AppRouter {
                       extra is PrepRecord
                           ? extra
                           : const PrepRecord(
-                            placeName: '상담준비',
+                            placeName: '상담 준비',
                             buildingType: '',
                             address: '',
                             detailAddress: '',
@@ -161,6 +162,12 @@ class AppRouter {
             path: 'profile',
             builder:
                 (context, state) => const AdaptiveFrame(child: ProfileScreen()),
+          ),
+          GoRoute(
+            path: 'settings',
+            builder:
+                (context, state) =>
+                    const AdaptiveFrame(child: AppSettingsScreen()),
           ),
           GoRoute(
             path: 'history',
@@ -259,7 +266,7 @@ class AppRouter {
                     query: state.uri.queryParameters['q'],
                   ),
                 ),
-            routes: [
+            routes: const [
               // GoRoute(path: 'showrooms', builder: (context, state) => ShowroomWriteScreen()),
               // GoRoute(path: 'stores', builder: ...),
               // GoRoute(path: 'builds', builder: ...),

@@ -7,6 +7,7 @@ import 'package:interiorapp_flutter_client/build/ui/widget/schedule/process_sche
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 enum ProcessScheduleKind { calendar, table }
 
@@ -40,7 +41,7 @@ class _ProcessScheduleScreenState extends ConsumerState<ProcessScheduleScreen> {
     final List<ProcessScheduleTask> tasks = ref.watch(processScheduleProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('공정표')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('공정표')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -56,7 +57,7 @@ class _ProcessScheduleScreenState extends ConsumerState<ProcessScheduleScreen> {
           if (_kind == ProcessScheduleKind.table)
             Padding(
               padding: inset.copyWith(bottom: 8),
-              child: Text(
+              child: AppText(
                 '칸을 누르면 그 날이 켜지고, 길게 눌러 끌면 이어집니다. 이름은 눌러 고치고, 길게 누르면 빠집니다.',
                 style: TextStyle(
                   fontSize: 12 * ResponsiveSize.fontScale(context),
@@ -168,7 +169,7 @@ class _KindOption extends StatelessWidget {
             color: selected ? AppColors.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 14 * fontScale,

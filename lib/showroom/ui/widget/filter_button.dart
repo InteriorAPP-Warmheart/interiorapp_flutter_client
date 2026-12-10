@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/filter_bottomsheet.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class FilterButton extends StatelessWidget {
   final String text;
@@ -16,7 +17,7 @@ class FilterButton extends StatelessWidget {
           showModalBottomSheet(
             context: context,
             isScrollControlled: true, // 바텀시트가 전체 높이의 80% 이상 사용 가능하도록 설정
-            shape: RoundedRectangleBorder(
+            shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             builder:
@@ -24,12 +25,12 @@ class FilterButton extends StatelessWidget {
           );
         },
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(5),
           ),
-          child: Text(
+          child: AppText(
             text,
             textAlign: TextAlign.center,
             style: TextStyle(

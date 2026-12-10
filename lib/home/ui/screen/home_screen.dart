@@ -176,7 +176,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: Icons.support_agent_outlined,
               label: '상담받기',
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              foregroundColor: AppColors.onPrimary,
               collapsedSize: _consultSize,
               bottom: consultBottom,
               onPressed: () => context.push(SpaceRoutes.prepCreate),

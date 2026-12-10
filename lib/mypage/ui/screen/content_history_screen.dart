@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
@@ -13,6 +15,7 @@ import 'package:interiorapp_flutter_client/mypage/data/model/saved_content_model
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/hot_showroom_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 저장한 쇼룸과 최근 본 쇼룸을 날짜 묶음으로 본다.
 class ContentHistoryScreen extends ConsumerStatefulWidget {
@@ -44,13 +47,13 @@ class _ContentHistoryScreenState extends ConsumerState<ContentHistoryScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('콘텐츠 기록'),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+        title: const AppText('콘텐츠 기록'),
         actions: [
           if (_tab == 1 && recent.isNotEmpty)
             TextButton(
               onPressed: _confirmClearRecent,
-              child: Text(
+              child: AppText(
                 '전체 삭제',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -86,7 +89,7 @@ class _ContentHistoryScreenState extends ConsumerState<ContentHistoryScreen> {
                   fontSize: 13 * fontScale,
                   trackColor: AppColors.surface,
                   thumbColor: AppColors.primary,
-                  selectedColor: AppColors.white,
+                  selectedColor: AppColors.onPrimary,
                   unselectedColor: AppColors.textSecondary,
                   borderColor: AppColors.border,
                 ),
@@ -292,7 +295,7 @@ class _SpanChip extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Center(
-              child: Text(
+              child: AppText(
                 label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -300,7 +303,7 @@ class _SpanChip extends StatelessWidget {
                   height: 1,
                   leadingDistribution: TextLeadingDistribution.even,
                   fontWeight: FontWeight.w600,
-                  color: selected ? AppColors.white : AppColors.textPrimary,
+                  color: selected ? AppColors.onPrimary : AppColors.textPrimary,
                 ),
               ),
             ),
@@ -332,8 +335,8 @@ class _SavedList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!ready) return const Center(child: CircularProgressIndicator());
     if (items.isEmpty) {
-      return const _EmptyHistory(
-        icon: Icons.bookmark_outline_rounded,
+      return const AppEmptyState(
+        icon: Icons.favorite_border,
         title: '저장한 쇼룸이 없어요',
         message: '쇼룸에서 하트를 누르면 여기에 모여요.',
       );
@@ -345,7 +348,7 @@ class _SavedList extends StatelessWidget {
       (SavedContentModel item) => item.savedAt,
     );
     if (groups.isEmpty) {
-      return const _EmptyHistory(
+      return const AppEmptyState(
         icon: Icons.event_busy_outlined,
         title: '이 기간에는 쇼룸이 없어요',
         message: '기간을 넓혀 다시 볼 수 있어요.',
@@ -358,7 +361,7 @@ class _SavedList extends StatelessWidget {
           key: ValueKey<String>(item.id),
           thumbnailUrl: item.thumbnailUrl,
           title: item.title,
-          actionIcon: Icons.bookmark_rounded,
+          actionIcon: Icons.favorite,
           actionTooltip: '저장 해제',
           onTap: () => onOpen(item),
           onAction: () => onUnsave(item.id),
@@ -389,7 +392,7 @@ class _RecentList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!ready) return const Center(child: CircularProgressIndicator());
     if (items.isEmpty) {
-      return const _EmptyHistory(
+      return const AppEmptyState(
         icon: Icons.history_rounded,
         title: '최근 본 쇼룸이 없어요',
         message: '쇼룸을 열면 여기에 기록돼요.',
@@ -402,7 +405,7 @@ class _RecentList extends StatelessWidget {
       (RecentContentModel item) => item.viewedAt,
     );
     if (groups.isEmpty) {
-      return const _EmptyHistory(
+      return const AppEmptyState(
         icon: Icons.event_busy_outlined,
         title: '이 기간에는 쇼룸이 없어요',
         message: '기간을 넓혀 다시 볼 수 있어요.',
@@ -415,7 +418,7 @@ class _RecentList extends StatelessWidget {
           key: ValueKey<String>(item.id),
           thumbnailUrl: item.thumbnailUrl,
           title: item.title,
-          actionIcon: Icons.close_rounded,
+          actionIcon: Icons.close,
           actionTooltip: '기록 삭제',
           onTap: () => onOpen(item),
           onAction: () => onRemove(item.id),
@@ -508,7 +511,7 @@ class _DateHeader extends StatelessWidget {
     final double fontScale = ResponsiveSize.fontScale(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           fontSize: 13 * fontScale,
@@ -595,9 +598,9 @@ class _HistoryTile extends StatelessWidget {
                   left: 10,
                   right: 10,
                   bottom: 10,
-                  child: Text(
+                  child: AppText(
                     label,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -610,63 +613,6 @@ class _HistoryTile extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyHistory extends StatelessWidget {
-  const _EmptyHistory({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final double fontScale = ResponsiveSize.fontScale(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 26),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16 * fontScale,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                height: 1.45,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
         ),
       ),
     );

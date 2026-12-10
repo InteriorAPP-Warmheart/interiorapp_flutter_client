@@ -56,12 +56,12 @@ class _PaymentCardState extends State<_PaymentCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text.rich(
+                          AppText.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
                                   text: next == null ? '결제 완료' : '다음 결제  ',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.textSecondary,
                                   ),
@@ -82,7 +82,7 @@ class _PaymentCardState extends State<_PaymentCard> {
                           ),
                           if (next != null) ...[
                             const SizedBox(height: 2),
-                            Text(
+                            AppText(
                               nextAmount,
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
@@ -107,8 +107,8 @@ class _PaymentCardState extends State<_PaymentCard> {
                     AnimatedRotation(
                       turns: _open ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: const Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                      child: Icon(
+                        Icons.keyboard_arrow_down,
                         size: 20,
                         color: AppColors.textSecondary,
                       ),
@@ -128,7 +128,7 @@ class _PaymentCardState extends State<_PaymentCard> {
                     : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Divider(
+                        Divider(
                           height: 1,
                           thickness: 1,
                           color: AppColors.border,
@@ -149,7 +149,7 @@ class _PaymentCardState extends State<_PaymentCard> {
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Text(
+                          child: AppText(
                             '결제일에 은행에 맡겨 둔 금액에서 빠져나가요',
                             style: TextStyle(
                               fontSize: 12 * fontScale,
@@ -205,7 +205,7 @@ class _PaymentLine extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               '${round.name} ${round.percent}%',
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -215,7 +215,7 @@ class _PaymentLine extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
+          AppText(
             round.paid
                 ? '${_payDayText(round.dueDate, weekday: false)} 완료'
                 : _payDayText(round.dueDate, weekday: false),

@@ -43,7 +43,7 @@ class _PrepStage extends StatelessWidget {
           const SizedBox(height: 10),
           _SignalBar(
             icon: Icons.construction_outlined,
-            title: '착공하면 공사진행에서 매일 공정을 볼 수 있어요',
+            title: '착공하면 여기에서 매일 공정을 볼 수 있어요',
             note: '',
             fontScale: fontScale,
             tone: _SignalTone.quiet,

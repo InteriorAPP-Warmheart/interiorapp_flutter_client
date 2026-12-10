@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 금액 숫자는 자릿수가 세로로 맞도록 고정폭 숫자를 쓴다.
 const List<FontFeature> moneyFigures = [FontFeature.tabularFigures()];
 
 /// 재료비와 노무비를 구분하는 색. 밝은 바탕과 어두운 바탕에서 따로 쓴다.
-const Color _materialColor = AppColors.accent;
-const Color _laborColor = AppColors.primary;
+Color get _materialColor => AppColors.accent;
+Color get _laborColor => AppColors.primary;
 const Color _materialOnDark = Color(0xFFB9C9AC);
 const Color _laborOnDark = Color(0x99FFFFFF);
 const Color _profitColor = Color(0xFFB08D57);
@@ -84,7 +85,7 @@ class QuoteMoneySummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
+            AppText(
               totalLabel,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -102,7 +103,7 @@ class QuoteMoneySummary extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text.rich(
+          child: AppText.rich(
             TextSpan(
               children: [
                 TextSpan(text: whole == null ? '—' : formatWon(whole)),
@@ -205,7 +206,7 @@ class _VatTag extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        child: Text(
+        child: AppText(
           '부가세 별도',
           style: TextStyle(
             fontSize: 11 * fontScale,
@@ -331,7 +332,7 @@ class _SplitRow extends StatelessWidget {
                   : BoxDecoration(color: dot, shape: BoxShape.circle),
         ),
         const SizedBox(width: 8),
-        Text(
+        AppText(
           label,
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -341,7 +342,7 @@ class _SplitRow extends StatelessWidget {
         ),
         if (share.isNotEmpty) ...[
           const SizedBox(width: 6),
-          Text(
+          AppText(
             share,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -356,7 +357,7 @@ class _SplitRow extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
-            child: Text(
+            child: AppText(
               wonText(amount),
               softWrap: false,
               style: TextStyle(
@@ -405,7 +406,7 @@ class _CompactSplit extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text.rich(
+          child: AppText.rich(
             TextSpan(
               children: [
                 _dot(onDark ? _materialOnDark : _materialColor),

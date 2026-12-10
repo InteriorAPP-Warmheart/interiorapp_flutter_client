@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
@@ -8,6 +9,7 @@ import 'package:interiorapp_flutter_client/build/ui/widget/prep_detail_parts.dar
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 저장한 입지. 점수나 성공 예측은 보여 주지 않는다.
 class TradeDetailScreen extends ConsumerWidget {
@@ -32,9 +34,9 @@ class TradeDetailScreen extends ConsumerWidget {
     if (current == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('저장한 입지')),
+        appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('저장한 입지')),
         body: Center(
-          child: Text(
+          child: AppText(
             '입지를 찾을 수 없어요',
             style: TextStyle(
               fontSize: 16 * fontScale,
@@ -60,8 +62,8 @@ class TradeDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('저장한 입지'),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+        title: const AppText('저장한 입지'),
         actions: [DetailDeleteAction(onPressed: delete)],
       ),
       body: SafeArea(
@@ -126,33 +128,36 @@ class TradeDetailView extends StatelessWidget {
               ),
               SizedBox(height: subGap),
               DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border, width: 0.7),
-                ),
+                decoration: appCardDecoration,
                 child: DetailFacts(
-                  facts: [('용도', candidate.industry), ('평수', area)],
+                  facts: [('업종', candidate.industry), ('평수', area)],
                 ),
               ),
               SizedBox(height: sectionGap),
               DetailSection(
-                title: '위치와 접근',
+                // 묶음과 이름, 순서는 작성 화면과 같게 둔다.
+                title: '길과 이동',
                 children: [
                   DetailRow(label: '길', value: candidate.access),
-                  DetailRow(label: '이동', value: candidate.transit),
+                  DetailRow(label: '오는 방법', value: candidate.transit),
                   DetailRow(label: '주차', value: candidate.parking),
-                  DetailRow(label: '주변 이정표', value: candidate.landmark),
                 ],
               ),
               SizedBox(height: sectionGap),
               DetailSection(
-                title: '주변과 사람',
+                title: '주변 가게',
                 children: [
                   DetailRow(label: '같은 업종', value: candidate.sameIndustry),
                   DetailRow(label: '주변에 많은 업종', value: candidate.nearbyTrades),
-                  DetailRow(label: '시간대', value: candidate.timeBand),
-                  DetailRow(label: '주로 오는 사람', value: candidate.visitor),
+                  DetailRow(label: '눈에 띄는 주변', value: candidate.landmark),
+                ],
+              ),
+              SizedBox(height: sectionGap),
+              DetailSection(
+                title: '사람',
+                children: [
+                  DetailRow(label: '붐비는 시간', value: candidate.timeBand),
+                  DetailRow(label: '주로 지나는 사람', value: candidate.visitor),
                 ],
               ),
               SizedBox(height: sectionGap),

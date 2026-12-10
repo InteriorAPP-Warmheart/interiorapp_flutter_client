@@ -3,6 +3,7 @@ import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
 import 'package:interiorapp_flutter_client/core/document/document_widgets.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 계약서를 원본과 글로 정리된 내용으로 보는 화면.
 class ContractReaderScreen extends StatelessWidget {
@@ -34,8 +35,8 @@ class ContractReaderScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('계약서'),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+        title: const AppText('계약서'),
         actions: [
           TextButton(
             onPressed:
@@ -44,7 +45,7 @@ class ContractReaderScreen extends StatelessWidget {
                   url: file?.originalUrl ?? '',
                   fileName: fileName,
                 ),
-            child: Text(
+            child: AppText(
               '원본',
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -63,7 +64,7 @@ class ContractReaderScreen extends StatelessWidget {
           24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          Text(
+          AppText(
             quote.documentTitle,
             style: TextStyle(
               fontSize: 22 * fontScale,
@@ -74,7 +75,7 @@ class ContractReaderScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          AppText(
             quote.company,
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -86,7 +87,7 @@ class ContractReaderScreen extends StatelessWidget {
           _ContractBlock(
             title: '공사 범위',
             fontScale: fontScale,
-            child: Text(
+            child: AppText(
               sheet.trades.map((EstimateTrade trade) => trade.name).join('\n'),
               style: _body(fontScale),
             ),
@@ -106,7 +107,7 @@ class ContractReaderScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AppText(
                     '부가세 별도',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -146,7 +147,7 @@ class ContractReaderScreen extends StatelessWidget {
                   for (var i = 0; i < sheet.conditions.length; i++)
                     Padding(
                       padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-                      child: Text(
+                      child: AppText(
                         '${i + 1}. ${sheet.conditions[i]}',
                         style: _body(fontScale),
                       ),
@@ -194,7 +195,7 @@ class _ContractBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               title,
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -235,9 +236,9 @@ class _MoneyRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: Text(label, style: style)),
+        Expanded(child: AppText(label, style: style)),
         const SizedBox(width: 12),
-        Text(value, style: style),
+        AppText(value, style: style),
       ],
     );
   }

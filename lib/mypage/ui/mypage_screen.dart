@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/mypage_logged_in_widget.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/mypage_logged_out_widget.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class MyPageScreen extends StatefulWidget {
   const MyPageScreen({super.key});
@@ -19,7 +21,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
     final EdgeInsets padding = ResponsiveSize.textInset(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F9),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -71,7 +73,7 @@ class _SegmentControl extends StatelessWidget {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: AppColors.fill,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
@@ -116,7 +118,7 @@ class _SegmentTab extends StatelessWidget {
           curve: Curves.easeInOut,
           margin: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? AppColors.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             boxShadow: isSelected
                 ? [
@@ -129,13 +131,13 @@ class _SegmentTab extends StatelessWidget {
                 : null,
           ),
           alignment: Alignment.center,
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 13 * fontScale,
               fontWeight:
                   isSelected ? FontWeight.w700 : FontWeight.w400,
-              color: isSelected ? Colors.black87 : Colors.grey[500],
+              color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
             ),
           ),
         ),

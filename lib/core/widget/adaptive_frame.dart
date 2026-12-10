@@ -1,10 +1,12 @@
-import 'dart:ui' show DisplayFeature, DisplayFeatureState;
+import 'dart:ui' show DisplayFeature;
 
 import 'package:flutter/material.dart';
 
 /// 폰, 태블릿, 폴더블에 맞춰 화면을 배치한다.
 ///
-/// 접힘선이 화면을 나누면 더 넓은 쪽(가로 접힘이면 위쪽)에 내용을 둔다.
+/// 두 화면 사이에 실제 틈이 있는 기기(Surface Duo 등)는 틈을 피해 더 넓은 쪽
+/// (가로 틈이면 위쪽)에 내용을 둔다. 폴드·플립을 반쯤 접은 자세는 화면을 나누지 않는다.
+/// 일반 앱은 접힌 채로도 화면 전체를 쓰고, 플립의 절반은 내용을 담기에 너무 낮다.
 /// 접힘선 없이 화면만 넓으면 본문을 가로로 무한히 늘리지 않고 가운데에 둔다.
 class AdaptiveFrame extends StatelessWidget {
   const AdaptiveFrame({super.key, required this.child});
@@ -49,11 +51,7 @@ class AdaptiveFrame extends StatelessWidget {
 
 List<Rect> _avoidBounds(List<DisplayFeature> features) {
   return features
-      .where(
-        (DisplayFeature feature) =>
-            feature.bounds.shortestSide > 0 ||
-            feature.state == DisplayFeatureState.postureHalfOpened,
-      )
+      .where((DisplayFeature feature) => feature.bounds.shortestSide > 0)
       .map((DisplayFeature feature) => feature.bounds)
       .toList();
 }

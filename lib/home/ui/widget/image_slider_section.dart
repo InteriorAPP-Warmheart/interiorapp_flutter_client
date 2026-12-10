@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 제네릭 캐러셀 섹션: 데이터 provider + 아이템/푸터 빌더로 재사용
 class ImageSliderSection<T> extends ConsumerWidget {
@@ -43,7 +44,9 @@ class ImageSliderSection<T> extends ConsumerWidget {
       useResponsiveHeight: true,
     );
     const double spacer = 0.0;
-    final double cardHeight = height + spacer + infoHeight;
+    // 하단 정보는 글자 크기를 따라 높이를 늘린다.
+    final double infoExtent = MediaQuery.textScalerOf(context).scale(infoHeight);
+    final double cardHeight = height + spacer + infoExtent;
 
     return asyncItems.when(
       loading: () => SizedBox(
@@ -52,13 +55,13 @@ class ImageSliderSection<T> extends ConsumerWidget {
       ),
       error: (e, st) => SizedBox(
         height: cardHeight,
-        child: Center(child: Text('불러오기 실패')),
+        child: const Center(child: AppText('불러오지 못했어요')),
       ),
       data: (items) {
         if (items.isEmpty) {
           return SizedBox(
             height: cardHeight,
-            child: const Center(child: Text('표시할 항목이 없어요')),
+            child: const Center(child: AppText('표시할 항목이 없어요')),
           );
         }
 
@@ -90,7 +93,7 @@ class ImageSliderSection<T> extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: spacer),
-                    SizedBox(height: infoHeight, child: infoBuilder(context, item)),
+                    SizedBox(height: infoExtent, child: infoBuilder(context, item)),
                   ],
                 ),
               );

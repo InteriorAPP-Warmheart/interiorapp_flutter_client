@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/vm/showroom_write_vm.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_ratio.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
 
 /// 갤러리 버튼을 눌러 갤러리를 연다. 인자로 받는 맥락이 버튼의 자리다.
 typedef ShowroomHighlightOpen = void Function(BuildContext photoContext);
@@ -19,11 +23,12 @@ Widget showroomThumbnailBar(
   String likes = '',
   bool showLike = true,
   int? commentCount,
-  Color sheetColor = AppColors.background,
+  Color? sheetColor,
   VoidCallback? onPhotoTap,
   ShowroomHighlightOpen? onOpenHighlight,
   VoidCallback? onAuthorTap,
 }) {
+  sheetColor ??= AppColors.background;
   final String url = imageUrl.trim();
   return SliverToBoxAdapter(
     child: _CoverPhoto(
@@ -63,7 +68,7 @@ class _CoverPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.isEmpty) {
-      return const AspectRatio(
+      return AspectRatio(
         aspectRatio: 3 / 2,
         child: ColoredBox(color: AppColors.imagePlaceholder),
       );
@@ -113,7 +118,7 @@ class _CoverHitState extends State<_CoverHit> {
     final Widget cover = Stack(
       fit: StackFit.expand,
       children: [
-        StoryPhoto(url: widget.url),
+        ExpandTarget(child: StoryPhoto(url: widget.url)),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -191,7 +196,7 @@ class _HighlightChip extends StatelessWidget {
             children: [
               Icon(Icons.photo_library_outlined, size: 15, color: Colors.white),
               SizedBox(width: 6),
-              Text(
+              AppText(
                 '갤러리',
                 style: TextStyle(
                   color: Colors.white,
@@ -251,7 +256,7 @@ class _CoverCaption extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              child: Text(
+              child: AppText(
                 style,
                 style: const TextStyle(
                   fontSize: 12,
@@ -266,10 +271,8 @@ class _CoverCaption extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         if (title.isNotEmpty)
-          Text(
+          AppText(
             title,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w700,
@@ -320,9 +323,9 @@ class _CoverCaption extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Flexible(
-                            child: Text(
+                            child: AppText(
                               authorName,
-                              maxLines: 1,
+                              maxLines: AppTextFit.nameLines(context),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 14,
@@ -350,7 +353,7 @@ class _CoverCaption extends StatelessWidget {
                 const Icon(Icons.favorite, size: 15, color: Colors.white),
                 if (likes.isNotEmpty) ...[
                   const SizedBox(width: 4),
-                  Text(
+                  AppText(
                     likes,
                     style: const TextStyle(
                       fontSize: 13,
@@ -370,7 +373,7 @@ class _CoverCaption extends StatelessWidget {
                   shadows: _shadow,
                 ),
                 const SizedBox(width: 4),
-                Text(
+                AppText(
                   '댓글 $commentCount',
                   style: const TextStyle(
                     fontSize: 13,
@@ -448,7 +451,7 @@ class _ShowroomFactCardState extends State<ShowroomFactCard> {
                 ),
               ),
             if (hasCost) ...[
-              const Divider(height: 1, thickness: 1, color: showroomFigureLine),
+              Divider(height: 1, thickness: 1, color: showroomFigureLine),
               _CostDetailToggle(
                 shown: _open,
                 onChanged: (bool shown) => setState(() => _open = shown),
@@ -482,8 +485,8 @@ class _CostDetailToggle extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(
             children: [
-              const Expanded(
-                child: Text(
+              Expanded(
+                child: AppText(
                   '세부 공사비',
                   style: TextStyle(
                     fontSize: 14,
@@ -496,7 +499,7 @@ class _CostDetailToggle extends StatelessWidget {
               AnimatedRotation(
                 turns: shown ? 0.5 : 0,
                 duration: const Duration(milliseconds: 180),
-                child: const Icon(
+                child: Icon(
                   Icons.keyboard_arrow_down,
                   size: 20,
                   color: showroomMuted,
@@ -523,9 +526,9 @@ class _Fact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.3,
               fontWeight: FontWeight.w500,
@@ -533,9 +536,9 @@ class _Fact extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          AppText(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
@@ -547,9 +550,9 @@ class _Fact extends StatelessWidget {
             if (CostFormattingViewModel.wonReading(value)
                 case final String reading when reading.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(
+              AppText(
                 reading,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   height: 1.3,
@@ -588,37 +591,33 @@ class ShowroomCostCard extends StatelessWidget {
         for (var i = 0; i < lines.length; i++) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 11),
-            child: Row(
+            // 항목 이름이 길면 금액이 다음 줄로 내려간다.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
               children: [
-                Expanded(
-                  child: Text(
+                AppText(
                     lines[i].name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w400,
                       color: showroomInk,
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
                 _WonAmount(amount: lines[i].amount),
               ],
             ),
           ),
           if (i != lines.length - 1)
-            const Divider(height: 1, thickness: 1, color: showroomFigureLine),
+            Divider(height: 1, thickness: 1, color: showroomFigureLine),
         ],
       ],
     );
     if (embedded) return body;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE7E1D8)),
-      ),
+      decoration: appCardDecoration,
       child: Padding(padding: const EdgeInsets.all(16), child: body),
     );
   }
@@ -637,11 +636,9 @@ class _WonAmount extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
+          AppText(
             amount,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: showroomInk,
@@ -649,12 +646,10 @@ class _WonAmount extends StatelessWidget {
           ),
           if (reading.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(
+            AppText(
               reading,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 color: showroomMuted,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class NotificationBadgeIcon extends StatelessWidget {
   final int count;
@@ -27,11 +29,11 @@ class NotificationBadgeIcon extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.orange,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
+                border: Border.all(color: AppColors.surface, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Center(
-                child: Text(
+                child: AppText(
                   count > 99 ? '99+' : count.toString(),
                   style: const TextStyle(
                     color: Colors.white,

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 상담 준비·입지 작성 화면이 같이 쓰는 입력 조각. 남색 하나로 고른 것과 누를 곳을 표시한다.
 
@@ -20,10 +23,10 @@ class FormIntro extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             style: TextStyle(
-              fontSize: 24 * fontScale,
+              fontSize: 22 * fontScale,
               height: 1.3,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
@@ -32,7 +35,7 @@ class FormIntro extends StatelessWidget {
           ),
           if (body != null && body!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
+            AppText(
               body!,
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -65,11 +68,7 @@ class FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 0.7),
-      ),
+      decoration: appCardDecoration,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
         child: Column(
@@ -114,11 +113,11 @@ class FormLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         text: label,
         style: TextStyle(
-          fontSize: (large ? 17 : 15) * fontScale,
+          fontSize: (large ? 16 : 15) * fontScale,
           height: 1.3,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
@@ -126,13 +125,11 @@ class FormLabel extends StatelessWidget {
         ),
         children: [
           if (optional)
-            TextSpan(
-              text: '  선택',
-              style: TextStyle(
-                fontSize: 13 * fontScale,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0,
-                color: AppColors.textSecondary,
+            const WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(left: 8),
+                child: FormOptionalMark(),
               ),
             ),
         ],
@@ -165,7 +162,7 @@ class FormItem extends StatelessWidget {
         FormLabel(label: label, optional: optional),
         if (help != null) ...[
           const SizedBox(height: 4),
-          Text(
+          AppText(
             help!,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -181,39 +178,13 @@ class FormItem extends StatelessWidget {
   }
 }
 
+/// 작성 화면의 입력창. 앱 공통 모양([appInputDecoration])을 그대로 쓴다.
 InputDecoration formInputDecoration(
   BuildContext context, {
   required String hint,
   String? suffixText,
 }) {
-  final double fontScale = ResponsiveSize.fontScale(context);
-  final OutlineInputBorder idle = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide.none,
-  );
-  return InputDecoration(
-    hintText: hint,
-    suffixText: suffixText,
-    suffixStyle: TextStyle(
-      fontSize: 16 * fontScale,
-      fontWeight: FontWeight.w600,
-      color: AppColors.textPrimary,
-    ),
-    hintStyle: TextStyle(
-      fontSize: 16 * fontScale,
-      color: AppColors.textSecondary.withValues(alpha: 0.6),
-    ),
-    filled: true,
-    fillColor: AppColors.background,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: idle,
-    enabledBorder: idle,
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-    ),
-  );
+  return appInputDecoration(context, hint: hint, suffixText: suffixText);
 }
 
 /// 글 입력. 회색 바탕에 테두리 없이 두고, 쓰는 중에만 남색 테두리를 둔다.
@@ -281,10 +252,10 @@ class FormAddressInput extends StatelessWidget {
     final bool empty = address.trim().isEmpty;
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
           child: Row(
@@ -296,7 +267,7 @@ class FormAddressInput extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   empty ? '주소 검색' : address,
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -310,7 +281,7 @@ class FormAddressInput extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              AppText(
                 empty ? '검색' : '바꾸기',
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -366,13 +337,13 @@ class FormChoiceChips extends StatelessWidget {
                         horizontal: 16,
                         vertical: 10,
                       ),
-                      child: Text(
+                      child: AppText(
                         value,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
                           height: 1.3,
                           fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                          color: on ? AppColors.white : AppColors.textPrimary,
+                          color: on ? AppColors.onPrimary : AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -404,16 +375,16 @@ class FormToggleRow extends StatelessWidget {
     final double fontScale = ResponsiveSize.fontScale(context);
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -449,7 +420,11 @@ class FormProgress extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final double needed = steps.fold<double>(
           0,
-          (double sum, String step) => sum + 48 + step.length * 14 * fontScale,
+          // 글자 배율만큼 이름이 길어진다. 모자라면 지금 단계 이름만 보이는 좁은 모양으로 바꾼다.
+          (double sum, String step) =>
+              sum +
+              48 +
+              MediaQuery.textScalerOf(context).scale(step.length * 14 * fontScale),
         );
         final bool compact = needed > constraints.maxWidth;
         return _row(fontScale, compact);
@@ -530,20 +505,20 @@ class _StepMark extends StatelessWidget {
             ),
             child:
                 done
-                    ? const Icon(Icons.check, size: 14, color: AppColors.white)
-                    : Text(
+                    ? Icon(Icons.check, size: 14, color: AppColors.onPrimary)
+                    : AppText(
                       '$number',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1,
                         fontWeight: FontWeight.w700,
-                        color: on ? AppColors.white : AppColors.textSecondary,
+                        color: on ? AppColors.onPrimary : AppColors.textSecondary,
                       ),
                     ),
           ),
           if (showLabel) ...[
             const SizedBox(width: 6),
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -554,6 +529,35 @@ class _StepMark extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// 적지 않아도 되는 항목 옆에 붙는 표시. 작성 화면 어디서나 같은 모양이다.
+class FormOptionalMark extends StatelessWidget {
+  const FormOptionalMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final double fontScale = ResponsiveSize.fontScale(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: AppText(
+          '선택',
+          style: TextStyle(
+            fontSize: 11 * fontScale,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+            color: AppColors.accent,
+          ),
+        ),
       ),
     );
   }

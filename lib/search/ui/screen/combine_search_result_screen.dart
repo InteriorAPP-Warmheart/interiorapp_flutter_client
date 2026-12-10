@@ -7,6 +7,7 @@ import 'package:interiorapp_flutter_client/search/data/model/search_result_model
 import 'package:interiorapp_flutter_client/search/presentation/provider/search_provider.dart';
 import 'package:interiorapp_flutter_client/search/ui/widget/combine_searchbar_widget.dart';
 import 'package:interiorapp_flutter_client/search/ui/widget/search_result_section.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class CombineSearchResultScreen extends ConsumerStatefulWidget {
   const CombineSearchResultScreen({super.key, this.query});
@@ -53,7 +54,7 @@ class _CombineSearchResultScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
         title: CombineSearchbarWidget(
           focusNode: _searchFocusNode,
           initialValue: _searchQuery,
@@ -76,14 +77,14 @@ class _CombineSearchResultScreenState
                         color: AppColors.primary.withValues(alpha: 0.08),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.search_off,
                         size: 36,
                         color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    AppText(
                       '검색어가 없습니다',
                       style: TextStyle(
                         fontSize: 16 * ResponsiveSize.fontScale(context),
@@ -115,8 +116,8 @@ class _CombineSearchResultScreenState
       
       if (hasError) {
         return Center(
-          child: Text(
-            '검색 중 오류가 발생했습니다',
+          child: AppText(
+            '검색하지 못했어요. 잠시 후 다시 시도해 주세요.',
             style: TextStyle(
               fontSize: 14 * ResponsiveSize.fontScale(context),
               color: AppColors.textSecondary,
@@ -154,7 +155,7 @@ class _CombineSearchResultScreenState
         children: [
           Row(
             children: [
-              Text(
+              AppText(
                 '"$_searchQuery"',
                 style: TextStyle(
                   fontSize: 16 * fontScale,
@@ -163,7 +164,7 @@ class _CombineSearchResultScreenState
                   color: AppColors.textPrimary,
                 ),
               ),
-              Text(
+              AppText(
                 ' 검색 결과',
                 style: TextStyle(
                   fontSize: 16 * fontScale,
@@ -191,8 +192,10 @@ class _CombineSearchResultScreenState
   }
 
   Widget _buildNoResults() {
+    // 키보드가 올라와 세로가 모자라면 안내를 스크롤로 본다.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -204,34 +207,34 @@ class _CombineSearchResultScreenState
                 color: AppColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.search_off,
                 size: 36,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            AppText(
               '"$_searchQuery"에 대한',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 17 * ResponsiveSize.fontScale(context),
+                fontSize: 18 * ResponsiveSize.fontScale(context),
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
                 color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               '검색 결과가 없습니다',
               style: TextStyle(
-                fontSize: 17 * ResponsiveSize.fontScale(context),
+                fontSize: 18 * ResponsiveSize.fontScale(context),
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               '다른 검색어로 시도해보세요',
               style: TextStyle(
                 fontSize: 13 * ResponsiveSize.fontScale(context),
@@ -240,6 +243,7 @@ class _CombineSearchResultScreenState
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -271,8 +275,8 @@ class _CombineSearchResultScreenState
       },
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
-        child: Text(
-          '데이터를 불러오는 중 오류가 발생했습니다',
+        child: AppText(
+          '검색 결과를 불러오지 못했어요',
           style: TextStyle(
             fontSize: 14 * ResponsiveSize.fontScale(context),
             color: AppColors.textSecondary,
@@ -288,7 +292,7 @@ class _CombineSearchResultScreenState
 
   Widget _buildCategoryTabs() {
     final double fontScale = ResponsiveSize.fontScale(context);
-    final List<String> categories = const ['전체', '쇼룸', '스토어', '시공'];
+    const List<String> categories = ['전체', '쇼룸', '스토어', '시공'];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -313,7 +317,7 @@ class _CombineSearchResultScreenState
                           ),
                         ),
                       ),
-                      child: Text(
+                      child: AppText(
                         label,
                         style: TextStyle(
                           fontSize: 14 * fontScale,
@@ -331,14 +335,14 @@ class _CombineSearchResultScreenState
             ],
           ),
         ),
-        const Divider(height: 1, thickness: 0.7, color: AppColors.border),
+        Divider(height: 1, thickness: 0.7, color: AppColors.border),
       ],
     );
   }
 
   TextStyle _sectionTitle(double fontScale) {
     return TextStyle(
-      fontSize: 17 * fontScale,
+      fontSize: 18 * fontScale,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.3,
       color: AppColors.textPrimary,
@@ -396,7 +400,7 @@ class _CombineSearchResultScreenState
           children: [
             Row(
               children: [
-                Text(
+                AppText(
                   '쇼룸',
                   style: _sectionTitle(ResponsiveSize.fontScale(context)),
                 ),
@@ -422,7 +426,7 @@ class _CombineSearchResultScreenState
 
   Widget _buildStoreSection(List<SearchResultModel> data) {
     final bool isFullList = _selectedCategory == '스토어';
-    final int previewCount = 4;
+    const int previewCount = 4;
     
     // 검색어가 있으면 스토어 전용 검색 결과를 사용, 없으면 기본 데이터 사용
     if (_searchQuery != null) {
@@ -464,7 +468,7 @@ class _CombineSearchResultScreenState
           children: [
             Row(
               children: [
-                Text(
+                AppText(
                   '스토어',
                   style: _sectionTitle(ResponsiveSize.fontScale(context)),
                 ),
@@ -527,7 +531,7 @@ class _CombineSearchResultScreenState
   }
 
   Widget _buildConstructionSectionContent(List<SearchResultModel> constructionItems, bool isFullList) {
-    final previewCount = 3; // 시공은 2개만 미리보기
+    const previewCount = 3; // 시공은 2개만 미리보기
     final itemsToShow = isFullList ? constructionItems : constructionItems.take(previewCount).toList();
     final hasMoreItems = constructionItems.length >= previewCount;
     
@@ -536,7 +540,7 @@ class _CombineSearchResultScreenState
           children: [
             Row(
               children: [
-                Text(
+                AppText(
                   '시공',
                   style: _sectionTitle(ResponsiveSize.fontScale(context)),
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
@@ -12,6 +13,7 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gal
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_ratio.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 갤러리 버튼에서 화면이 쏟아져 나오고, 돌아갈 때는 그 버튼으로 작아져 빨려 들어간다.
 void openShowroomHighlight(BuildContext context, {required String showroomId}) {
@@ -221,10 +223,10 @@ class ShowroomStoryScreen extends ConsumerWidget {
       body: storyAsync.when(
         loading: () => const SizedBox.shrink(),
         error:
-            (error, stackTrace) => const ColoredBox(
+            (error, stackTrace) => ColoredBox(
               color: storyPaper,
               child: Center(
-                child: Text(
+                child: AppText(
                   '이야기를 불러오지 못했어요',
                   style: TextStyle(color: storyInk),
                 ),
@@ -232,10 +234,10 @@ class ShowroomStoryScreen extends ConsumerWidget {
             ),
         data: (ShowroomStoryModel? story) {
           if (story == null) {
-            return const ColoredBox(
+            return ColoredBox(
               color: storyPaper,
               child: Center(
-                child: Text('이야기를 찾지 못했어요', style: TextStyle(color: storyInk)),
+                child: AppText('이야기를 찾지 못했어요', style: TextStyle(color: storyInk)),
               ),
             );
           }
@@ -332,16 +334,20 @@ class _StoryLookbookState extends ConsumerState<_StoryLookbook> {
       revealCover: widget.liftsCover && !_settled,
     );
     final Color favoriteColor =
-        favorite ? const Color(0xFFFF4D6A) : Colors.white;
+        favorite ? AppColors.like : Colors.white;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: _pastHero ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      // 사진을 지나면 종이 바탕이다. 어두운 화면에서는 종이도 어두워 밝은 글자를 그대로 쓴다.
+      value:
+          _pastHero && !AppColors.isDark
+              ? SystemUiOverlayStyle.dark
+              : SystemUiOverlayStyle.light,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(color: storyPaper),
+            ColoredBox(color: storyPaper),
             CustomScrollView(
               physics:
                   _settled
@@ -366,7 +372,7 @@ class _StoryLookbookState extends ConsumerState<_StoryLookbook> {
                 child: Row(
                   children: [
                     _LookChromeButton(
-                      icon: Icons.arrow_back,
+                      icon: Icons.adaptive.arrow_back,
                       color: Colors.white,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -719,7 +725,7 @@ class _LookHero extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (place.isNotEmpty)
-                        Text(
+                        AppText(
                           place,
                           style: const TextStyle(
                             color: Color(0xE6FFFFFF),
@@ -729,10 +735,8 @@ class _LookHero extends StatelessWidget {
                           ),
                         ),
                       if (place.isNotEmpty) const SizedBox(height: 8),
-                      Text(
+                      AppText(
                         title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 34,

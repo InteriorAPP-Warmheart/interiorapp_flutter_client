@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
@@ -8,6 +9,7 @@ import 'package:interiorapp_flutter_client/showroom/data/model/hot_showroom_mode
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_member.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_member_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 const String showroomMemberPath = '/showroom-member';
 
@@ -65,7 +67,7 @@ class ShowroomMemberScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         toolbarHeight: ResponsiveSize.appBarHeight(context),
-        title: const Text('프로필'),
+        title: const AppText('프로필'),
       ),
       body: ShowroomFontScale(
         child: CustomScrollView(
@@ -87,20 +89,20 @@ class ShowroomMemberScreen extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    const Text(
+                    AppText(
                       '작성한 쇼룸',
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    AppText(
                       '${posts.length}',
-                      style: const TextStyle(
-                        fontSize: 17,
+                      style: TextStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.accent,
                       ),
@@ -174,7 +176,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.7),
+        border: Border.all(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
@@ -186,11 +188,9 @@ class _ProfileCard extends StatelessWidget {
                 ShowroomMemberAvatar(url: photoUrl, size: 64),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
@@ -202,7 +202,7 @@ class _ProfileCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            const Divider(height: 1, thickness: 0.7, color: AppColors.border),
+            Divider(height: 1, thickness: 0.7, color: AppColors.border),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -230,24 +230,25 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
+        AppText(
           _count(value),
-          style: const TextStyle(
-            fontSize: 17,
+          style: TextStyle(
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        FitLabel(
+          alignment: Alignment.center,
+          child: AppText(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
           ),
+        ),
         ),
       ],
     );
@@ -259,7 +260,7 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 0.7,
       height: 28,
       child: ColoredBox(color: AppColors.border),
@@ -278,7 +279,7 @@ class _NoPosts extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.7),
+        border: Border.all(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
@@ -290,7 +291,7 @@ class _NoPosts extends StatelessWidget {
               color: AppColors.textSecondary.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 12),
-            const Text(
+            AppText(
               '아직 올린 쇼룸이 없어요',
               style: TextStyle(
                 fontSize: 15,
@@ -299,10 +300,10 @@ class _NoPosts extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            AppText(
               '$name님이 쇼룸을 올리면 여기에 모여요',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
@@ -340,11 +341,11 @@ class _PostTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          AppText(
             post.title,
-            maxLines: 1,
+            maxLines: AppTextFit.nameLines(context),
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -353,11 +354,11 @@ class _PostTile extends StatelessWidget {
           ),
           if (meta.isNotEmpty) ...[
             const SizedBox(height: 3),
-            Text(
+            AppText(
               meta,
-              maxLines: 1,
+              maxLines: AppTextFit.nameLines(context),
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
@@ -367,21 +368,21 @@ class _PostTile extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.favorite_border,
                 size: 14,
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: 3),
-              Text(_count(post.likeCount), style: _countStyle),
+              AppText(_count(post.likeCount), style: _countStyle),
               const SizedBox(width: 10),
-              const Icon(
+              Icon(
                 Icons.mode_comment_outlined,
                 size: 13,
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: 3),
-              Text(_count(post.commentCount), style: _countStyle),
+              AppText(_count(post.commentCount), style: _countStyle),
             ],
           ),
         ],
@@ -390,7 +391,7 @@ class _PostTile extends StatelessWidget {
   }
 }
 
-const TextStyle _countStyle = TextStyle(
+TextStyle get _countStyle => TextStyle(
   fontSize: 12,
   fontWeight: FontWeight.w600,
   color: AppColors.textSecondary,

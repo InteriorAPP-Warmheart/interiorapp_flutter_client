@@ -13,14 +13,15 @@ class AppNetworkImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.width,
     this.height,
-    this.placeholderColor = AppColors.imagePlaceholder,
-  });
+    Color? placeholderColor,
+  }) : _placeholderColor = placeholderColor;
 
   final String url;
   final BoxFit fit;
   final double? width;
   final double? height;
-  final Color placeholderColor;
+  final Color? _placeholderColor;
+  Color get placeholderColor => _placeholderColor ?? AppColors.imagePlaceholder;
 
   @override
   Widget build(BuildContext context) {

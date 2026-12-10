@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_typography.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_theme.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 enum AppBottomSheetSize { compact, medium, expanded }
 
@@ -30,7 +32,7 @@ class AppBottomSheet extends StatelessWidget {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Material(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
@@ -42,7 +44,7 @@ class AppBottomSheet extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD9D9D9),
+                    color: AppColors.handle,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -50,14 +52,7 @@ class AppBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 18 * fontScale,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF111111),
-                      ),
-                    ),
+                    child: AppText(title, style: AppTypography.title(context)),
                   ),
                 ),
                 if (message != null)
@@ -65,12 +60,12 @@ class AppBottomSheet extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: AppText(
                         message!,
                         style: TextStyle(
                           fontSize: 14 * fontScale,
                           height: 1.45,
-                          color: const Color(0xFF666666),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -80,17 +75,17 @@ class AppBottomSheet extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                     child:
                         child ??
-                        const DecoratedBox(
+                        DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Color(0xFFF6F6F6),
-                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                            color: AppColors.fill,
+                            borderRadius: const BorderRadius.all(Radius.circular(12)),
                           ),
                           child: Center(
-                            child: Text(
+                            child: AppText(
                               '콘텐츠 영역',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Color(0xFF888888),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
 import 'package:interiorapp_flutter_client/build/presentation/vm/space_board_vm.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class ShowroomWriteScreen extends ConsumerWidget {
   const ShowroomWriteScreen({super.key});
@@ -24,14 +28,14 @@ class ShowroomWriteScreen extends ConsumerWidget {
     return ShowroomFontScale(
       child: Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('쇼룸 글쓰기')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('쇼룸 글쓰기')),
       body: Column(
         children: [
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               children: [
-                const Text(
+                AppText(
                   '시공한 공간으로 시작해요',
                   style: TextStyle(
                     fontSize: 26,
@@ -42,7 +46,7 @@ class ShowroomWriteScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                AppText(
                   '진행 중이거나 마친 공간이 있으면 조건과 현장 사진을 가져와 쓸 수 있어요. 본문은 글과 사진을 원하는 순서대로 쌓아요.',
                   style: TextStyle(
                     fontSize: 14,
@@ -114,9 +118,9 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Text(
+      child: AppText(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -167,11 +171,11 @@ class _SpaceCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         project.placeName,
-                        maxLines: 1,
+                        maxLines: AppTextFit.nameLines(context),
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
@@ -179,9 +183,9 @@ class _SpaceCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         project.statusLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -189,9 +193,9 @@ class _SpaceCard extends StatelessWidget {
                       ),
                       if (photoCount > 0) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           '현장 사진 $photoCount장',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.accent,
@@ -201,9 +205,9 @@ class _SpaceCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 14,
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
                   color: AppColors.textSecondary,
                 ),
               ],
@@ -228,15 +232,15 @@ class _EmptySpaces extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.apartment_outlined,
             size: 28,
             color: AppColors.textSecondary,
           ),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          AppText(
             '아직 시공한 공간이 없어요',
             style: TextStyle(
               fontSize: 16,
@@ -244,8 +248,8 @@ class _EmptySpaces extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
-          SizedBox(height: 6),
-          Text(
+          const SizedBox(height: 6),
+          AppText(
             '조건과 사진만으로도 쇼룸을 쓸 수 있어요.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -269,24 +273,10 @@ class _DirectWriteBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton(
-            onPressed: () => context.push('/showroom-write/first-write'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textPrimary,
-              side: const BorderSide(color: AppColors.border),
-              backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: const Text(
-              '직접 작성하기',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ),
+        child: AppButton(
+          label: '직접 작성하기',
+          variant: AppButtonVariant.secondary,
+          onPressed: () => context.push('/showroom-write/first-write'),
         ),
       ),
     );

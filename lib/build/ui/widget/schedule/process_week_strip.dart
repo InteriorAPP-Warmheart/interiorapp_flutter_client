@@ -7,6 +7,7 @@ import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공사 진행 화면의 일주일. 넘기면 주가 바뀌고, 날짜를 고르면 아래 내용이 따라간다.
 class ProcessWeekStrip extends ConsumerStatefulWidget {
@@ -64,7 +65,7 @@ class _ProcessWeekStripState extends ConsumerState<ProcessWeekStrip> {
       color: AppColors.textSecondary,
     );
     final TextStyle day = TextStyle(
-      fontSize: 17 * fontScale,
+      fontSize: 18 * fontScale,
       fontWeight: FontWeight.w700,
       height: 1.15,
       letterSpacing: -0.4,
@@ -76,7 +77,7 @@ class _ProcessWeekStripState extends ConsumerState<ProcessWeekStrip> {
             : '${start.year}년 ${start.month}월';
     final String endMonth =
         start.year == end.year ? '${end.month}월' : '${end.year}년 ${end.month}월';
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         children: [
           TextSpan(text: startMonth, style: month),
@@ -92,8 +93,6 @@ class _ProcessWeekStripState extends ConsumerState<ProcessWeekStrip> {
           ],
         ],
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -117,10 +116,10 @@ class _ProcessWeekStripState extends ConsumerState<ProcessWeekStrip> {
                     horizontal: 4,
                     vertical: 4,
                   ),
-                  child: Text(
-                    '전체보기',
+                  child: AppText(
+                    '모두 보기',
                     style: TextStyle(
-                      fontSize: 13 * fontScale,
+                      fontSize: 14 * fontScale,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,
                       color: AppColors.primary,
@@ -194,7 +193,7 @@ class _WeekDay extends StatelessWidget {
             : AppColors.textSecondary;
     final Color numberColor =
         today
-            ? AppColors.white
+            ? AppColors.onPrimary
             : day.weekday == DateTime.sunday
             ? AppColors.error
             : day.weekday == DateTime.saturday
@@ -209,12 +208,12 @@ class _WeekDay extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 1),
         padding: const EdgeInsets.fromLTRB(1, 2, 1, 2),
         decoration: BoxDecoration(
-          color: selected ? const Color(0x140B1F38) : Colors.transparent,
+          color: selected ? AppColors.primary.withValues(alpha: 0.08) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           children: [
-            Text(
+            AppText(
               appCalendarWeekdays[weekday],
               style: TextStyle(
                 fontSize: 11 * fontScale,
@@ -236,7 +235,7 @@ class _WeekDay extends StatelessWidget {
                         ? Border.all(color: AppColors.primary, width: 1.5)
                         : null,
               ),
-              child: Text(
+              child: AppText(
                 '${day.day}',
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -282,12 +281,12 @@ class _DayMarks extends StatelessWidget {
                   width: 18,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: task.color,
+                    color: AppColors.tone(task.color),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   processTaskLabel(task),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -303,7 +302,7 @@ class _DayMarks extends StatelessWidget {
             ),
           ),
         if (tasks.length > shown.length)
-          Text(
+          AppText(
             '+${tasks.length - shown.length}',
             style: TextStyle(
               fontSize: 9 * fontScale,
@@ -339,7 +338,7 @@ class ProcessDayPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        AppText(
           isToday ? '오늘' : '${'월화수목금토일'[day.weekday - 1]}요일',
           style: TextStyle(
             fontSize: 12 * fontScale,
@@ -348,7 +347,7 @@ class ProcessDayPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        AppText(
           isToday ? todayLabel : '${day.month}월 ${day.day}일',
           style: TextStyle(
             fontSize: 20 * fontScale,

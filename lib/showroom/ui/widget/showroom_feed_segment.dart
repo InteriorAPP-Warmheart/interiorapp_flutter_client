@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/expand_page_route.dart';
@@ -9,6 +10,8 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/showro
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_story_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/screen/showroom_board_screen.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
+import 'package:interiorapp_flutter_client/core/widget/press_scale.dart';
 
 /// 최신순·인기순으로 전환되는 핀터레스트 마소니리 그리드 페이지.
 class ShowroomFeedSegment extends StatelessWidget {
@@ -20,7 +23,7 @@ class ShowroomFeedSegment extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSegmentPages(
       controller: controller,
-      children: [
+      children: const [
         _ShowroomMasonryGrid(sort: ShowroomFeedSort.latest),
         _ShowroomMasonryGrid(sort: ShowroomFeedSort.popular),
       ],
@@ -62,9 +65,9 @@ class _ShowroomMasonryGrid extends ConsumerWidget {
       return SizedBox(
         height: 200,
         child: Center(
-          child: Text(
+          child: AppText(
             '게시물이 없어요',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
         ),
       );
@@ -170,9 +173,10 @@ void openShowroomPage(
   BuildContext context,
   WidgetBuilder page, {
   String? coverUrl,
-  Color background = Colors.white,
+  Color? background,
   double radius = 16,
 }) {
+  background ??= AppColors.surface;
   final String url = coverUrl?.trim() ?? '';
   openExpandedPage(
     context,
@@ -191,91 +195,98 @@ class _MasonryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap:
-          () => openShowroomPage(
-            context,
-            (_) => ShowroomBoardScreen(showroomId: item.id),
-            coverUrl: item.imageUrl,
-          ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: imageAspectRatio,
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double imageHeight = constraints.maxHeight;
-                final bool short = imageHeight < 108;
-                final double band =
-                    short
-                        ? (imageHeight * 0.42).clamp(30.0, 40.0)
-                        : (imageHeight * 0.4).clamp(42.0, 58.0);
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AppNetworkImage(url: item.imageUrl),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: band,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [Color(0xB3000000), Color(0x00000000)],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: 12,
-                        child: Text(
-                          item.title,
-                          maxLines: short ? 1 : 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: short ? 10.5 : 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                            height: 1.2,
-                            color: Colors.white,
-                            shadows: const [
-                              Shadow(
-                                color: Color(0x99000000),
-                                blurRadius: 6,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (imageHeight >= 56)
-                        Positioned(
-                          top: 10,
-                          left: 10,
-                          right: 10,
-                          child: Align(
-                            alignment: Alignment.topRight,
-                            child: _LikeCountBadge(
-                              likeCount: item.likeCount,
-                              favorite: item.favoriteStatus,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+    return PressScale(
+      child: GestureDetector(
+        onTap:
+            () => openShowroomPage(
+              context,
+              (_) => ShowroomBoardScreen(showroomId: item.id),
+              coverUrl: item.imageUrl,
             ),
-          ),
-        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: imageAspectRatio,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final double imageHeight = constraints.maxHeight;
+                  final bool short = imageHeight < 108;
+                  final double band =
+                      short
+                          ? (imageHeight * 0.42).clamp(30.0, 40.0)
+                          : (imageHeight * 0.4).clamp(42.0, 58.0);
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ExpandSource(
+                          child: AppNetworkImage(url: item.imageUrl),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: band,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [Color(0xB3000000), Color(0x00000000)],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: 12,
+                          child: AppText(
+                            item.title,
+                            maxLines:
+                                short
+                                    ? AppTextFit.previewLines(context)
+                                    : AppTextFit.nameLines(context),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: short ? 10.5 : 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              height: 1.2,
+                              color: Colors.white,
+                              shadows: const [
+                                Shadow(
+                                  color: Color(0x99000000),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (imageHeight >= 56)
+                          Positioned(
+                            top: 10,
+                            left: 10,
+                            right: 10,
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: _LikeCountBadge(
+                                likeCount: item.likeCount,
+                                favorite: item.favoriteStatus,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -307,7 +318,7 @@ class _LikeCountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color heart = Color(0xFFFF4D6A);
+    const Color heart = AppColors.like;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: const Color(0x40000000),
@@ -327,7 +338,7 @@ class _LikeCountBadge extends StatelessWidget {
                 color: favorite ? heart : Colors.white,
               ),
               const SizedBox(width: 2),
-              Text(
+              AppText(
                 showroomCompactCount(likeCount),
                 maxLines: 1,
                 softWrap: false,

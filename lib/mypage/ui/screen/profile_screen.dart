@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/mypage/data/model/mypage_user_model.dart';
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/profile_photo_cover.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 프로필 카드로 들어오는 계정 화면.
 /// 이름·이메일·비밀번호, 연락처, 사업자 정보를 여기서 보고 고친다.
@@ -22,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('프로필')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('프로필')),
       body: user == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -50,7 +52,7 @@ class ProfileScreen extends ConsumerWidget {
                   rows: [
                     _FieldRow(
                       label: '이름',
-                      value: _filled(user.name, '이름 미등록'),
+                      value: _filled(user.name, '아직 없어요'),
                       placeholder: user.name.trim().isEmpty,
                       onTap: () => _editText(
                         context,
@@ -64,7 +66,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     _FieldRow(
                       label: '이메일',
-                      value: _filled(user.email, '이메일 미등록'),
+                      value: _filled(user.email, '아직 없어요'),
                       placeholder: user.email.trim().isEmpty,
                       onTap: () => _editText(
                         context,
@@ -92,7 +94,7 @@ class ProfileScreen extends ConsumerWidget {
                   rows: [
                     _FieldRow(
                       label: '전화번호',
-                      value: _filled(user.phone, '전화번호 미등록'),
+                      value: _filled(user.phone, '아직 없어요'),
                       placeholder: user.phone.trim().isEmpty,
                       onTap: () => _editText(
                         context,
@@ -132,7 +134,7 @@ class ProfileScreen extends ConsumerWidget {
                     if (user.isBusinessUser) ...[
                       _FieldRow(
                         label: '상호',
-                        value: _filled(user.businessName, '상호 미등록'),
+                        value: _filled(user.businessName, '아직 없어요'),
                         placeholder: _blank(user.businessName),
                         onTap: () => _editText(
                           context,
@@ -147,7 +149,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       _FieldRow(
                         label: '사업자등록번호',
-                        value: _filled(user.businessNumber, '번호 미등록'),
+                        value: _filled(user.businessNumber, '아직 없어요'),
                         placeholder: _blank(user.businessNumber),
                         onTap: () => _editText(
                           context,
@@ -182,10 +184,10 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
-    return Text(
+    return AppText(
       title,
       style: TextStyle(
-        fontSize: 17 * fontScale,
+        fontSize: 18 * fontScale,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: AppColors.textPrimary,
@@ -205,7 +207,7 @@ class _FieldGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.7),
+        border: Border.all(color: AppColors.border),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -214,7 +216,7 @@ class _FieldGroup extends StatelessWidget {
             for (int i = 0; i < rows.length; i++) ...[
               rows[i],
               if (i < rows.length - 1)
-                const Divider(height: 1, indent: 16, color: AppColors.border),
+                Divider(height: 1, indent: 16, color: AppColors.border),
             ],
           ],
         ),
@@ -257,7 +259,7 @@ class _FieldRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 14 * fontScale,
@@ -268,11 +270,9 @@ class _FieldRow extends StatelessWidget {
               const SizedBox(width: 12),
               if (value != null)
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     value!,
                     textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
                       fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
@@ -287,8 +287,8 @@ class _FieldRow extends StatelessWidget {
                 trailing!,
               ] else ...[
                 const SizedBox(width: 2),
-                const Icon(
-                  Icons.chevron_right_rounded,
+                Icon(
+                  Icons.chevron_right,
                   size: 18,
                   color: AppColors.textSecondary,
                 ),
@@ -312,7 +312,10 @@ class _AccountSwitch extends StatelessWidget {
     return Switch(
       value: value,
       onChanged: onChanged,
-      thumbColor: const WidgetStatePropertyAll(AppColors.white),
+      thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) return AppColors.onPrimary;
+        return AppColors.white;
+      }),
       trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
         if (states.contains(WidgetState.selected)) return AppColors.primary;
         return AppColors.border;
@@ -400,7 +403,7 @@ Future<void> _save(
 }
 
 void _toast(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: AppText(message)));
 }
 
 bool _blank(String? value) => value == null || value.trim().isEmpty;
@@ -520,10 +523,10 @@ class _TextEditSheetState extends State<_TextEditSheet> {
             children: [
               const _SheetHandle(),
               const SizedBox(height: 16),
-              Text(
+              AppText(
                 widget.title,
                 style: TextStyle(
-                  fontSize: 17 * fontScale,
+                  fontSize: 18 * fontScale,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                   color: AppColors.textPrimary,
@@ -603,10 +606,10 @@ class _PasswordSheetState extends State<_PasswordSheet> {
             children: [
               const _SheetHandle(),
               const SizedBox(height: 16),
-              Text(
+              AppText(
                 '비밀번호 변경',
                 style: TextStyle(
-                  fontSize: 17 * fontScale,
+                  fontSize: 18 * fontScale,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                   color: AppColors.textPrimary,
@@ -660,7 +663,7 @@ class _SheetHandle extends StatelessWidget {
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.border,
+          color: AppColors.handle,
           borderRadius: BorderRadius.circular(99),
         ),
       ),
@@ -673,28 +676,6 @@ InputDecoration _fieldDecoration(
   required String hint,
   String? error,
 }) {
-  final double fontScale = ResponsiveSize.fontScale(context);
-  return InputDecoration(
-    hintText: hint,
-    errorText: error,
-    hintStyle: TextStyle(
-      fontSize: 15 * fontScale,
-      color: AppColors.textSecondary,
-    ),
-    filled: true,
-    fillColor: AppColors.background,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: AppColors.border, width: 0.7),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: AppColors.border, width: 0.7),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
-    ),
-  );
+  return appInputDecoration(context, hint: hint, errorText: error, fontSize: 15);
 }
 

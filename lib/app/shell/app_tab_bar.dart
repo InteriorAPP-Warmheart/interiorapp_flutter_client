@@ -40,10 +40,17 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
       initialIndex: initialIndex,
     );
 
-    // TabController의 변경을 Provider에 반영
+    // 고른 탭은 tabProvider 하나가 정한다. 탭을 누르면 onTap이 provider를 바꾼다.
+    // 폴드를 펴거나 접어 화면 폭이 바뀌면 TabBarView가 스크롤 위치를 다시 맞추다가
+    // 컨트롤러를 옆 탭으로 옮기는 일이 있다. 그때는 provider 쪽으로 되돌린다.
     _tabController.addListener(() {
-      if (ref.read(tabProvider) != _tabController.index) {
-        ref.read(tabProvider.notifier).changeTab(_tabController.index);
+      if (!_tabController.indexIsChanging &&
+          _tabController.index != ref.read(tabProvider)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final int wanted = ref.read(tabProvider);
+          if (_tabController.index != wanted) _tabController.index = wanted;
+        });
       }
       // 탭 변경이 완료되면 Completer 완료
       if (!_tabController.indexIsChanging &&
@@ -85,7 +92,7 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
       body: TabBarView(
         controller: _tabController,
         physics:
-            NeverScrollableScrollPhysics(), // 탭바 좌우 스크롤 방지 (커스텀 아이콘 넣기위해선 필수)
+            const NeverScrollableScrollPhysics(), // 탭바 좌우 스크롤 방지 (커스텀 아이콘 넣기위해선 필수)
         children: [for (final tab in ShellTabs.active) _pageFor(tab)],
       ),
       bottomNavigationBar: _buildTab(
@@ -126,7 +133,11 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
                   decoration: AppTabBarTheme.dock(barHeight),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(barHeight / 2),
-                    child: SizedBox(
+                    // 탭 한 칸은 폭이 좁다. 글자를 크게 해도 이름이 잘리지 않게
+                    // 탭바 글자만 배율을 덜 받는다.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: SizedBox(
                       height: barHeight,
                       child: TabBar(
                         controller: _tabController,
@@ -171,6 +182,7 @@ class _AppTabBarState extends ConsumerState<AppTabBar>
                               text: tab.label,
                             ),
                         ],
+                      ),
                       ),
                     ),
                   ),

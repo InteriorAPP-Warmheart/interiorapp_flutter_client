@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class SigninScreen extends StatelessWidget {
   const SigninScreen({super.key});
@@ -16,7 +17,7 @@ class SigninScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('로그인')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('로그인')),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -30,7 +31,7 @@ class SigninScreen extends StatelessWidget {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(
+                        child: AppText(
                           'XXX에 오신 것을\n환영합니다',
                           style: TextStyle(
                             fontSize: 26 * fontScale,
@@ -50,13 +51,13 @@ class SigninScreen extends StatelessWidget {
                   height: 52,
                   child: FilledButton.icon(
                     onPressed: () {},
-                    icon: AppAssetImage(
+                    icon: const AppAssetImage(
                       'assets/images/kakao_icon.png',
                       width: 20,
                       height: 20,
                     ),
 
-                    label: Text(
+                    label: AppText(
                       '카카오로 계속하기',
                       style: TextStyle(
                         color: const Color(0xD9000000),
@@ -65,7 +66,7 @@ class SigninScreen extends StatelessWidget {
                       ),
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Color(0xFFFEE500),
+                      backgroundColor: const Color(0xFFFEE500),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -81,10 +82,13 @@ class SigninScreen extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.apple, size: 22),
-                    label: const Text('Apple로 로그인'),
+                    label: const AppText('Apple로 로그인'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
+                      // 어두운 화면에서는 검은 버튼이 바탕에 묻혀서 흰 버튼으로 뒤집는다.
+                      backgroundColor:
+                          AppColors.isDark ? Colors.white : Colors.black,
+                      foregroundColor:
+                          AppColors.isDark ? Colors.black : Colors.white,
                       minimumSize: const Size(double.infinity, 52),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -101,12 +105,12 @@ class SigninScreen extends StatelessWidget {
                   height: 52,
                   child: OutlinedButton.icon(
                     onPressed: () {},
-                    icon: AppAssetImage(
+                    icon: const AppAssetImage(
                       'assets/images/google_icon.png',
                       width: 18,
                       height: 18,
                     ),
-                    label: Text(
+                    label: AppText(
                       'Google로 계속하기',
                       style: TextStyle(
                         color: const Color(0xFF3C4043),
@@ -115,13 +119,13 @@ class SigninScreen extends StatelessWidget {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surface,
+                      backgroundColor: AppColors.white,
                       minimumSize: const Size(double.infinity, 52),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      side: const BorderSide(
+                      side: BorderSide(
                         color: AppColors.border,
                         width: 0.7,
                       ),
@@ -133,7 +137,7 @@ class SigninScreen extends StatelessWidget {
                 onPressed: () {
                   context.push('/signup');
                 },
-                child: Text(
+                child: AppText(
                   '테스트용 회원가입 페이지',
                   style: TextStyle(
                     decoration: TextDecoration.underline,

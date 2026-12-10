@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_theme.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 enum AppButtonVariant { primary, secondary }
 
@@ -21,12 +22,12 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
     final bool primary = variant == AppButtonVariant.primary;
-    final Color foreground = primary ? AppColors.white : AppColors.primary;
+    final Color foreground = primary ? AppColors.onPrimary : AppColors.primary;
     final Color background = primary ? AppColors.primary : AppColors.surface;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
+    // 글자가 커지면 버튼도 같이 커지게 높이는 최소값만 둔다.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 52),
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
@@ -40,14 +41,20 @@ class AppButton extends StatelessWidget {
             side:
                 primary
                     ? BorderSide.none
-                    : const BorderSide(color: AppColors.primary),
+                    // 누를 수 없을 때는 테두리도 같이 흐리게 한다.
+                    : BorderSide(
+                      color:
+                          onPressed == null
+                              ? AppColors.border
+                              : AppColors.primary,
+                    ),
           ),
           textStyle: TextStyle(
             fontSize: 16 * fontScale,
             fontWeight: FontWeight.w600,
           ),
         ),
-        child: Text(label),
+        child: AppText(label),
       ),
     );
   }

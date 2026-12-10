@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/search/ui/widget/combine_searchbar_widget.dart';
@@ -8,6 +9,7 @@ import 'package:interiorapp_flutter_client/search/presentation/vm/recent_search_
 import 'package:interiorapp_flutter_client/search/data/model/recent_search_keyword_model.dart';
 import 'package:interiorapp_flutter_client/search/presentation/provider/search_provider.dart';
 import 'package:interiorapp_flutter_client/search/data/model/search_suggestion_model.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class CombineSearchScreen extends ConsumerStatefulWidget {
   const CombineSearchScreen({super.key});
@@ -58,7 +60,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
         title: CombineSearchbarWidget(
           focusNode: _searchFocusNode,
           useGlobalController: true,
@@ -88,18 +90,18 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
                 color: AppColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.search_rounded,
+              child: Icon(
+                Icons.search,
                 size: 36,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 20),
-            Text(
+            AppText(
               '궁금한 인테리어,\n무엇이든 검색하세요',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 17 * fontScale,
+                fontSize: 18 * fontScale,
                 fontWeight: FontWeight.w700,
                 height: 1.4,
                 letterSpacing: -0.3,
@@ -107,7 +109,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               '테스트를 위해서 "전체검색"을 검색하면\n모든 카테고리별 검색결과를 확인할 수 있습니다.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -142,7 +144,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
         children: [
           Row(
             children: [
-              Text(
+              AppText(
                 '최근 검색어',
                 style: _sectionTitle(fontScale),
               ),
@@ -156,7 +158,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(
+                  child: AppText(
                     '모두삭제',
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -173,7 +175,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
           Expanded(
             child: recentSearches.isEmpty
                 ? Center(
-                    child: Text(
+                    child: AppText(
                       '최근 검색어가 없습니다',
                       style: TextStyle(
                         fontSize: 14 * fontScale,
@@ -221,7 +223,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               '연관 검색어',
               style: _sectionTitle(ResponsiveSize.fontScale(context)),
             ),
@@ -243,7 +245,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               '추천 검색어',
               style: _sectionTitle(ResponsiveSize.fontScale(context)),
             ),
@@ -254,8 +256,8 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
       },
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
-        child: Text(
-          '추천 검색어를 불러오는 중 오류가 발생했습니다',
+        child: AppText(
+          '추천 검색어를 불러오지 못했어요',
           style: TextStyle(
             fontSize: 14 * ResponsiveSize.fontScale(context),
             color: AppColors.textSecondary,
@@ -289,7 +291,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: AppText(
                 suggestion.keyword,
                 style: TextStyle(
                   fontSize: 15 * fontScale,
@@ -305,7 +307,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
                   color: AppColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
+                child: AppText(
                   'HOT',
                   style: TextStyle(
                     fontSize: 10 * fontScale,
@@ -342,16 +344,17 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     searchKeyword.keyword,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
+                    maxLines: AppTextFit.previewLines(context),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
+                  AppText(
                     _formatSearchTime(searchKeyword.searchedAt),
                     style: TextStyle(
                       fontSize: 12 * fontScale,
@@ -373,7 +376,7 @@ class _CombineSearchScreenState extends ConsumerState<CombineSearchScreen> {
 
   TextStyle _sectionTitle(double fontScale) {
     return TextStyle(
-      fontSize: 17 * fontScale,
+      fontSize: 18 * fontScale,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.3,
       color: AppColors.textPrimary,

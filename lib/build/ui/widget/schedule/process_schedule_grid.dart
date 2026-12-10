@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 날짜가 가로로 늘어선 공정표. 칸을 누르면 일정이 생기고, 길게 눌러 끌면 이어 칠한다.
 class ProcessScheduleGrid extends StatefulWidget {
@@ -123,7 +125,7 @@ class _ProcessScheduleGridState extends State<ProcessScheduleGrid> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(
+          child: AppText(
             _periodLabel(widget.start, widget.end, days.length),
             style: TextStyle(
               fontSize: 12 * fontScale,
@@ -134,7 +136,7 @@ class _ProcessScheduleGridState extends State<ProcessScheduleGrid> {
         ),
         Expanded(
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
@@ -257,7 +259,7 @@ class _ProcessScheduleGridState extends State<ProcessScheduleGrid> {
                                                 on: task.days.contains(
                                                   processDayKey(days[index]),
                                                 ),
-                                                color: task.color,
+                                                color: AppColors.tone(task.color),
                                                 label:
                                                     _labelAt(task, days, index)
                                                         ? task.name
@@ -323,13 +325,13 @@ class _Corner extends StatelessWidget {
     return Container(
       height: height,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           right: BorderSide(color: AppColors.border),
           bottom: BorderSide(color: AppColors.border),
         ),
       ),
-      child: Text(
+      child: AppText(
         '구분',
         style: TextStyle(
           fontSize: 12 * fontScale,
@@ -358,7 +360,7 @@ class _DateHead extends StatelessWidget {
             ? AppColors.primary
             : AppColors.textPrimary;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           right: BorderSide(color: AppColors.border),
           bottom: BorderSide(color: AppColors.border),
@@ -367,7 +369,7 @@ class _DateHead extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          AppText(
             '${day.month}.${day.day}',
             style: TextStyle(
               fontSize: 11 * fontScale,
@@ -376,7 +378,7 @@ class _DateHead extends StatelessWidget {
               color: color,
             ),
           ),
-          Text(
+          AppText(
             '(${appCalendarWeekdays[appCalendarWeekIndex(day)]})',
             style: TextStyle(
               fontSize: 10 * fontScale,
@@ -407,15 +409,13 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color foreground =
-        color.computeLuminance() > 0.55
-            ? AppColors.textPrimary
-            : AppColors.white;
+        color.computeLuminance() > 0.55 ? AppColors.brand : AppColors.white;
     return Container(
       width: width,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: on ? color : AppColors.surface,
-        border: const Border(
+        border: Border(
           right: BorderSide(color: AppColors.border),
           bottom: BorderSide(color: AppColors.border),
         ),
@@ -424,7 +424,7 @@ class _DayCell extends StatelessWidget {
       child:
           label.isEmpty
               ? null
-              : Text(
+              : AppText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -508,7 +508,7 @@ class _TaskLabelState extends State<_TaskLabel> {
   Widget build(BuildContext context) {
     final String name = widget.task.name.trim();
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           right: BorderSide(color: AppColors.border),
           bottom: BorderSide(color: AppColors.border),
@@ -516,7 +516,7 @@ class _TaskLabelState extends State<_TaskLabel> {
       ),
       child: Row(
         children: [
-          Container(width: 4, color: widget.task.color),
+          Container(width: 4, color: AppColors.tone(widget.task.color)),
           const SizedBox(width: 8),
           Expanded(
             child:
@@ -543,10 +543,9 @@ class _TaskLabelState extends State<_TaskLabel> {
                       behavior: HitTestBehavior.opaque,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(
+                        child: FitLabel(
+                          child: AppText(
                           name.isEmpty ? '공정 이름' : name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13 * widget.fontScale,
                             fontWeight: FontWeight.w700,
@@ -555,6 +554,7 @@ class _TaskLabelState extends State<_TaskLabel> {
                                     ? AppColors.textSecondary
                                     : AppColors.textPrimary,
                           ),
+                        ),
                         ),
                       ),
                     ),
@@ -584,10 +584,10 @@ class _AddTask extends StatelessWidget {
       child: Container(
         height: height,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(right: BorderSide(color: AppColors.border)),
         ),
-        child: Text(
+        child: AppText(
           '+ 공정',
           style: TextStyle(
             fontSize: 13 * fontScale,

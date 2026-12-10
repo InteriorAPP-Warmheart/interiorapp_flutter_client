@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SliverLayoutDimensions;
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/site_photo_record.dart';
 import 'package:interiorapp_flutter_client/build/ui/screen/site_photo_viewer_screen.dart';
@@ -10,6 +11,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 void openSitePhotoLibrary(BuildContext context, List<PublicSitePhoto> photos) {
   Navigator.of(context).push(
@@ -53,16 +55,64 @@ const double _recordBottom = 14;
 const double _dayBottom = 2;
 
 class _PhotoLayout {
-  const _PhotoLayout({required this.columns, required this.tile});
+  const _PhotoLayout({
+    required this.columns,
+    required this.tile,
+    required this.width,
+    required this.fontScale,
+    required this.textScaler,
+    required this.baseStyle,
+  });
 
-  factory _PhotoLayout.of(double width) {
+  factory _PhotoLayout.of(BuildContext context, double width) {
     final int columns = width >= 520 ? 4 : 3;
     final double tile = (width - _gap * (columns - 1)) / columns;
-    return _PhotoLayout(columns: columns, tile: tile);
+    return _PhotoLayout(
+      columns: columns,
+      tile: tile,
+      width: width,
+      fontScale: ResponsiveSize.fontScale(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      baseStyle: DefaultTextStyle.of(context).style,
+    );
   }
 
   final int columns;
   final double tile;
+  final double width;
+  final double fontScale;
+  final TextScaler textScaler;
+  final TextStyle baseStyle;
+
+  /// 기록 머리 높이. 이름이 길거나 글자가 크면 줄이 늘어난 만큼 높인다.
+  double headerHeight(_PhotoGroup group) {
+    var room = width;
+    final String? mark = _GroupBlock.underwayLabel(group);
+    if (mark != null) {
+      final TextPainter markPainter = TextPainter(
+        text: TextSpan(
+          text: mark,
+          style: baseStyle.merge(_UnderwayMark.style(fontScale)),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      room -= markPainter.width + 16 + 2 + 8;
+      markPainter.dispose();
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        style: baseStyle.merge(_GroupBlock.headerStyle(fontScale)),
+        children: <InlineSpan>[_GroupBlock.headerSpan(group, fontScale)],
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout(maxWidth: math.max(0, room));
+    final double height = painter.height + 16;
+    painter.dispose();
+    return math.max(_recordHeaderHeight, height);
+  }
 
   double gridHeight(int count) {
     final int rows = (count / columns).ceil();
@@ -71,7 +121,7 @@ class _PhotoLayout {
   }
 
   double groupHeight(_PhotoGroup group) {
-    return _recordHeaderHeight + gridHeight(group.count) + _recordBottom;
+    return headerHeight(group) + gridHeight(group.count) + _recordBottom;
   }
 
   double dayHeight(_PhotoDay day) {
@@ -223,7 +273,7 @@ class SitePhotoDayScreen extends StatelessWidget {
     final _PhotoDay day = _PhotoDay(label: dayLabel, records: records);
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
         backgroundColor: AppColors.surface,
         title: _TitleWithCount(
           title: _dayTitle(dayLabel),
@@ -234,6 +284,7 @@ class SitePhotoDayScreen extends StatelessWidget {
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final _PhotoLayout layout = _PhotoLayout.of(
+            context,
             constraints.maxWidth - inset.left - inset.right,
           );
           return ListView(
@@ -404,7 +455,7 @@ class _SitePhotoLibraryScreenState extends State<SitePhotoLibraryScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
         backgroundColor: AppColors.surface,
         title: _TitleWithCount(
           title: '현장 사진',
@@ -418,7 +469,7 @@ class _SitePhotoLibraryScreenState extends State<SitePhotoLibraryScreen> {
               child: TextButton.icon(
                 onPressed: () => _pickDay(days),
                 icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                label: Text(_topDay < days.length ? days[_topDay].label : '날짜'),
+                label: AppText(_topDay < days.length ? days[_topDay].label : '날짜'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   textStyle: TextStyle(
@@ -435,7 +486,7 @@ class _SitePhotoLibraryScreenState extends State<SitePhotoLibraryScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
@@ -508,10 +559,16 @@ class _SitePhotoLibraryScreenState extends State<SitePhotoLibraryScreen> {
           Expanded(
             child:
                 days.isEmpty
-                    ? _EmptyPhotos(
-                      filtered: filtered,
-                      fontScale: fontScale,
-                      onReset: _resetFilters,
+                    ? AppEmptyState(
+                      icon: Icons.photo_library_outlined,
+                      title:
+                          filtered ? '조건에 맞는 사진이 없어요' : '아직 올라온 현장 사진이 없어요',
+                      message:
+                          filtered
+                              ? '필터를 지우면 전체 사진을 볼 수 있어요.'
+                              : '현장에서 사진을 올리면 여기에 모여요.',
+                      actionLabel: filtered ? '필터 지우기' : null,
+                      onAction: filtered ? _resetFilters : null,
                     )
                     : LayoutBuilder(
                       builder: (
@@ -519,6 +576,7 @@ class _SitePhotoLibraryScreenState extends State<SitePhotoLibraryScreen> {
                         BoxConstraints constraints,
                       ) {
                         final _PhotoLayout layout = _PhotoLayout.of(
+                          context,
                           constraints.maxWidth -
                               inset.left -
                               inset.right -
@@ -635,7 +693,7 @@ class _DayBlock extends StatelessWidget {
                 child: _DayHeading(day: day, fontScale: fontScale),
               ),
             ),
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: _cardPad),
               child: Column(
@@ -679,7 +737,7 @@ class _DayHeading extends StatelessWidget {
     final bool today = sub == '오늘';
     return Row(
       children: [
-        Text(
+        AppText(
           day.label,
           style: TextStyle(
             fontSize: (compact ? 15 : 18) * fontScale,
@@ -690,7 +748,7 @@ class _DayHeading extends StatelessWidget {
         ),
         if (sub.isNotEmpty) ...[
           const SizedBox(width: 6),
-          Text(
+          AppText(
             sub,
             style: TextStyle(
               fontSize: (compact ? 13 : 15) * fontScale,
@@ -707,7 +765,7 @@ class _DayHeading extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Text(
+            child: AppText(
               '${day.count}장',
               style: TextStyle(
                 fontSize: 13 * fontScale,
@@ -772,60 +830,67 @@ class _GroupBlock extends StatelessWidget {
   final double fontScale;
   final List<SitePhotoRecord> timeline;
 
+  /// 머리 글. 높이를 미리 재는 [_PhotoLayout.headerHeight]와 같이 쓴다.
+  static InlineSpan headerSpan(_PhotoGroup group, double fontScale) {
+    final SitePhotoRecord first = group.first;
+    return TextSpan(
+      children: [
+        TextSpan(text: first.placeLabel),
+        if (first.detailLabel.isNotEmpty)
+          TextSpan(
+            text: ' · ${first.detailLabel}',
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        TextSpan(
+          text: '  ${group.count}장',
+          style: TextStyle(
+            fontSize: 13 * fontScale,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static TextStyle headerStyle(double fontScale) => TextStyle(
+    fontSize: 15 * fontScale,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  static String? underwayLabel(_PhotoGroup group) {
+    final int underway = group.underwayCount;
+    if (underway <= 0) return null;
+    return underway == group.count
+        ? SitePhotoStatus.underway.label
+        : '${SitePhotoStatus.underway.label} $underway';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final SitePhotoRecord first = group.first;
-    final int underway = group.underwayCount;
+    final String? underway = underwayLabel(group);
     return SizedBox(
       height: layout.groupHeight(group),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: _recordHeaderHeight,
+            height: layout.headerHeight(group),
             child: Row(
               children: [
                 Flexible(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: first.placeLabel),
-                        if (first.detailLabel.isNotEmpty)
-                          TextSpan(
-                            text: ' · ${first.detailLabel}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        TextSpan(
-                          text: '  ${group.count}장',
-                          style: TextStyle(
-                            fontSize: 13 * fontScale,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15 * fontScale,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
+                  child: AppText.rich(
+                    headerSpan(group, fontScale),
+                    style: headerStyle(fontScale),
                   ),
                 ),
-                if (underway > 0) ...[
+                if (underway != null) ...[
                   const SizedBox(width: 8),
-                  _UnderwayMark(
-                    label:
-                        underway == group.count
-                            ? SitePhotoStatus.underway.label
-                            : '${SitePhotoStatus.underway.label} $underway',
-                    fontScale: fontScale,
-                  ),
+                  _UnderwayMark(label: underway, fontScale: fontScale),
                 ],
               ],
             ),
@@ -864,6 +929,12 @@ class _UnderwayMark extends StatelessWidget {
   final String label;
   final double fontScale;
 
+  static TextStyle style(double fontScale) => TextStyle(
+    fontSize: 12 * fontScale,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textSecondary,
+  );
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -874,14 +945,7 @@ class _UnderwayMark extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12 * fontScale,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textSecondary,
-          ),
-        ),
+        child: AppText(label, style: style(fontScale)),
       ),
     );
   }
@@ -926,7 +990,7 @@ class _PhotoTile extends StatelessWidget {
                       horizontal: 6,
                       vertical: 2,
                     ),
-                    child: Text(
+                    child: AppText(
                       SitePhotoStatus.underway.label,
                       style: TextStyle(
                         fontSize: 11 * fontScale,
@@ -959,7 +1023,7 @@ class _TitleWithCount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         children: [
           TextSpan(text: title),
@@ -1011,19 +1075,19 @@ class _FilterChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 14 * fontScale,
                   fontWeight: FontWeight.w600,
-                  color: active ? AppColors.white : AppColors.textPrimary,
+                  color: active ? AppColors.onPrimary : AppColors.textPrimary,
                 ),
               ),
               if (dropdown)
                 Icon(
-                  Icons.expand_more,
+                  Icons.keyboard_arrow_down,
                   size: 18,
-                  color: active ? AppColors.white : AppColors.textSecondary,
+                  color: active ? AppColors.onPrimary : AppColors.textSecondary,
                 ),
             ],
           ),
@@ -1055,7 +1119,7 @@ class _OptionList extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       value ?? '전체',
                       style: TextStyle(
                         fontSize: 16 * fontScale,
@@ -1068,7 +1132,7 @@ class _OptionList extends StatelessWidget {
                     ),
                   ),
                   if (value == current)
-                    const Icon(Icons.check, size: 20, color: AppColors.primary),
+                    Icon(Icons.check, size: 20, color: AppColors.primary),
                 ],
               ),
             ),
@@ -1099,7 +1163,7 @@ class _DayPickerState extends State<_DayPicker> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        Text(
+        AppText(
           '사진이 있는 날을 눌러 그 날로 이동해요.',
           style: TextStyle(
             fontSize: 14 * fontScale,
@@ -1120,7 +1184,7 @@ class _DayPickerState extends State<_DayPicker> {
               tooltip: '이전 달',
             ),
             Expanded(
-              child: Text(
+              child: AppText(
                 '${_month.year}년 ${_month.month}월',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1154,40 +1218,6 @@ class _DayPickerState extends State<_DayPicker> {
           },
         ),
       ],
-    );
-  }
-}
-
-class _EmptyPhotos extends StatelessWidget {
-  const _EmptyPhotos({
-    required this.filtered,
-    required this.fontScale,
-    required this.onReset,
-  });
-
-  final bool filtered;
-  final double fontScale;
-  final VoidCallback onReset;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            filtered ? '조건에 맞는 사진이 없어요' : '아직 올라온 현장 사진이 없어요',
-            style: TextStyle(
-              fontSize: 15 * fontScale,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          if (filtered) ...[
-            const SizedBox(height: 8),
-            TextButton(onPressed: onReset, child: const Text('필터 지우기')),
-          ],
-        ],
-      ),
     );
   }
 }

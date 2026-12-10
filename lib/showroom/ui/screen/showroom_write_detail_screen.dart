@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/work_quote.dart';
@@ -30,6 +32,7 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_space_hea
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_body_editor.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_pickers.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class ShowroomWriteDetailScreen extends ConsumerStatefulWidget {
   const ShowroomWriteDetailScreen({super.key, this.buildId, this.showroomId});
@@ -141,7 +144,7 @@ class _ShowroomWriteDetailScreenState
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('계속 수정'),
+              child: const AppText('계속 수정'),
             ),
           ],
     );
@@ -153,7 +156,7 @@ class _ShowroomWriteDetailScreenState
       if (!mounted || !saved) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('수정한 내용을 저장했어요')));
+      ).showSnackBar(const SnackBar(content: AppText('수정한 내용을 저장했어요')));
     }
     if (!mounted) return;
     Navigator.of(context).pop();
@@ -345,7 +348,7 @@ class _ShowroomWriteDetailScreenState
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                 children: [
-                  const Text(
+                  AppText(
                     '이 사진들을 어떻게 넣을까요?',
                     style: TextStyle(
                       fontSize: 16,
@@ -529,7 +532,7 @@ class _ShowroomWriteDetailScreenState
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: AppColors.handle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -537,20 +540,20 @@ class _ShowroomWriteDetailScreenState
                   if (quote != null)
                     ListTile(
                       leading: const Icon(Icons.receipt_long_outlined),
-                      title: const Text(
+                      title: const AppText(
                         '견적서에서 불러오기',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      subtitle: const Text('자재비, 인력비, 경비로 나눠 채워요.'),
+                      subtitle: const AppText('자재비, 인력비, 경비로 나눠 채워요.'),
                       onTap: () => Navigator.of(context).pop('quote'),
                     ),
                   ListTile(
                     leading: const Icon(Icons.edit_outlined),
-                    title: const Text(
+                    title: const AppText(
                       '직접 추가',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text('자재비, 인력비, 경비를 적어요.'),
+                    subtitle: const AppText('자재비, 인력비, 경비를 적어요.'),
                     onTap: () => Navigator.of(context).pop('manual'),
                   ),
                 ],
@@ -590,13 +593,13 @@ class _ShowroomWriteDetailScreenState
       if (!mounted) return;
       if (!updated) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('쇼룸을 저장하지 못했어요. 다시 시도해 주세요.')),
+          const SnackBar(content: AppText('쇼룸을 저장하지 못했어요. 다시 시도해 주세요.')),
         );
         return;
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('쇼룸 수정사항을 저장했어요')));
+      ).showSnackBar(const SnackBar(content: AppText('쇼룸 수정사항을 저장했어요')));
       context.pop();
       return;
     }
@@ -648,7 +651,7 @@ class _ShowroomWriteDetailScreenState
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('쇼룸 글을 등록했어요')));
+    ).showSnackBar(const SnackBar(content: AppText('쇼룸 글을 등록했어요')));
     context.pop();
   }
 
@@ -687,7 +690,7 @@ class _ShowroomWriteDetailScreenState
         child: Scaffold(
           backgroundColor: AppColors.background,
           resizeToAvoidBottomInset: !writingBody,
-          appBar: AppBar(title: Text(_editing ? '쇼룸 수정' : '쇼룸 글쓰기')),
+          appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: AppText(_editing ? '쇼룸 수정' : '쇼룸 글쓰기')),
           body: Column(
             children: [
               Expanded(
@@ -702,13 +705,13 @@ class _ShowroomWriteDetailScreenState
                     writingBody ? 220 : 48,
                   ),
                   children: [
-                    Text(
+                    AppText(
                       _editing
                           ? '올려 둔 글을 고치고 있어요'
                           : fromSpace
                           ? '${draft.projectName}에서 가져왔어요'
                           : '조건과 사진을 직접 적어 주세요',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.45,
                         color: AppColors.textSecondary,
@@ -729,7 +732,7 @@ class _ShowroomWriteDetailScreenState
                       onChanged: _composer.setTitle,
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    AppText(
                       '스타일',
                       style: TextStyle(
                         fontSize: 13,
@@ -816,11 +819,11 @@ class _ShowroomWriteDetailScreenState
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         draft.costFromQuote
                             ? '견적서 금액을 자재비, 인력비, 경비로 나눴어요.'
                             : '세 칸의 금액만 적으면 돼요. 빼려면 오른쪽 X를 누르세요.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 1.4,
                           color: AppColors.textSecondary,
@@ -835,7 +838,7 @@ class _ShowroomWriteDetailScreenState
                     const SizedBox(height: 28),
                     const _BlockTitle('본문'),
                     const SizedBox(height: 4),
-                    const Text(
+                    AppText(
                       '한 장은 바로 들어가고, 여러 장이면 갤러리, 슬라이드, 나열 중 배치를 골라요. 전후와 현장 기록은 글 사이에 넣어요.',
                       style: TextStyle(
                         fontSize: 13,
@@ -903,7 +906,7 @@ class _EmbedChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFF4F6F8),
+      color: AppColors.fill,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -915,18 +918,18 @@ class _EmbedChoice extends StatelessWidget {
             children: [
               preview,
               const SizedBox(height: 10),
-              Text(
+              AppText(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
+              AppText(
                 detail,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.35,
                   color: AppColors.textSecondary,
@@ -1040,7 +1043,7 @@ class _LayoutBone extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: strong ? const Color(0xFFD5DDE6) : AppColors.imagePlaceholder,
+        color: strong ? AppColors.border : AppColors.imagePlaceholder,
         borderRadius: BorderRadius.circular(8),
       ),
     );
@@ -1067,9 +1070,9 @@ class _PreviewBar extends StatelessWidget {
         child: Column(
           children: [
             if (!enabled)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 8),
-                child: Text(
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppText(
                   '제목과 본문이 필요해요',
                   style: TextStyle(
                     fontSize: 12,
@@ -1077,24 +1080,7 @@ class _PreviewBar extends StatelessWidget {
                   ),
                 ),
               ),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton(
-                onPressed: enabled ? onPressed : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  disabledBackgroundColor: const Color(0xFFE4E6EA),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  '미리보기',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
+            AppButton(label: '미리보기', onPressed: enabled ? onPressed : null),
           ],
         ),
       ),
@@ -1155,15 +1141,15 @@ class _ThumbnailAttach extends StatelessWidget {
                         ),
                       ],
                     )
-                    : const Column(
+                    : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.add_photo_alternate_outlined,
                           color: AppColors.textSecondary,
                         ),
-                        SizedBox(height: 8),
-                        Text(
+                        const SizedBox(height: 8),
+                        AppText(
                           '썸네일 첨부',
                           style: TextStyle(
                             fontSize: 15,
@@ -1171,8 +1157,8 @@ class _ThumbnailAttach extends StatelessWidget {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
+                        const SizedBox(height: 4),
+                        AppText(
                           '갤러리 또는 현장 사진',
                           style: TextStyle(
                             fontSize: 12,
@@ -1202,7 +1188,7 @@ class _ThumbAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xE6FFFFFF),
+      color: AppColors.surface.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -1213,9 +1199,9 @@ class _ThumbAction extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: AppColors.textPrimary),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -1275,15 +1261,15 @@ class _StylePick extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 7),
-                child: Text(
+                child: FitLabel(
+                  child: AppText(
                   card.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
+                ),
                 ),
               ),
             ],
@@ -1318,10 +1304,10 @@ class _AddCostDetail extends StatelessWidget {
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F1F3),
+                    color: AppColors.fill,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 32,
                     height: 32,
                     child: Icon(
@@ -1332,11 +1318,11 @@ class _AddCostDetail extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         '세부 공사비 추가',
                         style: TextStyle(
                           fontSize: 15,
@@ -1344,8 +1330,8 @@ class _AddCostDetail extends StatelessWidget {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
+                      const SizedBox(height: 2),
+                      AppText(
                         '없어도 돼요. 자재비, 인력비, 경비로 나뉘어요.',
                         style: TextStyle(
                           fontSize: 12,
@@ -1397,9 +1383,9 @@ class _ChoiceRow extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 42,
-                  child: Text(
+                  child: AppText(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textSecondary,
@@ -1407,21 +1393,19 @@ class _ChoiceRow extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color:
                           filled
                               ? AppColors.textPrimary
-                              : const Color(0xFFB0B6BE),
+                              : AppColors.hint,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down,
                   size: 20,
                   color: AppColors.textSecondary,
@@ -1495,9 +1479,9 @@ class _CostEditorState extends State<_CostEditor> {
                 padding: const EdgeInsets.only(top: 14),
                 child: SizedBox(
                   width: 72,
-                  child: Text(
+                  child: AppText(
                     widget.lines[i].name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -1551,9 +1535,9 @@ class _WonReading extends StatelessWidget {
       alignment: Alignment.centerRight,
       child: Padding(
         padding: const EdgeInsets.only(top: 4, right: 4),
-        child: Text(
+        child: AppText(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -1571,9 +1555,9 @@ class _BlockTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return AppText(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -1604,40 +1588,17 @@ class _LineField extends StatelessWidget {
       controller: controller,
       keyboardType: keyboard,
       onChanged: onChanged,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(
-          color: Color(0xFFB0B6BE),
-          fontWeight: FontWeight.w500,
-        ),
+      decoration: appInputDecoration(
+        context,
+        hint: hint,
+        tone: AppInputTone.outlined,
+        fontSize: 15,
         suffixText: suffix,
-        suffixStyle: const TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w700,
-        ),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary),
-        ),
       ),
     );
   }
@@ -1666,8 +1627,8 @@ class ShowroomDraftPreview extends StatelessWidget {
     return ShowroomFontScale(
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('미리보기'),
+        appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context),
+          title: const AppText('미리보기'),
           elevation: 0,
           scrolledUnderElevation: 0,
           shadowColor: Colors.transparent,
@@ -1724,7 +1685,7 @@ class ShowroomDraftPreview extends StatelessWidget {
                                           999,
                                         ),
                                         border: Border.all(
-                                          color: const Color(0xFFE4E4E4),
+                                          color: AppColors.border,
                                         ),
                                       ),
                                       child: Padding(
@@ -1732,9 +1693,9 @@ class ShowroomDraftPreview extends StatelessWidget {
                                           horizontal: 10,
                                           vertical: 5,
                                         ),
-                                        child: Text(
+                                        child: AppText(
                                           draft.style.trim(),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w700,
                                             letterSpacing: 0.2,
@@ -1746,9 +1707,9 @@ class ShowroomDraftPreview extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 10),
                                 ],
-                                Text(
+                                AppText(
                                   draft.title.trim(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.6,
@@ -1760,9 +1721,9 @@ class ShowroomDraftPreview extends StatelessWidget {
                               if (spaceFacts.isNotEmpty ||
                                   (draft.showCostDetail &&
                                       showroomHasCostDetail(draft.cost))) ...[
-                                const Padding(
-                                  padding: EdgeInsets.fromLTRB(0, 28, 0, 10),
-                                  child: Text(
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(0, 28, 0, 10),
+                                  child: AppText(
                                     '이 공간',
                                     style: TextStyle(
                                       fontSize: 18,
@@ -1811,25 +1772,9 @@ class ShowroomDraftPreview extends StatelessWidget {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: Text(
-                      isEditing ? '수정사항 저장' : '작성 마치기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                child: AppButton(
+                  label: isEditing ? '수정사항 저장' : '작성 마치기',
+                  onPressed: () => Navigator.of(context).pop(true),
                 ),
               ),
             ),

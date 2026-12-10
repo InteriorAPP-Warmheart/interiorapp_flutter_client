@@ -1,86 +1,86 @@
 [
   {
-    "file": "01_fall.png",
+    "file": "01_fall.webp",
     "action": "낙하",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "single_pose"
   },
   {
-    "file": "02_look_left.png",
+    "file": "02_look_left.webp",
     "action": "두리번_왼쪽",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "look_around"
   },
   {
-    "file": "03_look_front.png",
+    "file": "03_look_front.webp",
     "action": "두리번_정면",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "look_around"
   },
   {
-    "file": "04_look_right.png",
+    "file": "04_look_right.webp",
     "action": "두리번_오른쪽",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "look_around"
   },
   {
-    "file": "05_happy_sit_loop.png",
+    "file": "05_happy_sit_loop.webp",
     "action": "앉아서_행복",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "single_pose"
   },
   {
-    "file": "06_surprise.png",
+    "file": "06_surprise.webp",
     "action": "놀람",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "single_pose"
   },
   {
-    "file": "07_run_01.png",
+    "file": "07_run_01.webp",
     "action": "달리기_프레임01",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "run"
   },
   {
-    "file": "08_run_02.png",
+    "file": "08_run_02.webp",
     "action": "달리기_프레임02",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "run"
   },
   {
-    "file": "09_run_03.png",
+    "file": "09_run_03.webp",
     "action": "달리기_프레임03",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "run"
   },
   {
-    "file": "10_run_04.png",
+    "file": "10_run_04.webp",
     "action": "달리기_프레임04",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "run"
   },
   {
-    "file": "11_relief_sit.png",
+    "file": "11_relief_sit.webp",
     "action": "안심_앉기",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "single_pose"
   },
   {
-    "file": "12_happy_transition.png",
+    "file": "12_happy_transition.webp",
     "action": "안심후_행복",
-    "canvas": "320x320 px",
-    "format": "PNG RGBA / transparent background",
+    "canvas": "384x384 px",
+    "format": "WebP (lossy, q85) RGBA / transparent background",
     "animation_group": "single_pose"
   }
 ]

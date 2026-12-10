@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_wipe_compare.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/story/showroom_story_scenes.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 한 칸에서 고르는 시공 전후 구역.
 class ShowroomZone {
@@ -68,13 +71,13 @@ class _ShowroomZoneCompareState extends State<ShowroomZoneCompare> {
           const SizedBox(height: 8),
           Padding(
             padding: ResponsiveSize.textInset(context),
-            child: Text(
+            child: AppText(
               note,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 height: 1.4,
-                color: Color(0xFF3A3834),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -131,7 +134,7 @@ class _ZoneChip extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: selected ? storyInk : const Color(0xFFE7E1D8),
+                  color: selected ? storyInk : AppColors.border,
                   width: 2,
                 ),
               ),
@@ -148,15 +151,15 @@ class _ZoneChip extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            FitLabel(
+              child: AppText(
               zone.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? storyInk : const Color(0xFF8A847A),
+                color: selected ? storyInk : AppColors.textSecondary,
               ),
+            ),
             ),
           ],
         ),

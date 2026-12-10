@@ -10,6 +10,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/mypage/data/model/mypage_user_model.dart';
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
 import 'package:interiorapp_flutter_client/mypage/ui/widget/profile_photo_cover.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class MyPageLoggedInWidget extends ConsumerWidget {
   const MyPageLoggedInWidget({super.key});
@@ -59,12 +60,12 @@ class MyPageLoggedInWidget extends ConsumerWidget {
               // SizedBox(height: sectionGap),
 
               // ── 콘텐츠 기록 ───────────────────────────────────
-              _SectionHeader(title: '콘텐츠 기록'),
+              const _SectionHeader(title: '콘텐츠 기록'),
               SizedBox(height: subGap),
               _MenuGroup(
                 items: [
                   _MenuItem(
-                    icon: Icons.bookmark_outline_rounded,
+                    icon: Icons.favorite_border,
                     label: '저장한 콘텐츠',
                     badge:
                         savedContents.isNotEmpty
@@ -86,7 +87,7 @@ class MyPageLoggedInWidget extends ConsumerWidget {
               SizedBox(height: sectionGap),
 
               // ── 알림 ──────────────────────────────────────────
-              _SectionHeader(title: '알림'),
+              const _SectionHeader(title: '알림'),
               SizedBox(height: subGap),
               _MenuGroup(
                 items: [
@@ -145,8 +146,23 @@ class MyPageLoggedInWidget extends ConsumerWidget {
               ),
               SizedBox(height: sectionGap),
 
+              // ── 앱 설정 ────────────────────────────────────────
+              const _SectionHeader(title: '앱 설정'),
+              SizedBox(height: subGap),
+              _MenuGroup(
+                items: [
+                  _MenuItem(
+                    icon: Icons.text_fields_rounded,
+                    label: '글자 크기·화면 모드',
+                    subtitle: '큰 글자, 어두운 화면',
+                    onTap: () => context.push('/my/settings'),
+                  ),
+                ],
+              ),
+              SizedBox(height: sectionGap),
+
               // ── 정책·지원 ──────────────────────────────────────
-              _SectionHeader(title: '정책·지원'),
+              const _SectionHeader(title: '정책·지원'),
               SizedBox(height: subGap),
               _MenuGroup(
                 items: [
@@ -183,7 +199,7 @@ class MyPageLoggedInWidget extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: const Text('로그아웃'),
+                    child: const AppText('로그아웃'),
                   ),
                   Container(width: 1, height: 12, color: AppColors.border),
                   TextButton(
@@ -195,7 +211,7 @@ class MyPageLoggedInWidget extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: const Text('회원 탈퇴'),
+                    child: const AppText('회원 탈퇴'),
                   ),
                 ],
               ),
@@ -281,7 +297,7 @@ class _ProfileSheet extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border, width: 0.7),
+          border: Border.all(color: AppColors.border),
         ),
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
         child:
@@ -293,10 +309,8 @@ class _ProfileSheet extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             current.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 18 * fontScale,
                               height: 1.2,
@@ -322,7 +336,7 @@ class _ProfileSheet extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          child: const Text('정보 수정'),
+                          child: const AppText('정보 수정'),
                         ),
                       ],
                     ),
@@ -340,7 +354,7 @@ class _ProfileSheet extends StatelessWidget {
                       ),
                     if (showBusiness) ...[
                       const SizedBox(height: 12),
-                      const Divider(height: 1, color: AppColors.border),
+                      Divider(height: 1, color: AppColors.border),
                       if ((current.businessName ?? '').isNotEmpty)
                         _ProfileLine(
                           icon: Icons.storefront_outlined,
@@ -381,10 +395,8 @@ class _ProfileLine extends StatelessWidget {
           Icon(icon, size: 16, color: AppColors.textSecondary),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13 * fontScale,
                 height: 1.2,
@@ -483,7 +495,7 @@ class _SummaryRow extends StatelessWidget {
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border, width: 0.7),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -494,7 +506,7 @@ class _SummaryRow extends StatelessWidget {
                           children: [
                             Icon(item.icon, size: 20, color: AppColors.primary),
                             const SizedBox(height: 5),
-                            Text(
+                            AppText(
                               item.value.toString(),
                               style: TextStyle(
                                 fontSize: 18 * fontScale,
@@ -504,7 +516,7 @@ class _SummaryRow extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            AppText(
                               item.label,
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -538,10 +550,10 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double fontScale = ResponsiveSize.fontScale(context);
-    return Text(
+    return AppText(
       title,
       style: TextStyle(
-        fontSize: 17 * fontScale,
+        fontSize: 18 * fontScale,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: AppColors.textPrimary,
@@ -564,7 +576,7 @@ class _MenuGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.7),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -580,7 +592,7 @@ class _MenuGroup extends StatelessWidget {
               child: items[i],
             ),
             if (i < items.length - 1)
-              const Divider(
+              Divider(
                 height: 1,
                 indent: 62,
                 endIndent: 0,
@@ -642,7 +654,7 @@ class _MenuItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       label,
                       style: TextStyle(
                         fontSize: 14 * fontScale,
@@ -652,7 +664,7 @@ class _MenuItem extends StatelessWidget {
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      AppText(
                         subtitle!,
                         style: TextStyle(
                           fontSize: 12 * fontScale,
@@ -674,7 +686,7 @@ class _MenuItem extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text(
+                  child: AppText(
                     badge!,
                     style: TextStyle(
                       fontSize: 12 * fontScale,
@@ -689,8 +701,8 @@ class _MenuItem extends StatelessWidget {
               if (trailingWidget != null)
                 trailingWidget!
               else
-                const Icon(
-                  Icons.chevron_right_rounded,
+                Icon(
+                  Icons.chevron_right,
                   size: 18,
                   color: AppColors.textSecondary,
                 ),
@@ -717,7 +729,9 @@ class _AppSwitch extends StatelessWidget {
     return Switch(
       value: value,
       onChanged: onChanged,
+      // 켠 상태의 손잡이는 채운 바탕 위 색을 쓴다. 어두운 화면에서 밝은 바탕과 구분된다.
       thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) return AppColors.onPrimary;
         return AppColors.white;
       }),
       trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {

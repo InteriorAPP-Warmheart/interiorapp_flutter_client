@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/mypage/presentation/provider/mypage_provider.dart';
@@ -10,6 +14,7 @@ import 'package:interiorapp_flutter_client/showroom/presentation/provider/hot_sh
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_story_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_feed_segment.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class MyShowroomScreen extends ConsumerStatefulWidget {
   const MyShowroomScreen({super.key});
@@ -24,7 +29,7 @@ class _MyShowroomScreenState extends ConsumerState<MyShowroomScreen> {
     final user = ref.watch(myPageUserVmProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('마이쇼룸')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('마이쇼룸')),
       body: ShowroomFontScale(
         child:
             user == null
@@ -94,49 +99,26 @@ class _MyShowroomScreenState extends ConsumerState<MyShowroomScreen> {
                           () =>
                               const Center(child: CircularProgressIndicator()),
                       error:
-                          (Object error, StackTrace stackTrace) => Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text('쇼룸을 불러오지 못했어요.\n$error'),
-                            ),
-                          ),
+                          (Object error, StackTrace stackTrace) =>
+                              AppEmptyState.error(
+                                title: '쇼룸을 불러오지 못했어요',
+                                onRetry:
+                                    () => ref.invalidate(
+                                      myShowroomStoriesProvider(user.id),
+                                    ),
+                              ),
                     ),
       ),
     );
   }
 
   Widget _emptyState(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              Icons.home_work_outlined,
-              size: 44,
-              color: AppColors.textSecondary.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              '아직 작성한 쇼룸이 없어요',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '공간을 소개하는 첫 쇼룸을 작성해 보세요.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: () => context.push('/showroom-write'),
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('쇼룸 글쓰기'),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.home_work_outlined,
+      title: '아직 작성한 쇼룸이 없어요',
+      message: '공간을 소개하는 첫 쇼룸을 작성해 보세요.',
+      actionLabel: '쇼룸 글쓰기',
+      onAction: () => context.push('/showroom-write'),
     );
   }
 
@@ -153,23 +135,22 @@ class _MyShowroomScreenState extends ConsumerState<MyShowroomScreen> {
     String authorUserId,
   ) async {
     final bool confirmed =
-        await showDialog<bool>(
+        await showAppDialog<bool>(
           context: context,
-          builder:
-              (BuildContext dialogContext) => AlertDialog(
-                title: const Text('쇼룸을 삭제할까요?'),
-                content: Text('‘${story.title}’ 글을 삭제하면 다시 복구할 수 없어요.'),
-                actions: <Widget>[
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(false),
-                    child: const Text('취소'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(true),
-                    child: const Text('삭제'),
-                  ),
-                ],
-              ),
+          title: '쇼룸을 삭제할까요?',
+          message: '‘${story.title}’ 글을 삭제하면 다시 복구할 수 없어요.',
+          actions:
+              (BuildContext dialogContext) => <Widget>[
+                AppButton(
+                  label: '삭제',
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                ),
+                AppButton(
+                  label: '취소',
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                ),
+              ],
         ) ??
         false;
     if (!confirmed || !mounted) return;
@@ -182,7 +163,7 @@ class _MyShowroomScreenState extends ConsumerState<MyShowroomScreen> {
     ref.invalidate(myShowroomStoriesProvider(authorUserId));
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('쇼룸을 삭제했어요')));
+    ).showSnackBar(const SnackBar(content: AppText('쇼룸을 삭제했어요')));
   }
 }
 
@@ -197,26 +178,33 @@ class _MyShowroomHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: <Widget>[
-          const Text(
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              children: <Widget>[
+          AppText(
             '내가 쓴 쇼룸',
             style: TextStyle(
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(width: 6),
-          Text(
+          AppText(
             '$count',
-            style: const TextStyle(
-              fontSize: 17,
+            style: TextStyle(
+              fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.accent,
             ),
           ),
-          const Spacer(),
-          const Text(
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          AppText(
             '최신 작성순',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
@@ -289,9 +277,9 @@ class _MyShowroomCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   if (story.themeName.trim().isNotEmpty) ...<Widget>[
-                    Text(
+                    AppText(
                       story.themeName,
-                      maxLines: 1,
+                      maxLines: AppTextFit.nameLines(context),
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
@@ -302,12 +290,12 @@ class _MyShowroomCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                   ],
-                  Text(
+                  AppText(
                     story.title,
-                    maxLines: 2,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
                       height: 1.25,
@@ -319,10 +307,8 @@ class _MyShowroomCard extends StatelessWidget {
                     children: <Widget>[
                       if (createdAt != null)
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             '${_formatDate(createdAt)} 작성',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -335,7 +321,7 @@ class _MyShowroomCard extends StatelessWidget {
                         const Spacer(),
                       const Icon(Icons.favorite, size: 13, color: _muted),
                       const SizedBox(width: 3),
-                      Text(
+                      AppText(
                         showroomCompactCount(story.likeCount),
                         style: const TextStyle(
                           fontSize: 12,
@@ -383,7 +369,7 @@ class _CardMenu extends StatelessWidget {
         }
       },
       itemBuilder:
-          (BuildContext context) => const <PopupMenuEntry<_CardAction>>[
+          (BuildContext context) => <PopupMenuEntry<_CardAction>>[
             PopupMenuItem<_CardAction>(
               value: _CardAction.edit,
               child: Row(
@@ -393,8 +379,8 @@ class _CardMenu extends StatelessWidget {
                     size: 20,
                     color: AppColors.textPrimary,
                   ),
-                  SizedBox(width: 10),
-                  Text('수정'),
+                  const SizedBox(width: 10),
+                  const AppText('수정'),
                 ],
               ),
             ),
@@ -403,8 +389,8 @@ class _CardMenu extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   Icon(Icons.delete_outline, size: 20, color: AppColors.error),
-                  SizedBox(width: 10),
-                  Text('삭제', style: TextStyle(color: AppColors.error)),
+                  const SizedBox(width: 10),
+                  AppText('삭제', style: TextStyle(color: AppColors.error)),
                 ],
               ),
             ),

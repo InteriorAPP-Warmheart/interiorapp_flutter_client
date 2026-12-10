@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/construction_progress.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 현장 사진을 날짜 가로 막대와 아래 갤러리로 고르게 한다.
 class SitePhotoDays extends StatefulWidget {
@@ -154,20 +156,20 @@ class _DayColumn extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          AppText(
             day.date,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
               color: AppColors.textPrimary,
             ),
           ),
-          Text(
+          AppText(
             day.weekday.isEmpty ? ' ' : '${day.weekday}요일',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -202,23 +204,24 @@ class _TradeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
+      color: selected ? AppColors.primary : AppColors.fill,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-          child: Text(
+          child: FitLabel(
+            alignment: Alignment.center,
+            child: AppText(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: selected ? AppColors.white : AppColors.textPrimary,
+              color: selected ? AppColors.onPrimary : AppColors.textPrimary,
             ),
+          ),
           ),
         ),
       ),
@@ -265,9 +268,9 @@ class _Gallery extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             trade,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -275,11 +278,11 @@ class _Gallery extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
+          AppText(
             areas.isEmpty
                 ? '$when · ${photos.length}장'
                 : '$when · $areas · ${photos.length}장',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               height: 1.35,
@@ -351,7 +354,7 @@ class _GalleryTile extends StatelessWidget {
                       children: [
                         AppNetworkImage(url: photo.imageUrl),
                         if (selected)
-                          const Positioned(
+                          Positioned(
                             top: 6,
                             left: 6,
                             child: DecoratedBox(
@@ -360,17 +363,17 @@ class _GalleryTile extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Padding(
-                                padding: EdgeInsets.all(2),
+                                padding: const EdgeInsets.all(2),
                                 child: Icon(
                                   Icons.check,
                                   size: 12,
-                                  color: AppColors.white,
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                             ),
                           ),
                         if (used)
-                          const Positioned(
+                          Positioned(
                             top: 6,
                             right: 6,
                             child: DecoratedBox(
@@ -379,11 +382,11 @@ class _GalleryTile extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Padding(
-                                padding: EdgeInsets.all(2),
+                                padding: const EdgeInsets.all(2),
                                 child: Icon(
                                   Icons.check,
                                   size: 12,
-                                  color: AppColors.white,
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                             ),
@@ -395,15 +398,15 @@ class _GalleryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            FitLabel(
+              child: AppText(
               area.isEmpty ? photo.trade : area,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
+            ),
             ),
           ],
         ),

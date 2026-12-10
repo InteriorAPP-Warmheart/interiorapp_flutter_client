@@ -6,6 +6,7 @@ import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_bottom_sheet.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공간 카드의 표지. 고른 사진 → 업종 이미지 순서이고, 없으면 null(앱 기본 표지)이다.
 String? spaceCoverAsset(SpaceProject project) => coverImageFor(
@@ -85,7 +86,7 @@ class SpaceCoverEditChip extends StatelessWidget {
                 color: AppColors.white,
               ),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 '표지 바꾸기',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -124,7 +125,7 @@ class _CoverOption extends StatelessWidget {
           children: [
             Icon(icon, size: 22, color: AppColors.textPrimary),
             const SizedBox(width: 12),
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 16 * fontScale,

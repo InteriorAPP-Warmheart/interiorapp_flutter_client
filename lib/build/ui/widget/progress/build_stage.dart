@@ -106,7 +106,7 @@ class _TextLink extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.all(4),
-        child: Text(
+        child: AppText(
           label,
           style: TextStyle(
             fontSize: 14 * fontScale,
@@ -150,7 +150,7 @@ class _BuildStatus extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
+                AppText(
                   progress.currentLabel,
                   style: TextStyle(
                     fontSize: 22 * fontScale,
@@ -162,12 +162,12 @@ class _BuildStatus extends StatelessWidget {
                 ),
                 if (progress.nextTrade.isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text.rich(
+                  AppText.rich(
                     TextSpan(
                       children: [
                         TextSpan(
                           text: '${progress.nextLabel}  ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.accent,
                           ),
@@ -189,7 +189,7 @@ class _BuildStatus extends StatelessWidget {
             ),
           ),
           if (supervisor != null) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             InkWell(
               onTap: () => showSiteSupervisorDialog(context, supervisor),
               child: Padding(
@@ -207,7 +207,7 @@ class _BuildStatus extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text.rich(
+                          AppText.rich(
                             TextSpan(
                               children: [
                                 TextSpan(text: supervisor.name),
@@ -229,7 +229,7 @@ class _BuildStatus extends StatelessWidget {
                             ),
                           ),
                           if (supervisor.phone.isNotEmpty)
-                            Text(
+                            AppText(
                               supervisor.phone,
                               style: TextStyle(
                                 fontSize: 13 * fontScale,
@@ -241,7 +241,7 @@ class _BuildStatus extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 20,
                       color: AppColors.textSecondary,
@@ -349,7 +349,7 @@ class _ScheduleCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   tooltip: '이전 달',
                 ),
-                Text(
+                AppText(
                   '${month.year}년 ${month.month}월',
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -389,7 +389,7 @@ class _ScheduleCard extends StatelessWidget {
             ),
           ),
           if (ordered.isNotEmpty) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(
@@ -434,10 +434,8 @@ class _TaskLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool done = state == _TaskState.done;
-    final Text label = Text(
+    final Text label = AppText(
       processTaskLabel(task),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: 15 * fontScale,
         fontWeight:
@@ -445,10 +443,8 @@ class _TaskLine extends StatelessWidget {
         color: done ? AppColors.textSecondary : AppColors.textPrimary,
       ),
     );
-    final Text range = Text(
+    final Text range = AppText(
       _taskRange(task),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: 13 * fontScale,
         fontWeight: FontWeight.w500,
@@ -461,7 +457,10 @@ class _TaskLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final bool compact = constraints.maxWidth < _compactWidth;
+            // 글자가 커지면 같은 폭에서도 이름 자리가 좁아지므로 기준 폭도 키운다.
+            final bool compact =
+                constraints.maxWidth <
+                MediaQuery.textScalerOf(context).scale(_compactWidth);
             return Row(
               children: [
                 Container(
@@ -469,7 +468,9 @@ class _TaskLine extends StatelessWidget {
                   height: compact ? 36 : 18,
                   decoration: BoxDecoration(
                     color:
-                        done ? task.color.withValues(alpha: 0.35) : task.color,
+                        done
+                    ? AppColors.tone(task.color).withValues(alpha: 0.35)
+                    : AppColors.tone(task.color),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -548,22 +549,24 @@ class _DayRecord extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // 글자를 크게 하면 날짜와 '오늘' 표시가 한 줄에 안 들어간다. 그때는 아래로 내린다.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
           children: [
-            Text(
+            AppText(
               '${day.month}월 ${day.day}일 ${_weekdayName(day)}',
               style: TextStyle(
-                fontSize: 19 * fontScale,
+                fontSize: 18 * fontScale,
                 height: 1.3,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.4,
                 color: AppColors.textPrimary,
               ),
             ),
-            if (isToday) ...[
-              const SizedBox(width: 8),
+            if (isToday)
               _Pill(text: '오늘', fontScale: fontScale, color: AppColors.primary),
-            ],
           ],
         ),
         const SizedBox(height: 12),
@@ -574,7 +577,7 @@ class _DayRecord extends StatelessWidget {
               _DaySubtitle(text: '공정', fontScale: fontScale),
               const SizedBox(height: 10),
               if (tasks.isEmpty)
-                Text('이 날은 예정된 공정이 없어요', style: _recordEmpty(fontScale))
+                AppText('이 날은 예정된 공정이 없어요', style: _recordEmpty(fontScale))
               else
                 Wrap(
                   spacing: 8,
@@ -583,7 +586,7 @@ class _DayRecord extends StatelessWidget {
                     for (final ProcessScheduleTask task in tasks)
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          color: task.color.withValues(alpha: 0.1),
+                          color: AppColors.tone(task.color).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Padding(
@@ -598,12 +601,12 @@ class _DayRecord extends StatelessWidget {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: task.color,
+                                  color: AppColors.tone(task.color),
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              Text(
+                              AppText(
                                 processTaskLabel(task),
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
@@ -619,7 +622,7 @@ class _DayRecord extends StatelessWidget {
                 ),
               if (note.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(
+                AppText(
                   note,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -629,7 +632,7 @@ class _DayRecord extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              Divider(height: 1, thickness: 1, color: AppColors.border),
               const SizedBox(height: 16),
               _DaySubtitle(
                 text: '현장 인력',
@@ -640,7 +643,7 @@ class _DayRecord extends StatelessWidget {
               if (crew.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(
+                  child: AppText(
                     future ? '투입 인력은 그 날 알려 드려요' : '이 날의 인력 기록이 없어요',
                     style: _recordEmpty(fontScale),
                   ),
@@ -648,7 +651,7 @@ class _DayRecord extends StatelessWidget {
               else
                 for (int i = 0; i < crew.length; i++) ...[
                   if (i > 0)
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.border,
@@ -689,7 +692,7 @@ class _DayRecord extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               if (records.isEmpty)
-                Text(
+                AppText(
                   future ? '공사가 진행되면 사진이 올라와요' : '이 날 올라온 사진이 없어요',
                   style: _recordEmpty(fontScale),
                 )
@@ -753,14 +756,14 @@ class _DaySubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         children: [
           TextSpan(text: text),
           if (count.isNotEmpty)
             TextSpan(
               text: '  $count',
-              style: const TextStyle(color: AppColors.accent),
+              style: TextStyle(color: AppColors.accent),
             ),
         ],
       ),
@@ -829,7 +832,7 @@ class _DayPhotoTile extends StatelessWidget {
                       horizontal: 8,
                       vertical: 3,
                     ),
-                    child: Text(
+                    child: AppText(
                       '${record.count}장',
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -847,9 +850,9 @@ class _DayPhotoTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     record.placeLabel,
-                    maxLines: 1,
+                    maxLines: AppTextFit.nameLines(context),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -859,9 +862,9 @@ class _DayPhotoTile extends StatelessWidget {
                     ),
                   ),
                   if (record.detailLabel.isNotEmpty)
-                    Text(
+                    AppText(
                       record.detailLabel,
-                      maxLines: 1,
+                      maxLines: AppTextFit.nameLines(context),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13 * fontScale,
@@ -928,7 +931,7 @@ class _WorkerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (worker.role.isNotEmpty)
-                  Text(
+                  AppText(
                     worker.role,
                     style: TextStyle(
                       fontSize: 12 * fontScale,
@@ -936,7 +939,7 @@ class _WorkerCard extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                Text(
+                AppText(
                   worker.name,
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -946,7 +949,7 @@ class _WorkerCard extends StatelessWidget {
                   ),
                 ),
                 if (worker.work.isNotEmpty)
-                  Text(
+                  AppText(
                     worker.work,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -955,7 +958,7 @@ class _WorkerCard extends StatelessWidget {
                     ),
                   ),
                 if (showPhone && worker.phone.isNotEmpty)
-                  Text(
+                  AppText(
                     worker.phone,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
@@ -968,7 +971,7 @@ class _WorkerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
+          Icon(
             Icons.chevron_right,
             size: 20,
             color: AppColors.textSecondary,

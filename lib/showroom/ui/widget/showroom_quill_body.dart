@@ -14,6 +14,7 @@ import 'package:interiorapp_flutter_client/showroom/domain/showroom_quill_docume
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gallery.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_process_editor.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/write_body_editor.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 입력 중인 줄을 키보드 위 칸에 두기 위한 스크롤 이동량.
 ///
@@ -305,7 +306,7 @@ class _ShowroomQuillBodyState extends State<ShowroomQuillBody>
         sizeHuge: body.copyWith(fontSize: 22),
         placeHolder: DefaultTextBlockStyle(
           body.copyWith(
-            color: const Color(0xFFB0B6BE),
+            color: AppColors.hint,
             fontWeight: FontWeight.w500,
           ),
           HorizontalSpacing.zero,
@@ -320,7 +321,7 @@ class _ShowroomQuillBodyState extends State<ShowroomQuillBody>
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          border: Border.all(color: const Color(0xFFC9D0D8)),
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Padding(
@@ -402,7 +403,7 @@ class ShowroomQuillToolbar extends StatelessWidget {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: AppColors.border),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                       child: Row(
@@ -410,7 +411,7 @@ class ShowroomQuillToolbar extends StatelessWidget {
                           _ToolButton(
                             selected: size == RichTextSize.small,
                             onTap: () => _size(RichTextSize.small),
-                            child: const Text(
+                            child: const AppText(
                               '가',
                               style: TextStyle(fontSize: 13),
                             ),
@@ -418,7 +419,7 @@ class ShowroomQuillToolbar extends StatelessWidget {
                           _ToolButton(
                             selected: size == RichTextSize.medium,
                             onTap: () => _size(RichTextSize.medium),
-                            child: const Text(
+                            child: const AppText(
                               '가',
                               style: TextStyle(fontSize: 16),
                             ),
@@ -426,7 +427,7 @@ class ShowroomQuillToolbar extends StatelessWidget {
                           _ToolButton(
                             selected: size == RichTextSize.large,
                             onTap: () => _size(RichTextSize.large),
-                            child: const Text(
+                            child: const AppText(
                               '가',
                               style: TextStyle(fontSize: 18),
                             ),
@@ -463,8 +464,8 @@ class ShowroomQuillToolbar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                       child: Divider(height: 1, color: AppColors.border),
                     ),
                     Padding(
@@ -521,7 +522,7 @@ class ShowroomQuillToolbar extends StatelessWidget {
                                                 height: 40,
                                                 fit: BoxFit.contain,
                                               )
-                                              : Text(
+                                              : AppText(
                                                 emoji,
                                                 style: const TextStyle(
                                                   fontSize: 20,
@@ -728,12 +729,12 @@ class _InsertButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected ? AppColors.white : AppColors.textPrimary;
+    final Color foreground = selected ? AppColors.onPrimary : AppColors.textPrimary;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Material(
-          color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
+          color: selected ? AppColors.primary : AppColors.fill,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             onTap: onTap,
@@ -747,7 +748,7 @@ class _InsertButton extends StatelessWidget {
                   Icon(icon, size: 15, color: foreground),
                   const SizedBox(width: 3),
                   Flexible(
-                    child: Text(
+                    child: AppText(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.clip,
@@ -787,7 +788,7 @@ class _ToolButton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Material(
-          color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
+          color: selected ? AppColors.primary : AppColors.fill,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             onTap: onTap,
@@ -797,13 +798,13 @@ class _ToolButton extends StatelessWidget {
               height: 36,
               child: IconTheme(
                 data: IconThemeData(
-                  color: selected ? AppColors.white : AppColors.textPrimary,
+                  color: selected ? AppColors.onPrimary : AppColors.textPrimary,
                 ),
                 child: DefaultTextStyle(
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.white : AppColors.textPrimary,
+                    color: selected ? AppColors.onPrimary : AppColors.textPrimary,
                   ),
                   child: Center(child: child),
                 ),

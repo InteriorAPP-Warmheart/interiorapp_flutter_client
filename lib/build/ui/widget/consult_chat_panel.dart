@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,6 +11,8 @@ import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 진행 중인 공간에서 바로 묻는 상담 창.
 ///
@@ -220,7 +224,7 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         '문의',
                         style: TextStyle(
                           fontSize: 18 * fontScale,
@@ -229,10 +233,8 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      AppText(
                         '${widget.placeName} · 담당자가 이어서 답해요',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13 * fontScale,
                           fontWeight: FontWeight.w600,
@@ -253,7 +255,7 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           Expanded(
             child: ListView(
               controller: _scroll,
@@ -261,7 +263,7 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
               children: _thread(fontScale),
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           if (_pendingImages.isNotEmpty)
             SizedBox(
               height: 76,
@@ -289,7 +291,7 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
               children: [
                 IconButton(
                   onPressed: _pickImages,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.image_outlined,
                     color: AppColors.primary,
                   ),
@@ -322,15 +324,15 @@ class _ConsultChatPanelState extends State<ConsultChatPanel> {
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primary),
+                        borderSide: BorderSide(color: AppColors.primary),
                       ),
                     ),
                   ),
@@ -606,7 +608,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
+        child: AppText(
           text,
           maxLines: 1,
           style: TextStyle(
@@ -647,7 +649,7 @@ class _RecordNotice extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
+                child: AppText(
                   '대화와 동의 내역은 지워지지 않고 기록으로 남아요',
                   style: TextStyle(
                     fontSize: 12 * fontScale,
@@ -675,10 +677,10 @@ class _DayDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: AppColors.border)),
+        Expanded(child: Divider(color: AppColors.border)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 12 * fontScale,
@@ -687,7 +689,7 @@ class _DayDivider extends StatelessWidget {
             ),
           ),
         ),
-        const Expanded(child: Divider(color: AppColors.border)),
+        Expanded(child: Divider(color: AppColors.border)),
       ],
     );
   }
@@ -702,7 +704,7 @@ class _SenderLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 2, bottom: 6),
-      child: Text(
+      child: AppText(
         '담당자',
         style: TextStyle(
           fontSize: 12 * fontScale,
@@ -743,7 +745,7 @@ class _Bubble extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (mine)
-          Text(
+          AppText(
             read ? '읽음' : '안읽음',
             style: TextStyle(
               fontSize: 11 * fontScale,
@@ -752,7 +754,7 @@ class _Bubble extends StatelessWidget {
               color: read ? AppColors.textSecondary : AppColors.accent,
             ),
           ),
-        Text(
+        AppText(
           _clockLabel(sentAt),
           style: TextStyle(
             fontSize: 11 * fontScale,
@@ -806,13 +808,13 @@ class _Bubble extends StatelessWidget {
                 padding: EdgeInsets.symmetric(
                   horizontal: images.isEmpty ? 0 : 8,
                 ),
-                child: Text(
+                child: AppText(
                   text,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
                     height: 1.45,
                     fontWeight: FontWeight.w500,
-                    color: mine ? AppColors.white : AppColors.textPrimary,
+                    color: mine ? AppColors.onPrimary : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -875,26 +877,26 @@ class _RecordLine extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Flexible(
-                child: Text.rich(
+                child: AppText.rich(
                   TextSpan(
                     children: [
                       TextSpan(
                         text: '\'${message.title}\'에 동의했어요',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.accent,
                         ),
                       ),
                       TextSpan(
                         text: '  ${_clockLabel(message.sentAt)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
-                  style: TextStyle(fontSize: 12.5 * fontScale, height: 1.4),
+                  style: TextStyle(fontSize: 12 * fontScale, height: 1.4),
                 ),
               ),
             ],
@@ -960,7 +962,7 @@ class _FactRows extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 62 * fontScale,
-                  child: Text(
+                  child: AppText(
                     facts[i].label,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -971,10 +973,10 @@ class _FactRows extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     facts[i].value,
                     style: TextStyle(
-                      fontSize: 13.5 * fontScale,
+                      fontSize: 14 * fontScale,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -1058,16 +1060,14 @@ class _ConfirmCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
-                                  child: Text(
+                                  child: AppText(
                                     confirmed
                                         ? at == null
                                             ? '동의 완료'
                                             : '동의 완료 · ${_stampLabel(at)}'
                                         : '확인 요청 · 동의가 필요해요',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 12.5 * fontScale,
+                                      fontSize: 12 * fontScale,
                                       fontWeight: FontWeight.w700,
                                       color: tone,
                                     ),
@@ -1082,19 +1082,19 @@ class _ConfirmCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppText(
                                 message.title,
                                 style: TextStyle(
-                                  fontSize: 17 * fontScale,
+                                  fontSize: 18 * fontScale,
                                   height: 1.3,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              AppText(
                                 message.summary,
-                                maxLines: 2,
+                                maxLines: AppTextFit.previewLines(context, 2),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
@@ -1110,8 +1110,8 @@ class _ConfirmCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(14, 12, 14, 0),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
                           child: Divider(height: 1, color: AppColors.border),
                         ),
                         Padding(
@@ -1119,7 +1119,7 @@ class _ConfirmCard extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: AppText(
                                   confirmed ? '동의한 내용 보기' : '내용 확인하고 동의하기',
                                   style: TextStyle(
                                     fontSize: 14 * fontScale,
@@ -1143,7 +1143,7 @@ class _ConfirmCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            AppText(
               _clockLabel(message.sentAt),
               style: TextStyle(
                 fontSize: 11 * fontScale,
@@ -1214,7 +1214,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: AppColors.handle,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1239,11 +1239,9 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(
+                                  child: AppText(
                                     '담당자 · ${_stampLabel(message.sentAt)}',
                                     textAlign: TextAlign.right,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12 * fontScale,
                                       fontWeight: FontWeight.w600,
@@ -1254,7 +1252,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                               ],
                             ),
                             const SizedBox(height: 12),
-                            Text(
+                            AppText(
                               message.title,
                               style: TextStyle(
                                 fontSize: 22 * fontScale,
@@ -1265,7 +1263,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
+                            AppText(
                               message.body,
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
@@ -1332,7 +1330,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                   ),
                 ),
                 DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.surface,
                     border: Border(top: BorderSide(color: AppColors.border)),
                   ),
@@ -1352,7 +1350,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                             : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
+                                AppText(
                                   '동의하면 이 내용이 기록으로 남고, 금액과 공정표에 반영돼요.',
                                   style: TextStyle(
                                     fontSize: 13 * fontScale,
@@ -1403,7 +1401,7 @@ class _ConfirmedFooter extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     '이 수정에 동의했어요',
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -1412,12 +1410,12 @@ class _ConfirmedFooter extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  AppText(
                     time == null
                         ? '동의 기록이 대화에 남아 있어요'
                         : '${_stampLabel(time)} · 동의 기록이 대화에 남아요',
                     style: TextStyle(
-                      fontSize: 12.5 * fontScale,
+                      fontSize: 12 * fontScale,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary,
                     ),
@@ -1474,7 +1472,7 @@ class _SheetSection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -1484,7 +1482,7 @@ class _SheetSection extends StatelessWidget {
                 ),
               ),
               if (trailing.isNotEmpty)
-                Text(
+                AppText(
                   trailing,
                   style: TextStyle(
                     fontSize: 14 * fontScale,
@@ -1534,10 +1532,10 @@ class _ChangeCompare extends StatelessWidget {
   Widget _changeBox(_ConfirmChange change, {required bool highlight}) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: highlight ? const Color(0x0F0B1F38) : AppColors.background,
+        color: highlight ? AppColors.primary.withValues(alpha: 0.06) : AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlight ? const Color(0x330B1F38) : Colors.transparent,
+          color: highlight ? AppColors.primary.withValues(alpha: 0.2) : Colors.transparent,
         ),
       ),
       child: Padding(
@@ -1545,7 +1543,7 @@ class _ChangeCompare extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               change.label,
               style: TextStyle(
                 fontSize: 12 * fontScale,
@@ -1554,7 +1552,7 @@ class _ChangeCompare extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            Text(
+            AppText(
               change.value,
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -1592,7 +1590,7 @@ class _PriceList extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     price.name,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -1601,7 +1599,7 @@ class _PriceList extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
+                AppText(
                   price.amount,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -1612,12 +1610,12 @@ class _PriceList extends StatelessWidget {
               ],
             ),
           ),
-        const Divider(height: 1, color: AppColors.border),
+        Divider(height: 1, color: AppColors.border),
         const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
+            AppText(
               '합계',
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -1626,7 +1624,7 @@ class _PriceList extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            AppText(
               '부가세 별도',
               style: TextStyle(
                 fontSize: 12 * fontScale,
@@ -1636,7 +1634,7 @@ class _PriceList extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Text(
+            AppText(
               total,
               style: TextStyle(
                 fontSize: 18 * fontScale,
@@ -1985,7 +1983,7 @@ class _ConfirmScheduleState extends State<_ConfirmSchedule> {
                 minimumSize: const Size(0, 36),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text(
+              child: AppText(
                 _showQuiet ? '변동 없는 공정 접기' : '변동 없는 공정 ${quiet.length}개 보기',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -2003,7 +2001,7 @@ class _ConfirmScheduleState extends State<_ConfirmSchedule> {
                   children: [
                     SizedBox(
                       width: 56 * fontScale,
-                      child: Text(
+                      child: AppText(
                         row.title,
                         style: TextStyle(
                           fontSize: 14 * fontScale,
@@ -2013,7 +2011,7 @@ class _ConfirmScheduleState extends State<_ConfirmSchedule> {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         _spanLabel(_sortedDays(row.after)),
                         style: TextStyle(
                           fontSize: 14 * fontScale,
@@ -2022,7 +2020,7 @@ class _ConfirmScheduleState extends State<_ConfirmSchedule> {
                         ),
                       ),
                     ),
-                    Text(
+                    AppText(
                       '변동 없음',
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -2035,10 +2033,10 @@ class _ConfirmScheduleState extends State<_ConfirmSchedule> {
               ),
         ],
         const SizedBox(height: 6),
-        Text(
+        AppText(
           widget.applied ? '공정표에 반영됐어요.' : '동의하면 공정표가 이렇게 바뀌어요.',
           style: TextStyle(
-            fontSize: 12.5 * fontScale,
+            fontSize: 12 * fontScale,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -2130,7 +2128,7 @@ class _ScheduleVerdict extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     headline,
                     style: TextStyle(
                       fontSize: 16 * fontScale,
@@ -2141,12 +2139,12 @@ class _ScheduleVerdict extends StatelessWidget {
                   ),
                   if (changed.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(
+                    AppText(
                       changed
                           .map((_ScheduleLine line) => line.short)
                           .join(' · '),
                       style: TextStyle(
-                        fontSize: 13.5 * fontScale,
+                        fontSize: 14 * fontScale,
                         height: 1.4,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -2215,12 +2213,12 @@ class _ShiftCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text.rich(
+            AppText.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: row.title,
-                    style: const TextStyle(color: AppColors.textPrimary),
+                    style: TextStyle(color: AppColors.textPrimary),
                   ),
                   const TextSpan(text: '  '),
                   TextSpan(
@@ -2286,10 +2284,10 @@ class _ShiftCard extends StatelessWidget {
   Widget _label(String text, {required bool later}) {
     return SizedBox(
       width: _labelWidth * fontScale,
-      child: Text(
+      child: AppText(
         text,
         style: TextStyle(
-          fontSize: 12.5 * fontScale,
+          fontSize: 12 * fontScale,
           fontWeight: FontWeight.w700,
           color: later ? AppColors.primary : AppColors.textSecondary,
         ),
@@ -2310,7 +2308,7 @@ class _ShiftCard extends StatelessWidget {
       children: [
         _label(label, later: later),
         if (mine.isEmpty)
-          Text(
+          AppText(
             '없음',
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -2340,7 +2338,7 @@ class _ShiftCard extends StatelessWidget {
       children: [
         _label(label, later: later),
         Expanded(
-          child: Text(
+          child: AppText(
             days.isEmpty ? '없음' : '${_spanLabel(days)} · ${days.length}일',
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -2380,7 +2378,7 @@ class _DateChip extends StatelessWidget {
     if (later) {
       fill = moved ? AppColors.primary : AppColors.surface;
       border = AppColors.primary;
-      ink = moved ? AppColors.white : AppColors.primary;
+      ink = moved ? AppColors.onPrimary : AppColors.primary;
     } else {
       fill = AppColors.surface;
       border = moved ? AppColors.textSecondary : AppColors.border;
@@ -2399,7 +2397,7 @@ class _DateChip extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          AppText(
             day.day == 1 ? '${day.month}/1' : '${day.day}',
             style: TextStyle(
               fontSize: 15 * fontScale,
@@ -2412,7 +2410,7 @@ class _DateChip extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
+          AppText(
             _weekdayNames[day.weekday - 1],
             style: TextStyle(
               fontSize: 11 * fontScale,
@@ -2451,10 +2449,10 @@ class _PendingImage extends StatelessWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onRemove,
-              child: const SizedBox(
+              child: SizedBox(
                 width: 22,
                 height: 22,
-                child: Icon(Icons.close, size: 14, color: AppColors.white),
+                child: Icon(Icons.close, size: 14, color: AppColors.onPrimary),
               ),
             ),
           ),
@@ -2485,7 +2483,14 @@ class _ConfirmAttachments extends StatelessWidget {
       children: [
         if (images.isNotEmpty)
           SizedBox(
-            height: 148,
+            // 사진 112 + 간격 6 + 파일 이름 줄. 글자가 커지면 이름 칸만큼 늘린다.
+            height: math.max(
+              148,
+              118 +
+                  MediaQuery.textScalerOf(context).scale(12 * fontScale) *
+                      1.4 *
+                      AppTextFit.previewLines(context),
+            ),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: images.length,
@@ -2509,9 +2514,9 @@ class _ConfirmAttachments extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        AppText(
                           file.name,
-                          maxLines: 1,
+                          maxLines: AppTextFit.previewLines(context),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12 * fontScale,
@@ -2564,7 +2569,7 @@ class _ConfirmDocTile extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   file.name,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -2573,7 +2578,7 @@ class _ConfirmDocTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
+              AppText(
                 excel ? '엑셀' : 'PDF',
                 style: TextStyle(
                   fontSize: 12 * fontScale,
@@ -2613,12 +2618,12 @@ void _openConfirmImage(BuildContext context, _ConfirmFile file) {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Text(
+              child: AppText(
                 file.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                 ),
               ),
             ),

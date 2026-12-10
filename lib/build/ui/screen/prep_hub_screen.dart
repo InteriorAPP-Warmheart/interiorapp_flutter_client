@@ -8,8 +8,11 @@ import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
 import 'package:interiorapp_flutter_client/build/ui/widget/prep_detail_parts.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/fill_or_scroll.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 새 공간 준비. 스크롤 없이 입지 선정과 상담 준비를 같은 높이로 나누고,
 /// 영역마다 큰 카드를 옆으로 넘긴다. 상담 신청은 저장한 상담 준비 안에서 한다.
@@ -84,12 +87,15 @@ class PrepHubScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('상담 전 준비')),
+      appBar: AppBar(toolbarHeight: ResponsiveSize.appBarHeight(context), title: const AppText('상담 전 준비')),
       body: SafeArea(
         top: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(0, subGap, 0, subGap),
-          child: Flex(
+          // 두 묶음이 위아래로 쌓일 때 세로가 모자라면 스크롤한다.
+          child: FillOrScroll(
+            minHeight: wide ? 300 : 600,
+            child: Flex(
             direction: wide ? Axis.horizontal : Axis.vertical,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -113,6 +119,7 @@ class PrepHubScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -159,22 +166,27 @@ class _CardSectionState extends State<_CardSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 44,
+        // 큰 글자나 좁은 화면에서는 제목 줄이 두 줄로 늘어난다.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
           child: Row(
             children: [
-              Text(
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  children: [
+              AppText(
                 widget.title,
                 style: TextStyle(
-                  fontSize: 19 * fontScale,
+                  fontSize: 18 * fontScale,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
                   color: AppColors.textPrimary,
                 ),
               ),
-              if (widget.count != null) ...[
-                const SizedBox(width: 6),
-                Text(
+              if (widget.count != null)
+                AppText(
                   widget.count!,
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -182,8 +194,9 @@ class _CardSectionState extends State<_CardSection> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-              ],
-              const Spacer(),
+                  ],
+                ),
+              ),
               if (widget.action != null) widget.action!,
             ],
           ),
@@ -317,7 +330,7 @@ class _PrepCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border, width: 0.7),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -343,9 +356,9 @@ class _PrepCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Spacer(),
-                          Text(
+                          AppText(
                             title,
-                            maxLines: 1,
+                            maxLines: AppTextFit.nameLines(context),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.white,
@@ -357,10 +370,8 @@ class _PrepCard extends StatelessWidget {
                           ),
                           if (place.isNotEmpty) ...[
                             const SizedBox(height: 4),
-                            Text(
+                            AppText(
                               place,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: const Color(0xF2FFFFFF),
                                 fontSize: 14 * fontScale,
@@ -378,7 +389,7 @@ class _PrepCard extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
                 child: Row(
                   children: [
-                    Text(
+                    AppText(
                       infoLabel,
                       style: TextStyle(
                         fontSize: 12 * fontScale,
@@ -388,10 +399,8 @@ class _PrepCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         info.isEmpty ? '아직 적지 않았어요' : info,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
                           fontWeight: FontWeight.w700,
@@ -403,7 +412,7 @@ class _PrepCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       color: AppColors.textSecondary,
                     ),
@@ -437,7 +446,7 @@ class _StartCard extends StatelessWidget {
     final double fontScale = ResponsiveSize.fontScale(context);
 
     return Material(
-      color: AppColors.primary,
+      color: AppColors.brand,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -470,13 +479,13 @@ class _StartCard extends StatelessWidget {
                       height: 40,
                       child: Icon(
                         Icons.add_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.brand,
                         size: 24,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  AppText(
                     title,
                     style: TextStyle(
                       fontSize: 22 * fontScale,
@@ -486,10 +495,8 @@ class _StartCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14 * fontScale,
                       fontWeight: FontWeight.w500,
@@ -528,15 +535,15 @@ class _HeaderAction extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.add_rounded,
                   color: AppColors.primary,
                   size: 19,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                AppText(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Pretendard',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

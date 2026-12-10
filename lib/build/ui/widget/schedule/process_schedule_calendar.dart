@@ -3,6 +3,7 @@ import 'package:interiorapp_flutter_client/build/domain/entity/process_schedule.
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 월 달력 위에 공정 기간을 띠로 올린다. 좌우로 넘기면 달이 바뀐다.
 class ProcessScheduleCalendar extends StatefulWidget {
@@ -98,7 +99,7 @@ class _ProcessScheduleCalendarState extends State<ProcessScheduleCalendar> {
               visualDensity: VisualDensity.compact,
             ),
             Expanded(
-              child: Text(
+              child: AppText(
                 '${widget.month.year}년 ${widget.month.month}월',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -134,7 +135,7 @@ class _ProcessScheduleCalendarState extends State<ProcessScheduleCalendar> {
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.border),
+                    side: BorderSide(color: AppColors.border),
                   ),
                   child: AppMonthCalendar(
                     month: _monthOf(index),

@@ -4,6 +4,7 @@ import 'package:interiorapp_flutter_client/core/widget/app_asset_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_model.dart';
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_body.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 앱 이모티콘. 사진처럼 화면에 맞춰 키우거나 갤러리에서 확대하지 않는다.
 bool showroomEmoticonUrl(String url) => url.contains('/app_icons/');
@@ -356,7 +357,7 @@ class _ThumbRailState extends State<_ThumbRail> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _inset),
-                child: Text(
+                child: AppText(
                   '${widget.index + 1} / $count',
                   style: const TextStyle(
                     color: Color(0xB3FFFFFF),

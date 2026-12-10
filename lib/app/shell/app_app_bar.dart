@@ -8,6 +8,7 @@ import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_logo.dart';
 import 'package:interiorapp_flutter_client/core/widget/confirm_glow.dart';
 import 'package:interiorapp_flutter_client/notification/presentation/notice_inbox_provider.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class AppAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const AppAppBar({super.key});
@@ -24,7 +25,7 @@ class AppAppBar extends ConsumerWidget implements PreferredSizeWidget {
       actions: [
         IconButton(
           onPressed: () => context.push('/search'),
-          icon: const Icon(Icons.search_rounded),
+          icon: const Icon(Icons.search),
         ),
         // 장바구니는 스토어와 함께 나중에 연다. 그때 검색과 알림 사이에 둔다.
         IconButton(
@@ -35,8 +36,8 @@ class AppAppBar extends ConsumerWidget implements PreferredSizeWidget {
               isLabelVisible: unread.total > 0,
               backgroundColor:
                   unread.confirm > 0 ? AppColors.error : AppColors.primary,
-              textColor: AppColors.white,
-              label: Text(
+              textColor: AppColors.onPrimary,
+              label: AppText(
                 unread.total > 9 ? '9+' : '${unread.total}',
                 style: const TextStyle(
                   fontSize: 10,
@@ -55,7 +56,7 @@ class AppAppBar extends ConsumerWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
 
 class _BellShake extends StatelessWidget {

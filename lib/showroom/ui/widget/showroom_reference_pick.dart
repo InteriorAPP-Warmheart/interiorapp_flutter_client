@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/build/domain/entity/space_project.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
@@ -11,6 +12,7 @@ import 'package:interiorapp_flutter_client/showroom/data/model/showroom_story_mo
 import 'package:interiorapp_flutter_client/showroom/domain/entity/showroom_body.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scale.dart';
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_photo_gallery.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 const List<String> showroomReferenceAspects = <String>[
   '동일한 스타일',
@@ -218,9 +220,9 @@ class ShowroomReferenceTargets extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       target.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -271,24 +273,24 @@ class ShowroomReferenceBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
         child: Row(
           children: [
-            const Expanded(
-              child: Text(
+            Expanded(
+              child: AppText(
                 '참고할 곳을 골라 주세요\n이미지 우측상단의 버튼을 눌러주세요',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                 ),
               ),
             ),
             TextButton(
               onPressed: onClose,
-              child: const Text(
+              child: AppText(
                 '취소',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.white,
+                  color: AppColors.onPrimary,
                 ),
               ),
             ),
@@ -324,9 +326,9 @@ class ShowroomReferenceSubmitBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              AppText(
                 count == 0 ? '고르지 않으면 게시글 전체를 참고합니다' : '$count곳을 참고합니다',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -339,7 +341,7 @@ class ShowroomReferenceSubmitBar extends StatelessWidget {
                 children: [
                   for (final String aspect in showroomReferenceAspects)
                     ChoiceChip(
-                      label: Text(aspect),
+                      label: AppText(aspect),
                       selected: aspects.contains(aspect),
                       showCheckmark: false,
                       onSelected: (_) => onAspect(aspect),
@@ -348,7 +350,7 @@ class ShowroomReferenceSubmitBar extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color:
                             aspects.contains(aspect)
-                                ? AppColors.white
+                                ? AppColors.onPrimary
                                 : AppColors.textPrimary,
                       ),
                       selectedColor: AppColors.primary,
@@ -366,7 +368,7 @@ class ShowroomReferenceSubmitBar extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              AppButton(label: '상담준비로 넘기기', onPressed: onSubmit),
+              AppButton(label: '상담 준비로 넘기기', onPressed: onSubmit),
             ],
           ),
         ),
@@ -469,7 +471,10 @@ class _PickPill extends StatelessWidget {
         selected
             ? AppColors.primary
             : (onDark ? const Color(0xF2FFFFFF) : AppColors.surface);
-    final Color foreground = selected ? AppColors.white : AppColors.primary;
+    final Color foreground =
+        selected
+            ? AppColors.onPrimary
+            : (onDark ? AppColors.brand : AppColors.primary);
     return GestureDetector(
       onTap: onTap,
       child: DecoratedBox(
@@ -482,7 +487,7 @@ class _PickPill extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               fontSize: 12,
@@ -982,7 +987,7 @@ class _RegionEditorState extends State<_RegionEditor> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD9D9D9),
+                          color: AppColors.handle,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -1004,17 +1009,15 @@ class _RegionEditorState extends State<_RegionEditor> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            child: const Text('닫기'),
+                            child: const AppText('닫기'),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  Text(
+                  AppText(
                     widget.title ?? widget.region.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -1105,7 +1108,7 @@ class _RegionEditorState extends State<_RegionEditor> {
                         final double slotW = constraints.maxWidth;
                         final double slotH = constraints.maxHeight;
                         if (aspect == null || aspect <= 0) {
-                          return const ColoredBox(
+                          return ColoredBox(
                             color: AppColors.imagePlaceholder,
                           );
                         }
@@ -1195,30 +1198,10 @@ class _RegionEditorState extends State<_RegionEditor> {
                     controller: _note,
                     maxLines: 2,
                     style: const TextStyle(fontSize: 15, height: 1.4),
-                    decoration: InputDecoration(
-                      hintText: widget.noteHint,
-                      hintStyle: const TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textSecondary,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.background,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primary),
-                      ),
+                    decoration: appInputDecoration(
+                      context,
+                      hint: widget.noteHint,
+                      fontSize: 15,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1303,15 +1286,15 @@ class _ToolButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? AppColors.white : AppColors.primary,
+                color: selected ? AppColors.onPrimary : AppColors.primary,
               ),
               const SizedBox(width: 4),
-              Text(
+              AppText(
                 label,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.white : AppColors.primary,
+                  color: selected ? AppColors.onPrimary : AppColors.primary,
                 ),
               ),
             ],

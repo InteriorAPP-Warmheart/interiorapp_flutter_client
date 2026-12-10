@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
 import 'package:interiorapp_flutter_client/core/industry/industry_image.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_cover_image.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_dialog.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 비어 있는 값을 보여 줄 때 쓰는 말.
 const String kDetailEmpty = '아직 없어요';
@@ -28,7 +30,7 @@ class DetailDeleteAction extends StatelessWidget {
     final double fontScale = ResponsiveSize.fontScale(context);
     return TextButton(
       onPressed: onPressed,
-      child: Text(
+      child: AppText(
         '삭제',
         style: TextStyle(
           fontSize: 15 * fontScale,
@@ -96,13 +98,11 @@ class DetailHero extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppCoverImage(url: imageUrl),
-            const DecoratedBox(
+      child: Stack(
+        children: [
+          Positioned.fill(child: AppCoverImage(url: imageUrl)),
+          const Positioned.fill(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -116,9 +116,17 @@ class DetailHero extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
+          ),
+          // 이름과 주소가 길거나 글자가 크면 사진이 그만큼 길어진다.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: height,
+            ),
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              child: Column(
+              child: IntrinsicHeight(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DecoratedBox(
@@ -131,7 +139,7 @@ class DetailHero extends StatelessWidget {
                         horizontal: 10,
                         vertical: 4,
                       ),
-                      child: Text(
+                      child: AppText(
                         eyebrow,
                         style: TextStyle(
                           fontSize: 12 * fontScale,
@@ -142,10 +150,8 @@ class DetailHero extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  AppText(
                     title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 26 * fontScale,
                       height: 1.2,
@@ -156,10 +162,8 @@ class DetailHero extends StatelessWidget {
                   ),
                   if (address.trim().isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(
+                    AppText(
                       address,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14 * fontScale,
                         height: 1.35,
@@ -169,10 +173,11 @@ class DetailHero extends StatelessWidget {
                     ),
                   ],
                 ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -196,7 +201,7 @@ class DetailFacts extends StatelessWidget {
           children: [
             for (var i = 0; i < facts.length; i++) ...[
               if (i > 0)
-                const VerticalDivider(
+                VerticalDivider(
                   width: 1,
                   thickness: 1,
                   color: AppColors.border,
@@ -207,7 +212,7 @@ class DetailFacts extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         facts[i].$1,
                         style: TextStyle(
                           fontSize: 12 * fontScale,
@@ -216,12 +221,10 @@ class DetailFacts extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         facts[i].$2.trim().isEmpty ? '-' : facts[i].$2,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17 * fontScale,
+                          fontSize: 18 * fontScale,
                           height: 1.25,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
@@ -269,10 +272,10 @@ class DetailSection extends StatelessWidget {
             children: [
               const SizedBox(width: 4),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: TextStyle(
-                    fontSize: 17 * fontScale,
+                    fontSize: 18 * fontScale,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
                     color: AppColors.textPrimary,
@@ -291,24 +294,20 @@ class DetailSection extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  child: const Text('수정'),
+                  child: const AppText('수정'),
                 ),
             ],
           ),
         ),
         const SizedBox(height: 8),
         DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border, width: 0.7),
-          ),
+          decoration: appCardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < children.length; i++) ...[
                 if (i > 0)
-                  const Divider(
+                  Divider(
                     height: 1,
                     thickness: 0.7,
                     indent: 16,
@@ -344,7 +343,7 @@ class DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 104 * fontScale,
-            child: Text(
+            child: AppText(
               label,
               style: TextStyle(
                 fontSize: 14 * fontScale,
@@ -356,7 +355,7 @@ class DetailRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: AppText(
               empty ? kDetailEmpty : value,
               textAlign: TextAlign.right,
               style: TextStyle(
@@ -390,7 +389,7 @@ class DetailHighlight extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 13 * fontScale,
@@ -399,7 +398,7 @@ class DetailHighlight extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          AppText(
             empty ? kDetailEmpty : value,
             style: TextStyle(
               fontSize: (empty ? 17 : 24) * fontScale,
@@ -432,7 +431,7 @@ class DetailNote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -450,7 +449,7 @@ class DetailNote extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               child: SizedBox(
                 width: double.infinity,
-                child: Text(
+                child: AppText(
                   empty ? kDetailEmpty : body.trim(),
                   style: TextStyle(
                     fontSize: 15 * fontScale,
@@ -485,7 +484,7 @@ class DetailTags extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               fontSize: 14 * fontScale,
@@ -509,7 +508,7 @@ class DetailTags extends StatelessWidget {
                       horizontal: 12,
                       vertical: 7,
                     ),
-                    child: Text(
+                    child: AppText(
                       tag,
                       style: TextStyle(
                         fontSize: 14 * fontScale,
@@ -538,7 +537,7 @@ class DetailQuiet extends StatelessWidget {
     final double fontScale = ResponsiveSize.fontScale(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      child: Text(
+      child: AppText(
         text,
         style: TextStyle(
           fontSize: 14 * fontScale,

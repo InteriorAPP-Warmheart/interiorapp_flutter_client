@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 // TODO: 추천 시공 활성화 시 다시 추가
 // import 'package:interiorapp_flutter_client/home/ui/widget/image_slider_widget.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_empty_state.dart';
 import 'package:interiorapp_flutter_client/showroom/data/model/filter_showroom_model.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/filter_provider.dart';
 import 'package:interiorapp_flutter_client/showroom/presentation/provider/showroom_feed_browse_provider.dart';
@@ -19,6 +20,7 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_font_scal
 import 'package:interiorapp_flutter_client/showroom/ui/widget/showroom_sort_toggle.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_segment.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class ShowroomScreen extends ConsumerStatefulWidget {
   const ShowroomScreen({super.key, this.onChromeVisibilityChanged});
@@ -70,7 +72,7 @@ class _ShowroomScreenState extends ConsumerState<ShowroomScreen> {
                       slivers: [
                         SliverToBoxAdapter(
                           child: Container(
-                            color: const Color.fromARGB(255, 233, 233, 233),
+                            color: AppColors.imagePlaceholder,
                             height: ResponsiveSize.bannerHeight(
                               context,
                               maxWidth: MediaQuery.sizeOf(context).width,
@@ -79,12 +81,12 @@ class _ShowroomScreenState extends ConsumerState<ShowroomScreen> {
                               maxHeight: 180,
                             ),
                             width: double.infinity,
-                            child: const Center(
-                              child: Text(
+                            child: Center(
+                              child: AppText(
                                 '광고',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: AppColors.textPrimary,
                                   fontSize: 20,
                                 ),
                               ),
@@ -109,12 +111,12 @@ class _ShowroomScreenState extends ConsumerState<ShowroomScreen> {
                           SliverToBoxAdapter(
                             child: SizedBox(height: sectionGap),
                           ),
-                          SliverToBoxAdapter(
+                          const SliverToBoxAdapter(
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 28),
+                              padding: EdgeInsets.only(top: 28),
                               child: PostSection(
                                 sectionTitle: '인기 쇼룸',
-                                child: const PopularShowroomCardList(),
+                                child: PopularShowroomCardList(),
                               ),
                             ),
                           ),
@@ -286,7 +288,7 @@ class _ShowroomScreenState extends ConsumerState<ShowroomScreen> {
       );
     }
     if (filteredShowrooms.hasError && showrooms.isEmpty) {
-      return Center(child: Text('오류가 발생: ${filteredShowrooms.error}'));
+      return _loadError();
     }
 
     return filteredShowrooms.when(
@@ -341,109 +343,44 @@ class _ShowroomScreenState extends ConsumerState<ShowroomScreen> {
         );
       },
       loading:
-          () => Center(
+          () => const Center(
             child: Padding(
               padding: EdgeInsets.all(40),
               child: CircularProgressIndicator(),
             ),
           ),
-      error: (error, stack) => Center(child: Text('오류가 발생: $error')),
+      error: (error, stack) => _loadError(),
     );
   }
 
-  //해당하는 검색결과가 없는 PostSection
+  /// 고른 필터에 맞는 쇼룸이 없을 때. 필터를 지워 전체 쇼룸으로 돌아가게 한다.
   Widget _filterEmptyPostsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          height: 400,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                SizedBox(height: 24),
-                Text(
-                  '필터에 맞는 결과가 없어요',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(height: 40),
-                Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.symmetric(horizontal: 24),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      ref.read(filterProvider.notifier).resetFilters();
-                      ref
-                          .read(filteredShowroomListProvider.notifier)
-                          .fetchFiltered();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey[300],
-                      foregroundColor: Colors.black,
-                      elevation: 0,
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      '쇼룸으로 돌아가기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.symmetric(horizontal: 24),
-                  child: OutlinedButton(
-                    onPressed: () {
-                      //홈으로 가기 라우터
-                      // GoRouter.of(context).go('/추후 예정');
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      side: BorderSide(color: Colors.white),
-                      elevation: 0,
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      '홈으로 가기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: AppEmptyState(
+        icon: Icons.filter_alt_off_outlined,
+        title: '필터에 맞는 쇼룸이 없어요',
+        message: '조건을 줄이거나 필터를 지우고 다시 찾아보세요.',
+        actionLabel: '필터 지우기',
+        onAction: _resetFilters,
+      ),
+    );
+  }
+
+  void _resetFilters() {
+    ref.read(filterProvider.notifier).resetFilters();
+    ref.read(filteredShowroomListProvider.notifier).fetchFiltered();
+  }
+
+  Widget _loadError() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: AppEmptyState.error(
+        title: '쇼룸을 불러오지 못했어요',
+        onRetry:
+            () =>
+                ref.read(filteredShowroomListProvider.notifier).fetchFiltered(),
+      ),
     );
   }
 }
@@ -529,7 +466,7 @@ class _ShowroomFabMenu extends StatelessWidget {
                     child: Icon(
                       Icons.add_rounded,
                       size: 28,
-                      color: expanded ? AppColors.primary : AppColors.white,
+                      color: expanded ? AppColors.primary : AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -613,9 +550,9 @@ class _ShowroomFabAction extends StatelessWidget {
                                 horizontal: 12,
                                 vertical: 7,
                               ),
-                              child: Text(
+                              child: AppText(
                                 label,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
@@ -638,7 +575,7 @@ class _ShowroomFabAction extends StatelessWidget {
                               child: Icon(
                                 icon,
                                 size: 22,
-                                color: AppColors.white,
+                                color: AppColors.onPrimary,
                               ),
                             ),
                           ),

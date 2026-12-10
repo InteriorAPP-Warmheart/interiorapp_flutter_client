@@ -98,7 +98,7 @@ class _ProposalNotice extends StatelessWidget {
               color: AppColors.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.description_outlined,
               size: 18,
               color: AppColors.accent,
@@ -109,7 +109,7 @@ class _ProposalNotice extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   '$_proposalBusinessDays영업일 안에 제안서와 견적서를 보내드려요',
                   style: TextStyle(
                     fontSize: 16 * fontScale,
@@ -119,7 +119,7 @@ class _ProposalNotice extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   '현장에서 확인한 내용으로 준비하고 있어요. 도착하면 알림으로 알려드릴게요.',
                   style: TextStyle(
                     fontSize: 14 * fontScale,
@@ -161,7 +161,7 @@ class _VisitCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         '${day.month}월 ${day.day}일 ${_weekdayName(day)}',
                         style: TextStyle(
                           fontSize: 18 * fontScale,
@@ -172,7 +172,7 @@ class _VisitCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      AppText(
                         _koreanTime(day),
                         style: TextStyle(
                           fontSize: 16 * fontScale,
@@ -187,20 +187,20 @@ class _VisitCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: AppColors.border),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.place_outlined,
                   size: 20,
                   color: AppColors.textSecondary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     _shown(appointment.place),
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -213,7 +213,7 @@ class _VisitCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: AppColors.border),
           InkWell(
             onTap: () => showVisitPersonDialog(context, appointment),
             child: Padding(
@@ -231,7 +231,7 @@ class _VisitCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '방문하는 분',
                           style: TextStyle(
                             fontSize: 13 * fontScale,
@@ -240,7 +240,7 @@ class _VisitCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text.rich(
+                        AppText.rich(
                           TextSpan(
                             children: [
                               TextSpan(text: appointment.visitorName),
@@ -255,10 +255,8 @@ class _VisitCard extends StatelessWidget {
                                 ),
                             ],
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 17 * fontScale,
+                            fontSize: 18 * fontScale,
                             height: 1.35,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -267,7 +265,7 @@ class _VisitCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
                     size: 20,
                     color: AppColors.textSecondary,
@@ -309,22 +307,22 @@ class _VisitCalendar extends StatelessWidget {
                 width: double.infinity,
                 alignment: Alignment.center,
                 color: AppColors.primary,
-                child: Text(
+                child: AppText(
                   '${day.month}월',
                   style: TextStyle(
                     fontSize: 12 * fontScale,
                     height: 1,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.white,
+                    color: AppColors.onPrimary,
                   ),
                 ),
               ),
               Expanded(
                 child: Center(
-                  child: Text(
+                  child: AppText(
                     '${day.day}',
                     style: TextStyle(
-                      fontSize: 24 * fontScale,
+                      fontSize: 22 * fontScale,
                       height: 1,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
@@ -364,7 +362,7 @@ class _VisitChecks extends StatelessWidget {
         children: [
           for (var i = 0; i < _items.length; i++) ...[
             if (i > 0)
-              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              Divider(height: 1, thickness: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Row(
@@ -389,7 +387,7 @@ class _VisitChecks extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           _items[i].$2,
                           style: TextStyle(
                             fontSize: 16 * fontScale,
@@ -399,7 +397,7 @@ class _VisitChecks extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           _items[i].$3,
                           style: TextStyle(
                             fontSize: 14 * fontScale,

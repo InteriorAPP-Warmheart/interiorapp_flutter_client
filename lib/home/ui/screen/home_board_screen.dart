@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_spacing.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_card.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_input.dart';
 import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_button.dart';
 import 'package:interiorapp_flutter_client/home/domain/home_board.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 공지, 질문, 상담 문의, 신고. 마이페이지의 고객 지원에서 연다.
 class HomeBoardScreen extends StatefulWidget {
@@ -36,12 +40,12 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         toolbarHeight: ResponsiveSize.appBarHeight(context),
-        title: const Text('고객 지원'),
+        title: const AppText('고객 지원'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(42),
           child: TabBar(
             controller: _tabs,
-            indicator: const UnderlineTabIndicator(
+            indicator: UnderlineTabIndicator(
               borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
             dividerColor: AppColors.border,
@@ -86,7 +90,7 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
                         width: 42,
                         child: Column(
                           children: [
-                            Text(
+                            AppText(
                               bulletin.month,
                               style: TextStyle(
                                 fontSize: 11 * fontScale,
@@ -94,7 +98,7 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            Text(
+                            AppText(
                               bulletin.day,
                               style: TextStyle(
                                 fontSize: 22 * fontScale,
@@ -112,7 +116,7 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               bulletin.title,
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
@@ -122,7 +126,7 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            AppText(
                               bulletin.body,
                               style: TextStyle(
                                 fontSize: 13 * fontScale,
@@ -149,16 +153,16 @@ class _HomeBoardScreenState extends State<HomeBoardScreen>
               return _FaqCard(faq: homeFaqs[index], fontScale: fontScale);
             },
           ),
-          _SupportForm(
+          const _SupportForm(
             prompt: '무엇에 대한 문의인가요?',
-            choices: const <String>['상담', '견적', '공사', '기타'],
+            choices: <String>['상담', '견적', '공사', '기타'],
             hint: '문의 내용을 적어 주세요',
             action: '문의 남기기',
             done: '문의를 남겼어요. 평일 10:00–18:00에 연락드려요.',
           ),
-          _SupportForm(
+          const _SupportForm(
             prompt: '어떤 내용인가요?',
-            choices: const <String>['스팸', '욕설 · 비방', '광고', '기타'],
+            choices: <String>['스팸', '욕설 · 비방', '광고', '기타'],
             hint: '신고 이유를 적어 주세요',
             action: '신고하기',
             done: '신고를 접수했어요.',
@@ -192,7 +196,7 @@ class _FaqCardState extends State<_FaqCard> {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: () => setState(() => _open = !_open),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
             child: Column(
@@ -201,7 +205,7 @@ class _FaqCardState extends State<_FaqCard> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         faq.question,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
@@ -213,15 +217,15 @@ class _FaqCardState extends State<_FaqCard> {
                     ),
                     Icon(
                       _open
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
                       color: AppColors.textSecondary,
                     ),
                   ],
                 ),
                 if (_open) ...[
                   const SizedBox(height: 8),
-                  Text(
+                  AppText(
                     faq.answer,
                     style: TextStyle(
                       fontSize: 13 * fontScale,
@@ -239,13 +243,7 @@ class _FaqCardState extends State<_FaqCard> {
   }
 }
 
-BoxDecoration _card() {
-  return BoxDecoration(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: const Color(0xFFD7DCE3)),
-  );
-}
+BoxDecoration _card() => appCardDecoration;
 
 class _SupportForm extends StatefulWidget {
   const _SupportForm({
@@ -290,7 +288,7 @@ class _SupportFormState extends State<_SupportForm> {
           decoration: _card(),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-            child: Text(
+            child: AppText(
               widget.done,
               style: TextStyle(
                 fontSize: 15 * fontScale,
@@ -306,7 +304,7 @@ class _SupportFormState extends State<_SupportForm> {
     return ListView(
       padding: inset.copyWith(top: 16, bottom: 24),
       children: [
-        Text(
+        AppText(
           widget.prompt,
           style: TextStyle(
             fontSize: 15 * fontScale,
@@ -334,7 +332,7 @@ class _SupportFormState extends State<_SupportForm> {
                       color:
                           _choice == choice
                               ? AppColors.primary
-                              : const Color(0xFFD7DCE3),
+                              : AppColors.border,
                     ),
                   ),
                   child: Padding(
@@ -342,14 +340,14 @@ class _SupportFormState extends State<_SupportForm> {
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    child: Text(
+                    child: AppText(
                       choice,
                       style: TextStyle(
                         fontSize: 13 * fontScale,
                         fontWeight: FontWeight.w600,
                         color:
                             _choice == choice
-                                ? AppColors.white
+                                ? AppColors.onPrimary
                                 : AppColors.textPrimary,
                       ),
                     ),
@@ -369,24 +367,11 @@ class _SupportFormState extends State<_SupportForm> {
             height: 1.45,
             color: AppColors.textPrimary,
           ),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: const TextStyle(color: AppColors.textSecondary),
-            filled: true,
-            fillColor: AppColors.surface,
-            contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFD7DCE3)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFD7DCE3)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.primary),
-            ),
+          decoration: appInputDecoration(
+            context,
+            hint: widget.hint,
+            tone: AppInputTone.outlined,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 16),

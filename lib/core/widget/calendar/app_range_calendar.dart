@@ -3,6 +3,7 @@ import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_calendar_date.dart';
 import 'package:interiorapp_flutter_client/core/widget/calendar/app_month_calendar.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 /// 여러 달을 이어서 스크롤하며 기간을 고른다.
 ///
@@ -190,10 +191,10 @@ class _MonthBlock extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
-            child: Text(
+            child: AppText(
               '${month.year}년 ${month.month}월',
               style: TextStyle(
-                fontSize: 17 * fontScale,
+                fontSize: 18 * fontScale,
                 height: 1,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,

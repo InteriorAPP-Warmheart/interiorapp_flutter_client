@@ -144,7 +144,7 @@ class _QuoteStage extends StatelessWidget {
                             : const <String>[],
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 '공정표는 계약 후 상담을 통해 만들어져요.',
                 style: TextStyle(
                   fontSize: 13 * fontScale,
@@ -168,7 +168,7 @@ class _QuoteStage extends StatelessWidget {
                 children: [
                   for (var i = 0; i < judgments.length; i++) ...[
                     if (i > 0)
-                      const Divider(
+                      Divider(
                         height: 1,
                         thickness: 1,
                         color: AppColors.border,
@@ -302,10 +302,8 @@ class _PhaseSegments extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                AppText(
                   labels[i],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12 * fontScale,
                     fontWeight:
@@ -353,13 +351,13 @@ class _ProcessDot extends StatelessWidget {
       ),
       child:
           done
-              ? const Icon(Icons.check, size: 10, color: AppColors.white)
+              ? Icon(Icons.check, size: 10, color: AppColors.onPrimary)
               : current
               ? Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
+                decoration: BoxDecoration(
+                  color: AppColors.onPrimary,
                   shape: BoxShape.circle,
                 ),
               )
@@ -446,7 +444,7 @@ class _QuoteHero extends StatelessWidget {
       );
     }
     return Material(
-      color: AppColors.primary,
+      color: AppColors.brand,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () => _openEstimate(context, current),
@@ -483,10 +481,8 @@ class _ReadyAmount extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 quote.company.isEmpty ? '공사비 견적' : quote.company,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14 * fontScale,
                   fontWeight: FontWeight.w700,
@@ -502,7 +498,7 @@ class _ReadyAmount extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
+                child: AppText(
                   quote.statusLabel,
                   style: TextStyle(
                     fontSize: 12 * fontScale,
@@ -531,26 +527,33 @@ class _ReadyAmount extends StatelessWidget {
             color: AppColors.white,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: SizedBox(
-            height: 46,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.receipt_long_outlined,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '공사항목별 견적가이드 보기',
-                  style: TextStyle(
-                    fontSize: 15 * fontScale,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+          // 높이를 고정하지 않는다. 큰 글자에서는 글자가 두 줄로 내려가며 버튼이 커진다.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.receipt_long_outlined,
+                    size: 18,
+                    color: AppColors.brand,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AppText(
+                      '공사항목별 견적가이드 보기',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15 * fontScale,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brand,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -569,7 +572,7 @@ class _WaitingAmount extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           '공사비',
           style: TextStyle(
             fontSize: 13 * fontScale,
@@ -578,7 +581,7 @@ class _WaitingAmount extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        AppText(
           '견적가이드가 오면 여기에 나와요',
           style: TextStyle(
             fontSize: 18 * fontScale,
@@ -639,7 +642,7 @@ class _JudgmentRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     item.conclusion,
                     style: TextStyle(
                       fontSize: 15 * fontScale,
@@ -650,7 +653,7 @@ class _JudgmentRow extends StatelessWidget {
                   ),
                   if (item.note.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       item.note,
                       style: TextStyle(
                         fontSize: 13 * fontScale,
@@ -664,7 +667,7 @@ class _JudgmentRow extends StatelessWidget {
             ),
             if (opens) ...[
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
                 size: 20,
                 color: AppColors.textSecondary,
@@ -720,7 +723,7 @@ void _openJudgment(
               if (trade == null) return;
               showEstimateTradeSheet(context, trade);
             },
-            child: Text(
+            child: AppText(
               '$tradeName 금액 보기',
               style: TextStyle(
                 fontSize: 15 * fontScale,

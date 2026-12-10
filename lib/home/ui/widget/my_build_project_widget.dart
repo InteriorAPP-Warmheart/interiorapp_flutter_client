@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:interiorapp_flutter_client/core/widget/app_network_image.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text_fit.dart';
 import 'package:interiorapp_flutter_client/build/presentation/provider/build_provider.dart';
 import 'package:interiorapp_flutter_client/build/ui/space_routes.dart';
+import 'package:interiorapp_flutter_client/core/theme/app_colors.dart';
 import 'package:interiorapp_flutter_client/core/utils/responsive_size.dart';
+import 'package:interiorapp_flutter_client/core/widget/app_text.dart';
 
 class MyBuildProjectWidget extends ConsumerWidget {
   final bool atBottom;
@@ -39,7 +42,7 @@ class MyBuildProjectWidget extends ConsumerWidget {
     return !atBottom
         ? Container(
           width: MediaQuery.sizeOf(context).width * 0.9,
-          height: expandedHeight(context),
+          constraints: BoxConstraints(minHeight: expandedHeight(context)),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
@@ -53,13 +56,14 @@ class MyBuildProjectWidget extends ConsumerWidget {
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.95),
+              color: AppColors.surface.withValues(alpha: 0.95),
               borderRadius: BorderRadius.circular(12),
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final double w = constraints.maxWidth;
-                final double h = constraints.maxHeight;
+                // 글이 길면 카드가 늘어나므로 비율은 기본 높이로 잡는다.
+                final double h = expandedHeight(context);
 
                 final double horizontalGap = w * 0.04; // 4% of width
                 final double verticalPad = h * 0.12; // 12% of height
@@ -97,24 +101,24 @@ class MyBuildProjectWidget extends ConsumerWidget {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: Text(
+                                    child: AppText(
                                       '뒷간 만들기 대작전',
                                       style: TextStyle(
                                         fontSize: h * 0.18,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.black87,
+                                        color: AppColors.textPrimary,
                                       ),
-                                      maxLines: 1,
+                                      maxLines: AppTextFit.nameLines(context),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   SizedBox(width: w * 0.02),
-                                  Text(
+                                  AppText(
                                     '${(progress * 100).toStringAsFixed(0)}%',
                                     style: TextStyle(
                                       fontSize: h * 0.18,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.blueGrey[700],
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -128,9 +132,9 @@ class MyBuildProjectWidget extends ConsumerWidget {
                                   child: LinearProgressIndicator(
                                     value: progress,
                                     minHeight: h * 0.10,
-                                    backgroundColor: Colors.grey[300],
+                                    backgroundColor: AppColors.border,
                                     valueColor: AlwaysStoppedAnimation(
-                                      Colors.blue,
+                                      AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -140,13 +144,11 @@ class MyBuildProjectWidget extends ConsumerWidget {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: Text(
+                                    child: AppText(
                                       '오늘 공사 방문 예정이에요!',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: h * 0.12,
-                                        color: Colors.grey[700],
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -155,17 +157,15 @@ class MyBuildProjectWidget extends ConsumerWidget {
                                     child: VerticalDivider(
                                       width: 10, // 좌우 여백 포함
                                       thickness: 1,
-                                      color: Colors.grey,
+                                      color: AppColors.border,
                                     ),
                                   ),
                                   Flexible(
-                                    child: Text(
+                                    child: AppText(
                                       '욕실 리모델링',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: h * 0.12,
-                                        color: Colors.grey[700],
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -177,7 +177,7 @@ class MyBuildProjectWidget extends ConsumerWidget {
                         Icon(
                           Icons.chevron_right,
                           size: h * 0.32,
-                          color: const Color(0xFF9A9A9A),
+                          color: AppColors.hint,
                         ),
                       ],
                     ),
@@ -196,32 +196,30 @@ class MyBuildProjectWidget extends ConsumerWidget {
               onTap: () => _openMyProject(context, ref),
               child: Container(
                 width: MediaQuery.sizeOf(context).width * 0.86,
-                height: collapsedHeight,
+                constraints: const BoxConstraints(minHeight: collapsedHeight),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: AppColors.surface.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: Text(
+                      child: AppText(
                         '내 프로젝트 진행률 ${(progress * 100).toStringAsFixed(0)}%',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: fontSize,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF656565),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
                     Icon(
                       Icons.chevron_right,
                       size: 18 * fontScale,
-                      color: const Color(0xFF656565),
+                      color: AppColors.textSecondary,
                     ),
                   ],
                 ),

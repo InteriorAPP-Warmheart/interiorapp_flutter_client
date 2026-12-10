@@ -3,19 +3,21 @@ import 'package:interiorapp_flutter_client/showroom/ui/widget/mascot/showroom_ma
 const String showroomMascotAssetDir =
     'assets/mascot/showroom/wapll_mascot_assets';
 
-const String showroomMascotFall = '$showroomMascotAssetDir/01_fall.png';
+const String showroomMascotFall = '$showroomMascotAssetDir/01_fall.webp';
 const String showroomMascotLookLeft =
-    '$showroomMascotAssetDir/02_look_left.png';
+    '$showroomMascotAssetDir/02_look_left.webp';
 const String showroomMascotLookFront =
-    '$showroomMascotAssetDir/03_look_front.png';
+    '$showroomMascotAssetDir/03_look_front.webp';
 const String showroomMascotLookRight =
-    '$showroomMascotAssetDir/04_look_right.png';
+    '$showroomMascotAssetDir/04_look_right.webp';
 const String showroomMascotHappySit =
-    '$showroomMascotAssetDir/05_happy_sit_loop.png';
-const String showroomMascotSurprise = '$showroomMascotAssetDir/06_surprise.png';
-const String showroomMascotRelief = '$showroomMascotAssetDir/11_relief_sit.png';
+    '$showroomMascotAssetDir/05_happy_sit_loop.webp';
+const String showroomMascotSurprise =
+    '$showroomMascotAssetDir/06_surprise.webp';
+const String showroomMascotRelief =
+    '$showroomMascotAssetDir/11_relief_sit.webp';
 const String showroomMascotHappyTransition =
-    '$showroomMascotAssetDir/12_happy_transition.png';
+    '$showroomMascotAssetDir/12_happy_transition.webp';
 
 const List<String> showroomMascotLookFrames = <String>[
   showroomMascotLookLeft,
@@ -24,10 +26,10 @@ const List<String> showroomMascotLookFrames = <String>[
 ];
 
 const List<String> showroomMascotRunFrames = <String>[
-  '$showroomMascotAssetDir/07_run_01.png',
-  '$showroomMascotAssetDir/08_run_02.png',
-  '$showroomMascotAssetDir/09_run_03.png',
-  '$showroomMascotAssetDir/10_run_04.png',
+  '$showroomMascotAssetDir/07_run_01.webp',
+  '$showroomMascotAssetDir/08_run_02.webp',
+  '$showroomMascotAssetDir/09_run_03.webp',
+  '$showroomMascotAssetDir/10_run_04.webp',
 ];
 
 const List<String> showroomMascotAssetPaths = <String>[
