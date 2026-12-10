@@ -62,6 +62,9 @@ abstract final class AppColors {
   /// 화면 전체를 덮는 브랜드 남색. 화면 모드와 상관없이 같은 색이다.
   static const Color brand = Color(0xFF0B1F38);
 
+  /// 마스코트의 와플 주황. 소개 화면의 강조에만 쓴다. 화면 모드와 상관없이 같은 색이다.
+  static const Color waffle = Color(0xFFE5811F);
+
   /// 사진이나 어두운 막 위에 얹는 흰색. 화면 모드와 상관없이 흰색이다.
   static const Color white = Color(0xFFFFFFFF);
 }

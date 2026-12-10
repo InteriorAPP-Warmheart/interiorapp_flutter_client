@@ -131,7 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       activeIndicatorColor: Colors.white,
                       indicatorSize: 8,
                       onTap: (AdvSlide slide) {
-                        if (!slide.imageUrl.endsWith('wapll_home_01.png')) {
+                        if (!slide.imageUrl.contains('wapll_home_01.')) {
                           return;
                         }
                         context.push('/home/intro');
