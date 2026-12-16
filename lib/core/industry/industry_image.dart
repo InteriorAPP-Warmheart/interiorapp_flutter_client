@@ -1,6 +1,7 @@
 import 'package:interiorapp_flutter_client/core/industry/industry_catalog.dart';
 
-/// 업종 이미지가 들어 있는 곳. 파일 이름은 `wapll_{imageKey}.webp`다.
+/// 업종 이미지가 들어 있는 곳. 파일 이름은 `{imageKey}.webp`이고,
+/// imageKey는 `{대분류}_{세부}` 꼴이다(예: `fnb_cafe`, `edu_art`).
 ///
 /// 새 업종 이미지를 쓰려면 이 폴더에 파일을 넣고,
 /// [industryCategories]에서 그 업종의 imageKey만 채우면 된다.
@@ -8,7 +9,7 @@ const String _industryImageDir = 'assets/images/app_images';
 
 /// 이미지 이름으로 에셋 경로를 만든다.
 String industryImageAsset(String imageKey) =>
-    '$_industryImageDir/wapll_$imageKey.webp';
+    '$_industryImageDir/$imageKey.webp';
 
 /// 저장된 업종 글에 맞는 이미지 경로. 이미지가 정해지지 않은 업종이면 null.
 String? industryImageFor(String industry) {
