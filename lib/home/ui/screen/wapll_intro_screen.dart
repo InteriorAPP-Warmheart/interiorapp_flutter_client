@@ -1056,12 +1056,12 @@ class _SpacePoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const List<(String, String)> spaces = <(String, String)>[
-      ('wapll_cafe.webp', '카페'),
-      ('wapll_bakery.webp', '베이커리'),
-      ('wapll_korean.webp', '한식당'),
-      ('wapll_hairshop.webp', '헤어숍'),
-      ('wapll_medical_clinic.webp', '병원'),
-      ('wapll_pub.webp', '주점'),
+      ('fnb_cafe.webp', '카페'),
+      ('fnb_bakery.webp', '베이커리'),
+      ('fnb_korean.webp', '한식당'),
+      ('beauty_hairshop.webp', '헤어숍'),
+      ('medical_clinic.webp', '병원'),
+      ('fnb_pub.webp', '주점'),
     ];
     const List<(IconData, String)> flow = <(IconData, String)>[
       (Icons.photo_outlined, '끝난 공간'),
